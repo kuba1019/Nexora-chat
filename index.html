@@ -7,32 +7,107 @@
 <title>NEXORA — Chat 18+</title>
 <style>
 :root{--bg:#090914;--panel:#121225;--panel2:#191932;--line:#292947;--text:#f4f2ff;--muted:#9a98b8;--purple:#9b6cff;--pink:#e16cff;--green:#57e6b1}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30205b 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}
-.shell{max-width:1180px;margin:auto;padding:20px 22px 100px}.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 24px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:2px;font-size:21px}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;box-shadow:0 8px 28px #9b6cff55;font-size:20px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:2px}.online{font-size:12px;color:var(--green);background:#17372f;padding:8px 12px;border-radius:30px}
-.hero{padding:30px 0 24px}.eyebrow{color:#c3a9ff;text-transform:uppercase;letter-spacing:3px;font-size:10px;font-weight:800}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;margin:12px 0 10px;letter-spacing:-2px}.grad{background:linear-gradient(90deg,#fff,#b89aff 55%,#e28cff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:570px;line-height:1.6;margin:0}
-.layout{display:grid;grid-template-columns:260px 1fr;gap:18px;margin-top:22px}.side,.main{background:#101020d9;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px #0003}.side{padding:16px;height:max-content}.section-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin:8px 8px 12px}.navbtn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;padding:12px;border-radius:13px;color:#c5c2df;margin:3px 0}.navbtn.active,.navbtn:hover{background:linear-gradient(90deg,#8c5cff2a,#d45cff12);color:white}.navbtn b{font-size:17px;width:22px;text-align:center}.side-note{margin-top:20px;padding:14px;border:1px solid #39305b;background:#21183a;border-radius:15px;color:#c7b9e9;font-size:12px;line-height:1.5}
-.main{min-height:520px;overflow:hidden}.mainhead{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.mainhead h2{margin:0;font-size:19px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.content{padding:20px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.room{background:linear-gradient(145deg,#1b1b38,#131326);border:1px solid #303052;border-radius:17px;padding:17px;text-align:left;transition:.2s}.room:hover{transform:translateY(-2px);border-color:#9368ec}.room .emoji{font-size:24px}.room h3{margin:12px 0 5px;font-size:15px}.room p{margin:0;color:var(--muted);font-size:12px}.room .count{display:inline-block;margin-top:13px;color:#c4a8ff;font-size:11px}
-.action{background:linear-gradient(100deg,var(--purple),#c65fe9);padding:11px 16px;border-radius:12px;font-weight:800;color:white;box-shadow:0 8px 24px #a45bff33}.ghost{background:#22223b;padding:10px 14px;border-radius:11px;color:#ddd9f7}.row{display:flex;gap:10px;align-items:center}.empty{padding:50px 20px;text-align:center;color:var(--muted)}.empty strong{display:block;color:white;font-size:18px;margin-bottom:8px}
-.chatbox{height:360px;overflow:auto;padding:18px;background:#0c0c19;border-radius:15px;border:1px solid var(--line)}.bubble{max-width:78%;padding:11px 13px;border-radius:14px;background:#20203a;margin:9px 0;line-height:1.4;word-wrap:break-word;overflow-wrap:anywhere}.bubble.mine{margin-left:auto;background:#573b8d}.bubble small{display:block;color:#b9afd7;font-size:10px;margin-bottom:4px}.compose{display:flex;gap:9px;margin-top:12px}.compose input,.field{width:100%;background:#0b0b18;border:1px solid #343451;border-radius:12px;padding:13px;color:white;outline:none}.compose input:focus,.field:focus{border-color:var(--purple)}
-.modal{position:fixed;inset:0;background:#05050bdc;display:none;place-items:center;padding:18px;z-index:5}.modal.show{display:grid}.dialog{width:min(430px,100%);background:#151528;border:1px solid #39345a;border-radius:22px;padding:23px;box-shadow:0 25px 90px #0009}.dialog h2{margin:0 0 8px}.dialog p{color:var(--muted);font-size:13px;line-height:1.5}.dialog label{display:block;color:#c7c3df;font-size:12px;margin:14px 0 6px}.dialog .action{width:100%;margin-top:18px}.close{float:right;background:#292943;border-radius:9px;padding:7px 10px}
-.bottom{display:none}.hidden{display:none!important}.tag{font-size:10px;color:#cdb9ff;background:#30234d;padding:5px 8px;border-radius:20px}
-@media(max-width:760px){.shell{padding:13px 13px 90px}.layout{grid-template-columns:1fr}.side{display:none}.hero{padding-top:18px}.main{min-height:460px}.cards{grid-template-columns:1fr 1fr}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#101020f2;border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));justify-content:space-around;z-index:3;backdrop-filter:blur(16px)}.bottom button{background:transparent;color:var(--muted);font-size:10px;display:grid;gap:4px;justify-items:center}.bottom button span{font-size:18px}.bottom button.active{color:#c7a6ff}.mainhead{padding:16px}.content{padding:14px}.online{font-size:10px}.brand{font-size:18px}}
-@media(max-width:380px){.cards{grid-template-columns:1fr}.hero h1{font-size:36px}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30205b 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit;border:0}
+.shell{max-width:1180px;margin:auto;padding:20px 22px 100px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 24px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:2px;font-size:21px}
+.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;box-shadow:0 8px 28px #9b6cff55;font-size:20px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:2px}
+.online{font-size:12px;color:var(--green);background:#17372f;padding:8px 12px;border-radius:30px}
+.hero{padding:30px 0 24px}
+.eyebrow{color:#c3a9ff;text-transform:uppercase;letter-spacing:3px;font-size:10px;font-weight:800}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.04;margin:12px 0 10px;letter-spacing:-2px}
+.grad{background:linear-gradient(90deg,#fff,#b89aff 55%,#e28cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:570px;line-height:1.6;margin:0}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:18px;margin-top:22px}
+.side,.main{background:#101020d9;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px #0003}
+.side{padding:16px;height:max-content}
+.section-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin:8px 8px 12px}
+.navbtn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;padding:12px;border-radius:13px;color:#c5c2df;margin:3px 0}
+.navbtn.active,.navbtn:hover{background:linear-gradient(90deg,#8c5cff2a,#d45cff12);color:white}
+.navbtn b{font-size:17px;width:22px;text-align:center}
+.side-note{margin-top:20px;padding:14px;border:1px solid #39305b;background:#21183a;border-radius:15px;color:#c7b9e9;font-size:12px;line-height:1.5}
+.main{min-height:520px;overflow:hidden}
+.mainhead{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.mainhead h2{margin:0;font-size:19px}
+.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.content{padding:20px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.room{background:linear-gradient(145deg,#1b1b38,#131326);border:1px solid #303052;border-radius:17px;padding:17px;text-align:left;transition:.2s}
+.room:hover{transform:translateY(-2px);border-color:#9368ec}
+.room .emoji{font-size:24px}
+.room h3{margin:12px 0 5px;font-size:15px}
+.room p{margin:0;color:var(--muted);font-size:12px}
+.room .count{display:inline-block;margin-top:13px;color:#c4a8ff;font-size:11px}
+.action{background:linear-gradient(100deg,var(--purple),#c65fe9);padding:11px 16px;border-radius:12px;font-weight:800;color:white;box-shadow:0 8px 24px #a45bff33}
+.ghost{background:#22223b;padding:10px 14px;border-radius:11px;color:#ddd9f7}
+.row{display:flex;gap:10px;align-items:center}
+.empty{padding:50px 20px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:white;font-size:18px;margin-bottom:8px}
+.chatbox{height:360px;overflow:auto;padding:18px;background:#0c0c19;border-radius:15px;border:1px solid var(--line)}
+.bubble{max-width:78%;padding:11px 13px;border-radius:14px;background:#20203a;margin:9px 0;line-height:1.4;overflow-wrap:anywhere}
+.bubble.mine{margin-left:auto;background:#573b8d}
+.bubble small{display:block;color:#b9afd7;font-size:10px;margin-bottom:4px}
+.compose{display:flex;gap:9px;margin-top:12px}
+.compose input,.field{width:100%;background:#0b0b18;border:1px solid #343451;border-radius:12px;padding:13px;color:white;outline:none}
+.compose input:focus,.field:focus{border-color:var(--purple)}
+.modal{position:fixed;inset:0;background:#05050bdc;display:none;place-items:center;padding:18px;z-index:5}
+.modal.show{display:grid}
+.dialog{width:min(430px,100%);background:#151528;border:1px solid #39345a;border-radius:22px;padding:23px;box-shadow:0 25px 90px #0009}
+.dialog h2{margin:0 0 8px}
+.dialog p{color:var(--muted);font-size:13px;line-height:1.5}
+.dialog label{display:block;color:#c7c3df;font-size:12px;margin:14px 0 6px}
+.dialog .action{width:100%;margin-top:18px}
+.close{float:right;background:#292943;border-radius:9px;padding:7px 10px}
+.bottom{display:none}
+.hidden{display:none!important}
+.tag{font-size:10px;color:#cdb9ff;background:#30234d;padding:5px 8px;border-radius:20px}
+@media(max-width:760px){
+.shell{padding:13px 13px 90px}
+.layout{grid-template-columns:1fr}
+.side{display:none}
+.hero{padding-top:18px}
+.main{min-height:460px}
+.cards{grid-template-columns:1fr 1fr}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#101020f2;border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));justify-content:space-around;z-index:3;backdrop-filter:blur(16px)}
+.bottom button{background:transparent;color:var(--muted);font-size:10px;display:grid;gap:4px;justify-items:center}
+.bottom button span{font-size:18px}
+.bottom button.active{color:#c7a6ff}
+.mainhead{padding:16px}
+.content{padding:14px}
+.online{font-size:10px}
+.brand{font-size:18px}
+}
+@media(max-width:380px){
+.cards{grid-template-columns:1fr}
+.hero h1{font-size:36px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+
 <div class="shell">
 <header class="top">
-  <div class="brand"><div class="logo">N</div><div>NEXORA<small>CHAT • 18+</small></div></div>
-  <div class="row"><span class="online">● SYSTEM ONLINE</span><button class="ghost" id="loginBtn">Zaloguj</button></div>
+  <div class="brand">
+    <div class="logo">N</div>
+    <div>NEXORA<small>CHAT • 18+</small></div>
+  </div>
+  <div class="row">
+    <span class="online">● SYSTEM ONLINE</span>
+    <button class="ghost" id="loginBtn">Zaloguj</button>
+  </div>
 </header>
+
 <section class="hero">
   <div class="eyebrow">Twoja przestrzeń rozmów</div>
   <h1>Poznaj ludzi.<br><span class="grad">Rozmawiaj bez granic.</span></h1>
   <p>Dołącz do rozmów, poznawaj nowe osoby i wybieraj pokoje dopasowane do Twoich zainteresowań. Serwis przeznaczony wyłącznie dla osób pełnoletnich.</p>
 </section>
+
 <div class="layout">
 <aside class="side">
   <div class="section-label">Menu</div>
@@ -42,150 +117,503 @@ button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}
   <button class="navbtn" data-view="profile"><b>◉</b> Mój profil</button>
   <div class="side-note">🔒 <b>Bezpieczeństwo</b><br>Nie udostępniaj danych osobowych. Zgłaszaj nieodpowiednie zachowania administratorowi.</div>
 </aside>
+
 <main class="main">
-  <div class="mainhead"><div><h2 id="viewTitle">Odkrywaj pokoje</h2><div class="sub" id="viewSub">Wybierz temat i dołącz do rozmowy</div></div><span class="tag">18+</span></div>
+  <div class="mainhead">
+    <div>
+      <h2 id="viewTitle">Odkrywaj pokoje</h2>
+      <div class="sub" id="viewSub">Wybierz temat i dołącz do rozmowy</div>
+    </div>
+    <span class="tag">18+</span>
+  </div>
   <div class="content" id="viewContent">
-    <div class="empty">Ładowanie pokoi…</div>
+    <div class="cards">
+      <button class="room" data-room="Pogaduchy"><span class="emoji">☕</span><h3>Pogaduchy</h3><p>Luźne rozmowy na każdy temat</p><span class="count">Pokój publiczny ↗</span></button>
+      <button class="room" data-room="Poznajmy się"><span class="emoji">✨</span><h3>Poznajmy się</h3><p>Nowe znajomości i rozmowy</p><span class="count">Pokój publiczny ↗</span></button>
+      <button class="room" data-room="Muzyka"><span class="emoji">🎧</span><h3>Muzyka</h3><p>Utwory, koncerty i polecenia</p><span class="count">Pokój publiczny ↗</span></button>
+      <button class="room" data-room="Gry"><span class="emoji">🎮</span><h3>Gry</h3><p>Gaming i wspólne zainteresowania</p><span class="count">Pokój publiczny ↗</span></button>
+      <button class="room" data-room="Relacje"><span class="emoji">💬</span><h3>Relacje</h3><p>Rozmowy o relacjach i życiu</p><span class="count">Pokój publiczny ↗</span></button>
+      <button class="room" data-room="Dla dorosłych"><span class="emoji">🔞</span><h3>Dla dorosłych</h3><p>Pokój tylko dla pełnoletnich</p><span class="count">Pokój publiczny ↗</span></button>
+    </div>
   </div>
 </main>
 </div>
 </div>
+
 <nav class="bottom">
   <button class="active" data-view="rooms"><span>▦</span>Pokoje</button>
   <button data-view="private"><span>✉</span>Prywatne</button>
   <button data-view="random"><span>⤨</span>Losuj</button>
   <button data-view="profile"><span>◉</span>Profil</button>
 </nav>
+
 <div class="modal" id="authModal">
- <div class="dialog"><button class="close" id="closeModal">✕</button><div class="eyebrow">NEXORA • KONTO</div><h2 id="authTitle">Dołącz do NEXORA</h2><p id="authInfo">Zaloguj się lub utwórz konto. Wymagane jest ukończenie 18 lat.</p>
- <div id="registerFields" class="hidden"><label for="nick">Nick</label><input class="field" id="nick" placeholder="Twój nick"></div>
- <label for="email">E-mail</label><input class="field" id="email" type="email" placeholder="adres@email.com">
- <label for="password">Hasło</label><input class="field" id="password" type="password" placeholder="Minimum 8 znaków">
- <label style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" id="ageCheck"> Mam ukończone 18 lat i akceptuję regulamin.</label>
- <button class="action" id="authSubmit">Zaloguj się</button><p style="text-align:center"> <a href="#" id="switchAuth" style="color:#c9aaff">Nie masz konta? Zarejestruj się</a></p>
+ <div class="dialog">
+  <button class="close" id="closeModal">✕</button>
+  <div class="eyebrow">NEXORA • KONTO</div>
+  <h2 id="authTitle">Dołącz do NEXORA</h2>
+  <p id="authInfo">Zaloguj się lub utwórz konto. Wymagane jest ukończenie 18 lat.</p>
+
+  <div id="registerFields" class="hidden">
+    <label for="nick">Nick</label>
+    <input class="field" id="nick" placeholder="Twój nick" maxlength="30">
+  </div>
+
+  <label for="email">E-mail</label>
+  <input class="field" id="email" type="email" placeholder="adres@email.com">
+
+  <label for="password">Hasło</label>
+  <input class="field" id="password" type="password" placeholder="Minimum 8 znaków">
+
+  <label style="display:flex;gap:9px;align-items:flex-start">
+    <input type="checkbox" id="ageCheck">
+    Mam ukończone 18 lat i akceptuję regulamin.
+  </label>
+
+  <button class="action" id="authSubmit">Zaloguj się</button>
+  <p style="text-align:center">
+    <a href="#" id="switchAuth" style="color:#c9aaff">Nie masz konta? Zarejestruj się</a>
+  </p>
+  <p style="font-size:10px">Chroń swoje dane logowania. Nie udostępniaj hasła innym osobom.</p>
  </div>
 </div>
+
 <script>
 const $=id=>document.getElementById(id);
-const SUPABASE_URL = 'https://cyajhoqsjiqbwpdycdtj.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu';
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let sessionUser = null, currentView='rooms', currentRoomId='', roomPoll=null;
 
-function openAuth(){ $('authModal').classList.add('show'); }
+const SUPABASE_URL='https://cyajhoqsjiqbwpdycdtj.supabase.co';
+const SUPABASE_KEY='sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu';
 
-function stopRoomPoll(){
- if(roomPoll){clearInterval(roomPoll);roomPoll=null;}
- currentRoomId='';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let sessionUser=null;
+let currentView='rooms';
+let currentRoomId='';
+let roomPoll=null;
+
+function escapeHtml(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function openAuth(){
+ $('authModal').classList.add('show');
+ setTimeout(()=>$('email').focus(),100);
 }
 
 function setView(view){
- stopRoomPoll();
  currentView=view;
- document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
- const titles={rooms:['Odkrywaj pokoje','Wybierz temat i dołącz do rozmowy'],private:['Wiadomości prywatne','Twoje prywatne rozmowy'],random:['Losowe rozmowy','Poznawaj nowe osoby'],profile:['Mój profil','Ustawienia i informacje o koncie']};
- $('viewTitle').textContent=titles[view][0];$('viewSub').textContent=titles[view][1];
- if(view==='rooms'){location.hash='pokoje';renderRooms()}
- if(view==='private'){$('viewContent').innerHTML='<div class="empty"><strong>Twoja skrzynka czeka</strong>Zaloguj się, aby korzystać z prywatnych wiadomości.<br><br><button class="action" onclick="openAuth()">Zaloguj się</button></div>'}
- if(view==='random'){$('viewContent').innerHTML='<div class="empty"><div style="font-size:42px">⤨</div><strong>Rozmowa z nieznajomą osobą</strong>Połącz się losowo z innym użytkownikiem NEXORA.<br><br><button class="action" onclick="openAuth()">Rozpocznij — zaloguj się</button></div>'}
- if(view==='profile'){$('viewContent').innerHTML='<div class="empty"><div style="font-size:42px">◉</div><strong>Twój profil NEXORA</strong>Zaloguj się, aby utworzyć i edytować profil.<br><br><button class="action" onclick="openAuth()">Zaloguj się</button></div>'}
+
+ document.querySelectorAll('[data-view]').forEach(b=>{
+  b.classList.toggle('active',b.dataset.view===view);
+ });
+
+ const titles={
+  rooms:['Odkrywaj pokoje','Wybierz temat i dołącz do rozmowy'],
+  private:['Wiadomości prywatne','Twoje prywatne rozmowy'],
+  random:['Losowe rozmowy','Poznawaj nowe osoby'],
+  profile:['Mój profil','Ustawienia i informacje o koncie']
+ };
+
+ $('viewTitle').textContent=titles[view][0];
+ $('viewSub').textContent=titles[view][1];
+
+ if(view==='rooms'){
+  location.hash='pokoje';
+  renderRooms();
+ }
+
+ if(view==='private'){
+  $('viewContent').innerHTML='<div class="empty"><strong>Twoja skrzynka czeka</strong>Zaloguj się, aby korzystać z prywatnych wiadomości.<br><br><button class="action" onclick="openAuth()">Zaloguj się</button></div>';
+ }
+
+ if(view==='random'){
+  $('viewContent').innerHTML='<div class="empty"><div style="font-size:42px">⤨</div><strong>Rozmowa z nieznajomą osobą</strong>Połącz się losowo z innym użytkownikiem NEXORA.<br><br><button class="action" onclick="openAuth()">Rozpocznij — zaloguj się</button></div>';
+ }
+
+ if(view==='profile'){
+  $('viewContent').innerHTML='<div class="empty"><div style="font-size:42px">◉</div><strong>Twój profil NEXORA</strong>Zaloguj się, aby utworzyć i edytować profil.<br><br><button class="action" onclick="openAuth()">Zaloguj się</button></div>';
+ }
 }
 
 async function renderRooms(){
- $('viewTitle').textContent='Odkrywaj pokoje';$('viewSub').textContent='Wybierz temat i dołącz do rozmowy';
  $('viewContent').innerHTML='<div class="empty">Ładowanie pokoi…</div>';
- const {data,error}=await db.from('rooms').select('id,name,description').order('name');
- if(error){$('viewContent').innerHTML='<div class="empty"><strong>Nie udało się pobrać pokoi</strong>'+escapeHtml(error.message)+'</div>';return}
- if(!data||!data.length){$('viewContent').innerHTML='<div class="empty"><strong>Brak pokoi</strong>Dodaj pokoje w tabeli rooms w Supabase.</div>';return}
- $('viewContent').innerHTML='<div class="cards">'+data.map(r=>`<button class="room" data-room-id="${escapeHtml(r.id)}"><span class="emoji">💬</span><h3>${escapeHtml(r.name)}</h3><p>${escapeHtml(r.description||'Pokój publiczny')}</p><span class="count">Otwórz pokój ↗</span></button>`).join('')+'</div>';
- document.querySelectorAll('[data-room-id]').forEach(b=>b.addEventListener('click',()=>openRoom(b.dataset.roomId)));
+
+ const {data,error}=await db
+  .from('rooms')
+  .select('id,name,description')
+  .order('name');
+
+ if(error){
+  $('viewContent').innerHTML='<div class="empty"><strong>Nie udało się pobrać pokoi</strong>'+escapeHtml(error.message)+'</div>';
+  return;
+ }
+
+ $('viewContent').innerHTML='<div class="cards">'+(data||[]).map(r=>`
+  <button class="room" data-room-id="${escapeHtml(r.id)}">
+   <span class="emoji">💬</span>
+   <h3>${escapeHtml(r.name)}</h3>
+   <p>${escapeHtml(r.description||'Pokój publiczny')}</p>
+   <span class="count">Otwórz pokój ↗</span>
+  </button>
+ `).join('')+'</div>';
+
+ document.querySelectorAll('[data-room-id]').forEach(b=>{
+  b.addEventListener('click',()=>openRoom(b.dataset.roomId));
+ });
 }
 
-function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
 async function openRoom(id){
- if(!sessionUser){openAuth();return}
- stopRoomPoll();
+ if(!sessionUser){
+  openAuth();
+  return;
+ }
+
  currentRoomId=id;
- const {data:room}=await db.from('rooms').select('name').eq('id',id).single();
- $('viewTitle').textContent=room?.name||'Pokój';$('viewSub').textContent='Rozmowa na żywo';
- const {error:joinError}=await db.from('room_members').upsert({room_id:id,user_id:sessionUser.id},{onConflict:'room_id,user_id'});
- if(joinError){$('viewContent').innerHTML='<div class="empty"><strong>Nie udało się dołączyć</strong>'+escapeHtml(joinError.message)+'<br><br><button class="ghost" onclick="setView(\'rooms\')">← Wróć do pokoi</button></div>';currentRoomId='';return}
- $('viewContent').innerHTML='<div style="margin-bottom:12px"><button class="ghost" onclick="setView(\'rooms\')">← Pokoje</button></div><div class="chatbox" id="roomMessages"><div class="empty">Ładowanie wiadomości…</div></div><div class="compose"><input id="roomInput" placeholder="Napisz wiadomość…" maxlength="1000"><button class="action" id="sendRoom">Wyślij</button></div>';
+
+ const {data:room}=await db
+  .from('rooms')
+  .select('name')
+  .eq('id',id)
+  .single();
+
+ $('viewTitle').textContent=room?.name||'Pokój';
+ $('viewSub').textContent='Rozmowa na żywo';
+
+ const {error:joinError}=await db
+  .from('room_members')
+  .upsert(
+   {room_id:id,user_id:sessionUser.id},
+   {onConflict:'room_id,user_id'}
+  );
+
+ if(joinError){
+  $('viewContent').innerHTML='<div class="empty"><strong>Nie udało się dołączyć</strong>'+escapeHtml(joinError.message)+'</div>';
+  return;
+ }
+
+ $('viewContent').innerHTML=`
+  <div class="chatbox" id="roomMessages">
+   <div class="empty">Ładowanie wiadomości…</div>
+  </div>
+  <div class="compose">
+   <input id="roomInput" placeholder="Napisz wiadomość…">
+   <button class="action" id="sendRoom">Wyślij</button>
+  </div>
+ `;
+
  $('sendRoom').onclick=sendRoomMessage;
- $('roomInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendRoomMessage()});
+
+ $('roomInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')sendRoomMessage();
+ });
+
  await loadRoomMessages();
+
+ if(roomPoll)clearInterval(roomPoll);
+
  roomPoll=setInterval(loadRoomMessages,4000);
 }
 
+/* POBIERANIE WIADOMOŚCI I NICKÓW */
+
 async function loadRoomMessages(){
  if(!currentRoomId)return;
- const roomAtStart=currentRoomId;
- const {data,error}=await db.from('messages').select('id,user_id,content,created_at').eq('room_id',roomAtStart).order('created_at',{ascending:true}).limit(100);
- if(roomAtStart!==currentRoomId)return;
- const box=$('roomMessages');if(!box)return;
- if(error){box.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';return}
- box.innerHTML=(data||[]).map(m=>`<div class="bubble ${m.user_id===sessionUser?.id?'mine':''}"><small>${m.user_id===sessionUser?.id?'Ty':'Użytkownik'} · ${new Date(m.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</small>${escapeHtml(m.content)}</div>`).join('')||'<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';
+
+ const {data,error}=await db
+  .from('messages')
+  .select('id,user_id,content,created_at')
+  .eq('room_id',currentRoomId)
+  .order('created_at',{ascending:true})
+  .limit(100);
+
+ const box=$('roomMessages');
+
+ if(!box)return;
+
+ if(error){
+  box.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';
+  return;
+ }
+
+ const messages=data||[];
+
+ const userIds=[
+  ...new Set(messages.map(m=>m.user_id).filter(Boolean))
+ ];
+
+ let nicknames={};
+
+ if(userIds.length){
+  const {data:profiles,error:profileError}=await db
+   .from('profiles')
+   .select('id,nickname')
+   .in('id',userIds);
+
+  if(!profileError){
+   (profiles||[]).forEach(p=>{
+    nicknames[p.id]=p.nickname;
+   });
+  }
+ }
+
+ box.innerHTML=messages.map(m=>{
+  const mine=m.user_id===sessionUser?.id;
+
+  const nickname=
+   nicknames[m.user_id]||
+   (mine?sessionUser?.user_metadata?.nickname:null)||
+   'Użytkownik';
+
+  const time=new Date(m.created_at).toLocaleTimeString('pl-PL',{
+   hour:'2-digit',
+   minute:'2-digit'
+  });
+
+  return `
+   <div class="bubble ${mine?'mine':''}">
+    <small>${escapeHtml(nickname)}${mine?' (Ty)':''} · ${time}</small>
+    ${escapeHtml(m.content)}
+   </div>
+  `;
+ }).join('')||'<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';
+
  box.scrollTop=box.scrollHeight;
 }
 
 async function sendRoomMessage(){
- const input=$('roomInput');const content=input?.value.trim();
+ const input=$('roomInput');
+ const content=input?.value.trim();
+
  if(!content||!currentRoomId||!sessionUser)return;
- const {error}=await db.from('messages').insert({room_id:currentRoomId,user_id:sessionUser.id,content});
- if(error){alert(error.message);return}
- input.value='';await loadRoomMessages();
+
+ const {error}=await db
+  .from('messages')
+  .insert({
+   room_id:currentRoomId,
+   user_id:sessionUser.id,
+   content
+  });
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ input.value='';
+ await loadRoomMessages();
 }
 
+/* LOGOWANIE */
+
 async function refreshAuth(){
- const {data}=await db.auth.getSession();sessionUser=data.session?.user||null;
+ const {data}=await db.auth.getSession();
+
+ sessionUser=data.session?.user||null;
+
  $('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
 }
 
 $('loginBtn').onclick=async()=>{
  if(sessionUser){
-  await db.auth.signOut();sessionUser=null;$('loginBtn').textContent='Zaloguj';
-  setView('rooms');alert('Wylogowano.');
- }else openAuth();
+  await db.auth.signOut();
+  sessionUser=null;
+  $('loginBtn').textContent='Zaloguj';
+
+  if(roomPoll)clearInterval(roomPoll);
+
+  alert('Wylogowano.');
+ }else{
+  openAuth();
+ }
 };
-$('closeModal').onclick=()=>$('authModal').classList.remove('show');
-$('authModal').addEventListener('click',e=>{if(e.target===$('authModal'))$('authModal').classList.remove('show')});
+
+$('closeModal').onclick=()=>{
+ $('authModal').classList.remove('show');
+};
+
+$('authModal').addEventListener('click',e=>{
+ if(e.target===$('authModal')){
+  $('authModal').classList.remove('show');
+ }
+});
 
 let registering=false;
-$('switchAuth').onclick=e=>{e.preventDefault();registering=!registering;$('registerFields').classList.toggle('hidden',!registering);$('authTitle').textContent=registering?'Utwórz konto':'Dołącz do NEXORA';$('authSubmit').textContent=registering?'Zarejestruj się':'Zaloguj się';$('switchAuth').textContent=registering?'Masz już konto? Zaloguj się':'Nie masz konta? Zarejestruj się'};
 
-$('authSubmit').onclick=async()=>{
- const email=$('email').value.trim(),password=$('password').value;
- if(!email||!password){alert('Wpisz e-mail i hasło.');return}
- if(!$('ageCheck').checked){alert('Potwierdź, że masz ukończone 18 lat.');return}
- $('authSubmit').disabled=true;
- try{
-  if(registering){
-   const nickname=$('nick').value.trim();
-   if(nickname.length<3){alert('Nick musi mieć co najmniej 3 znaki.');return}
-   if(password.length<8){alert('Hasło musi mieć co najmniej 8 znaków.');return}
-   const {data,error}=await db.auth.signUp({email,password,options:{data:{nickname}}});
-   if(error)throw error;
-   if(data.user&&data.session){
-    const {error:profileError}=await db.from('profiles').upsert({id:data.user.id,nickname,age_confirmed:true},{onConflict:'id'});
-    if(profileError)throw profileError;
-    sessionUser=data.user;$('authModal').classList.remove('show');$('loginBtn').textContent='Wyloguj';alert('Konto utworzone. Możesz korzystać z czatu.');renderRooms();
-   }else{alert('Wysłaliśmy link potwierdzający na e-mail. Po potwierdzeniu zaloguj się.');}
-  }else{
-   const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
-   sessionUser=data.user;
-   const {data:profile}=await db.from('profiles').select('id').eq('id',sessionUser.id).maybeSingle();
-   if(!profile){const nickname=(sessionUser.user_metadata?.nickname||email.split('@')[0]).slice(0,30);const {error:pe}=await db.from('profiles').insert({id:sessionUser.id,nickname,age_confirmed:true});if(pe)throw pe;}
-   $('authModal').classList.remove('show');$('loginBtn').textContent='Wyloguj';alert('Zalogowano.');renderRooms();
-  }
- }catch(e){alert(e.message||'Wystąpił błąd.')}
- finally{$('authSubmit').disabled=false}
+$('switchAuth').onclick=e=>{
+ e.preventDefault();
+
+ registering=!registering;
+
+ $('registerFields').classList.toggle('hidden',!registering);
+
+ $('authTitle').textContent=registering
+  ?'Utwórz konto'
+  :'Dołącz do NEXORA';
+
+ $('authSubmit').textContent=registering
+  ?'Zarejestruj się'
+  :'Zaloguj się';
+
+ $('switchAuth').textContent=registering
+  ?'Masz już konto? Zaloguj się'
+  :'Nie masz konta? Zarejestruj się';
 };
 
-db.auth.onAuthStateChange((_event,session)=>{sessionUser=session?.user||null;$('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj'});
+/* REJESTRACJA I LOGOWANIE */
 
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-refreshAuth().then(renderRooms);
+$('authSubmit').onclick=async()=>{
+ const email=$('email').value.trim();
+ const password=$('password').value;
+
+ if(!email||!password){
+  alert('Wpisz e-mail i hasło.');
+  return;
+ }
+
+ if(password.length<8){
+  alert('Hasło musi mieć co najmniej 8 znaków.');
+  return;
+ }
+
+ if(!$('ageCheck').checked){
+  alert('Potwierdź, że masz ukończone 18 lat.');
+  return;
+ }
+
+ $('authSubmit').disabled=true;
+
+ try{
+
+  if(registering){
+
+   const nickname=$('nick').value.trim();
+
+   if(nickname.length<3){
+    alert('Nick musi mieć co najmniej 3 znaki.');
+    return;
+   }
+
+   const {data,error}=await db.auth.signUp({
+    email,
+    password,
+    options:{
+     data:{nickname}
+    }
+   });
+
+   if(error)throw error;
+
+   if(data.user&&data.session){
+
+    const {error:profileError}=await db
+     .from('profiles')
+     .upsert({
+      id:data.user.id,
+      nickname,
+      age_confirmed:true
+     },{onConflict:'id'});
+
+    if(profileError)throw profileError;
+
+    sessionUser=data.user;
+
+    $('authModal').classList.remove('show');
+    $('loginBtn').textContent='Wyloguj';
+
+    alert('Konto utworzone. Możesz korzystać z czatu.');
+
+    renderRooms();
+
+   }else{
+
+    alert('Wysłaliśmy link potwierdzający na e-mail. Po potwierdzeniu zaloguj się. Nick został zapisany przy koncie.');
+
+   }
+
+  }else{
+
+   const {data,error}=await db.auth.signInWithPassword({
+    email,
+    password
+   });
+
+   if(error)throw error;
+
+   sessionUser=data.user;
+
+   const {data:profile,error:profileReadError}=await db
+    .from('profiles')
+    .select('id,nickname')
+    .eq('id',sessionUser.id)
+    .maybeSingle();
+
+   if(profileReadError)throw profileReadError;
+
+   if(!profile){
+
+    const nickname=(
+     sessionUser.user_metadata?.nickname||
+     email.split('@')[0]
+    ).slice(0,30);
+
+    const {error:pe}=await db
+     .from('profiles')
+     .insert({
+      id:sessionUser.id,
+      nickname,
+      age_confirmed:true
+     });
+
+    if(pe)throw pe;
+   }
+
+   $('authModal').classList.remove('show');
+   $('loginBtn').textContent='Wyloguj';
+
+   alert('Zalogowano.');
+
+   renderRooms();
+  }
+
+ }catch(e){
+
+  alert(e.message||'Wystąpił błąd.');
+
+ }finally{
+
+  $('authSubmit').disabled=false;
+
+ }
+};
+
+/* OBSŁUGA SESJI */
+
+db.auth.onAuthStateChange((_event,session)=>{
+ sessionUser=session?.user||null;
+
+ $('loginBtn').textContent=sessionUser
+  ?'Wyloguj'
+  :'Zaloguj';
+});
+
+/* MENU */
+
+document.querySelectorAll('[data-view]').forEach(b=>{
+ b.addEventListener('click',()=>setView(b.dataset.view));
+});
+
+/* START */
+
+refreshAuth().then(()=>{
+ renderRooms();
+});
+
 </script>
 </body>
 </html>
