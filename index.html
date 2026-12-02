@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="pl">
 <head>
@@ -289,13 +288,13 @@ function stopNotificationPolling(){
  if(notificationPoll){clearInterval(notificationPoll);notificationPoll=null;}
 }
 function notificationIcon(type){
- if(type==='message')return '✉️';
+ if(type==='message'||type==='private_message')return '✉️';
  if(type==='friend_request')return '👤';
  if(type==='friend_accepted')return '🤝';
  return '🔔';
 }
 function notificationDescription(type){
- if(type==='message')return 'Nowa wiadomość prywatna';
+ if(type==='message'||type==='private_message')return 'Nowa wiadomość prywatna';
  if(type==='friend_request')return 'Nowe zaproszenie do znajomych';
  if(type==='friend_accepted')return 'Zaakceptowano zaproszenie';
  return 'Powiadomienie';
@@ -346,17 +345,45 @@ async function markAllNotificationsRead(){
  if(error){alert('Nie udało się oznaczyć powiadomień: '+error.message);return;}
  await renderNotifications();
 }
+
+/* POPRAWIONA OBSŁUGA KLIKNIĘCIA POWIADOMIENIA */
 async function openNotification(notificationId,type,relatedId){
  await markNotificationRead(notificationId);
  await updateNotificationCount();
- if(type==='message'&&relatedId){
-  const {data:conversation,error}=await db.from('private_conversations').select('user1_id,user2_id').eq('id',relatedId).maybeSingle();
-  if(error||!conversation){setView('private');return;}
-  const peerId=conversation.user1_id===sessionUser.id?conversation.user2_id:conversation.user1_id;
-  if(await isBlockedByMe(peerId)){alert('Ta osoba jest przez Ciebie zablokowana.');setView('private');return;}
-  setView('private');await openPrivateChat(peerId);return;
+
+ if((type==='message'||type==='private_message')&&relatedId){
+  const {data:conversation,error}=await db
+   .from('private_conversations')
+   .select('id,user1_id,user2_id')
+   .eq('id',relatedId)
+   .maybeSingle();
+
+  if(error||!conversation){
+   alert('Nie udało się odnaleźć rozmowy.');
+   setView('private');
+   return;
+  }
+
+  const peerId=conversation.user1_id===sessionUser.id
+   ?conversation.user2_id
+   :conversation.user1_id;
+
+  if(await isBlockedByMe(peerId)){
+   alert('Ta osoba jest przez Ciebie zablokowana.');
+   setView('private');
+   return;
+  }
+
+  setView('private');
+  await openPrivateChat(peerId);
+  return;
  }
- if(type==='friend_request'||type==='friend_accepted'){setView('friends');return;}
+
+ if(type==='friend_request'||type==='friend_accepted'){
+  setView('friends');
+  return;
+ }
+
  await renderNotifications();
 }
 
