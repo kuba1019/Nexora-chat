@@ -201,7 +201,8 @@ function isUserOnline(lastSeen){
  if(!lastSeen)return false;
  const time=new Date(lastSeen).getTime();
  if(!Number.isFinite(time))return false;
- return Date.now()-time<=60000;
+ const age=Date.now()-time;
+ return age>=-30000&&age<=90000;
 }
 
 function formatLastSeen(lastSeen){
@@ -235,14 +236,49 @@ function statusMarkup(lastSeen){
  return '<span class="presence offline-text"><span class="presence-dot offline-dot"></span>'+escapeHtml(formatLastSeen(lastSeen))+'</span>';
 }
 
+/* POPRAWIONA AKTUALIZACJA STATUSU */
+
+let presenceErrorShown=false;
+
 async function updateMyPresence(){
  if(!sessionUser)return;
 
- const {error}=await db.from('profiles')
-  .update({last_seen:new Date().toISOString()})
-  .eq('id',sessionUser.id);
+ try{
+  const timestamp=new Date().toISOString();
 
- if(error)console.error('Nie udało się odświeżyć statusu:',error.message);
+  const {data,error}=await db.from('profiles')
+   .update({last_seen:timestamp})
+   .eq('id',sessionUser.id)
+   .select('id,last_seen')
+   .maybeSingle();
+
+  if(error){
+   console.error('Błąd aktualizacji statusu:',error.message,error);
+   if(!presenceErrorShown){
+    presenceErrorShown=true;
+    alert('Nie udało się zapisać statusu Online: '+error.message);
+   }
+   return;
+  }
+
+  if(!data){
+   console.error('Nie znaleziono profilu użytkownika:',sessionUser.id);
+   if(!presenceErrorShown){
+    presenceErrorShown=true;
+    alert('Nie znaleziono Twojego profilu w tabeli profiles.');
+   }
+   return;
+  }
+
+  console.log('Status zapisany poprawnie:',data.last_seen);
+
+ }catch(e){
+  console.error('Błąd połączenia podczas aktualizacji statusu:',e);
+  if(!presenceErrorShown){
+   presenceErrorShown=true;
+   alert('Błąd połączenia podczas aktualizacji statusu: '+(e.message||e));
+  }
+ }
 }
 
 function startPresence(){
@@ -822,6 +858,7 @@ async function refreshAuth(){
   unreadCount=0;
   updateUnreadBadge();
   stopPresence();
+  stopPresencePolling();
  }
 }
 
@@ -914,8 +951,10 @@ $('authSubmit').onclick=async()=>{
 
    sessionUser=data.user;
 
-   const {data:profile}=await db.from('profiles')
+   const {data:profile,error:profileError}=await db.from('profiles')
     .select('id').eq('id',sessionUser.id).maybeSingle();
+
+   if(profileError)throw profileError;
 
    if(!profile){
     const nickname=(sessionUser.user_metadata?.nickname||email.split('@')[0]).slice(0,24);
@@ -941,6 +980,7 @@ $('authSubmit').onclick=async()=>{
    else renderRooms();
   }
  }catch(e){
+  console.error('Błąd logowania lub rejestracji:',e);
   alert(e.message||'Wystąpił błąd.');
  }finally{
   $('authSubmit').disabled=false;
