@@ -13,7 +13,7 @@ body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30205b 0,transpare
 button,input,textarea{font:inherit}
 button{cursor:pointer;color:inherit;border:0}
 .shell{max-width:1180px;margin:auto;padding:20px 22px 100px}
-.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 24px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 24px;gap:10px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:2px;font-size:21px}
 .logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;box-shadow:0 8px 28px #9b6cff55;font-size:20px}
 .brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:2px}
@@ -87,6 +87,16 @@ button{cursor:pointer;color:inherit;border:0}
 .friend-actions button{font-size:11px}
 .friend-section{margin:22px 0 10px}
 .friend-section h3{font-size:15px;margin:0 0 10px}
+.top-actions{display:flex;align-items:center;gap:8px}
+.bell-btn{position:relative;background:#22223b;border:1px solid #39345a;border-radius:12px;padding:9px 12px;font-size:19px;line-height:1}
+.bell-btn:hover{border-color:var(--purple)}
+.bell-btn .unread-badge{position:absolute;top:-8px;right:-8px;margin:0;border:2px solid #090914}
+.notification-item{display:flex;align-items:flex-start;gap:12px;padding:14px;background:#17172d;border:1px solid var(--line);border-radius:13px;margin:9px 0;cursor:pointer}
+.notification-item:hover{border-color:var(--purple)}
+.notification-item.new{background:#211a38;border-color:#7852b5}
+.notification-icon{width:38px;height:38px;border-radius:12px;background:#30234d;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.notification-item small{display:block;color:var(--muted);margin-top:5px}
+.notification-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 @media(max-width:760px){
 .shell{padding:13px 13px 90px}
 .layout{grid-template-columns:1fr}
@@ -103,8 +113,12 @@ button{cursor:pointer;color:inherit;border:0}
 .online{font-size:10px}
 .brand{font-size:18px}
 .friend-actions{margin-left:0}
+.top{align-items:flex-start}
+.top-actions{gap:5px}
+.top-actions .online{display:none}
+.top-actions .ghost{padding:9px}
 }
-@media(max-width:380px){.cards{grid-template-columns:1fr}.hero h1{font-size:36px}}
+@media(max-width:380px){.cards{grid-template-columns:1fr}.hero h1{font-size:36px}.brand{font-size:16px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -112,7 +126,11 @@ button{cursor:pointer;color:inherit;border:0}
 <div class="shell">
 <header class="top">
   <div class="brand"><div class="logo">N</div><div>NEXORA<small>CHAT • 18+</small></div></div>
-  <div class="row"><span class="online">● SYSTEM ONLINE</span><button class="ghost" id="loginBtn">Zaloguj</button></div>
+  <div class="top-actions">
+    <span class="online">● SYSTEM ONLINE</span>
+    <button class="bell-btn" id="notificationsBtn" title="Powiadomienia">🔔<span class="unread-badge hidden" id="notificationBadge">0</span></button>
+    <button class="ghost" id="loginBtn">Zaloguj</button>
+  </div>
 </header>
 
 <section class="hero">
@@ -184,6 +202,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let sessionUser=null,currentView='rooms',currentRoomId='',roomPoll=null,privatePoll=null,unreadPoll=null,presencePoll=null,presenceHeartbeat=null,friendsPoll=null,currentConversation='',currentPeer='',unreadCount=0,privateUserCache=[],friendRequestCount=0,registering=false,recoveryMode=false;
 let blockedIds=[];
+let notificationPoll=null,notificationCount=0;
 
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
@@ -213,59 +232,135 @@ async function sendPasswordReset(){
 }
 
 /* BLOKOWANIE UŻYTKOWNIKÓW */
-
 async function loadBlockedIds(){
  if(!sessionUser){blockedIds=[];return;}
  const {data,error}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',sessionUser.id);
  if(error){console.error('Błąd pobierania blokad:',error.message);blockedIds=[];return;}
  blockedIds=(data||[]).map(x=>x.blocked_id);
 }
-
 function amIBlocking(userId){return blockedIds.includes(userId);}
-
 async function blockUser(userId,nickname='tego użytkownika'){
  if(!sessionUser||!userId||userId===sessionUser.id)return;
  if(amIBlocking(userId)){alert('Ten użytkownik jest już zablokowany.');return;}
  if(!confirm('Zablokować użytkownika '+nickname+'? Nie będziesz mógł/mogła rozpocząć z nim prywatnej rozmowy ani wysłać mu zaproszenia.'))return;
-
  const {error}=await db.from('user_blocks').insert({blocker_id:sessionUser.id,blocked_id:userId});
  if(error){alert('Nie udało się zablokować użytkownika: '+error.message);return;}
-
  blockedIds.push(userId);
-
- // Usunięcie istniejącej relacji znajomości, jeśli istnieje.
- const {error:friendError}=await db.from('friendships').delete()
-  .or(`and(requester_id.eq.${sessionUser.id},addressee_id.eq.${userId}),and(requester_id.eq.${userId},addressee_id.eq.${sessionUser.id})`);
+ const {error:friendError}=await db.from('friendships').delete().or(`and(requester_id.eq.${sessionUser.id},addressee_id.eq.${userId}),and(requester_id.eq.${userId},addressee_id.eq.${sessionUser.id})`);
  if(friendError)console.warn('Nie udało się usunąć relacji znajomości:',friendError.message);
-
  alert('Użytkownik został zablokowany.');
  if(currentView==='friends')await renderFriends();
  if(currentView==='private')await renderPrivateInbox();
 }
-
 async function unblockUser(userId){
  if(!sessionUser||!userId)return;
  if(!confirm('Odblokować tego użytkownika?'))return;
-
- const {error}=await db.from('user_blocks').delete()
-  .eq('blocker_id',sessionUser.id).eq('blocked_id',userId);
-
+ const {error}=await db.from('user_blocks').delete().eq('blocker_id',sessionUser.id).eq('blocked_id',userId);
  if(error){alert('Nie udało się odblokować: '+error.message);return;}
-
  blockedIds=blockedIds.filter(id=>id!==userId);
  alert('Użytkownik został odblokowany.');
  if(currentView==='friends')await renderFriends();
  if(currentView==='private')await renderPrivateInbox();
 }
-
 async function isBlockedByMe(userId){
  if(!sessionUser||!userId)return false;
  if(blockedIds.length===0)await loadBlockedIds();
  return amIBlocking(userId);
 }
 
-/* STATUS UŻYTKOWNIKA */
+/* POWIADOMIENIA */
+function updateNotificationBadge(){
+ const el=$('notificationBadge');if(!el)return;
+ el.textContent=notificationCount>99?'99+':String(notificationCount);
+ el.classList.toggle('hidden',notificationCount===0);
+}
+async function updateNotificationCount(){
+ if(!sessionUser){notificationCount=0;updateNotificationBadge();return;}
+ const {count,error}=await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',sessionUser.id).eq('is_read',false);
+ if(error){console.error('Błąd licznika powiadomień:',error.message);return;}
+ notificationCount=count||0;updateNotificationBadge();
+}
+function startNotificationPolling(){
+ if(notificationPoll)clearInterval(notificationPoll);
+ updateNotificationCount();
+ notificationPoll=setInterval(updateNotificationCount,10000);
+}
+function stopNotificationPolling(){
+ if(notificationPoll){clearInterval(notificationPoll);notificationPoll=null;}
+}
+function notificationIcon(type){
+ if(type==='message')return '✉️';
+ if(type==='friend_request')return '👤';
+ if(type==='friend_accepted')return '🤝';
+ return '🔔';
+}
+function notificationDescription(type){
+ if(type==='message')return 'Nowa wiadomość prywatna';
+ if(type==='friend_request')return 'Nowe zaproszenie do znajomych';
+ if(type==='friend_accepted')return 'Zaakceptowano zaproszenie';
+ return 'Powiadomienie';
+}
+function formatNotificationDate(value){
+ const d=new Date(value);
+ if(!Number.isFinite(d.getTime()))return '';
+ return d.toLocaleDateString('pl-PL')+' '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+}
+async function renderNotifications(){
+ if(!sessionUser){openAuth();return;}
+ $('viewContent').innerHTML='<div class="empty">Ładowanie powiadomień…</div>';
+ const {data:items,error}=await db.from('notifications').select('id,actor_id,type,content,related_id,is_read,created_at').eq('user_id',sessionUser.id).order('created_at',{ascending:false}).limit(100);
+ if(error){
+  $('viewContent').innerHTML='<div class="notice">Nie udało się pobrać powiadomień: '+escapeHtml(error.message)+'</div>';
+  return;
+ }
+ const list=items||[];
+ const actorIds=[...new Set(list.map(n=>n.actor_id).filter(Boolean))];
+ let profileMap={};
+ if(actorIds.length){
+  const {data:profiles}=await db.from('profiles').select('id,nickname').in('id',actorIds);
+  (profiles||[]).forEach(p=>profileMap[p.id]=p);
+ }
+ let html='<div class="notification-toolbar"><strong>Historia powiadomień</strong><button class="ghost" onclick="markAllNotificationsRead()">Oznacz wszystkie jako przeczytane</button></div>';
+ if(!list.length)html+='<div class="empty"><div style="font-size:38px">🔔</div><strong>Brak powiadomień</strong>Nowe wiadomości i zaproszenia pojawią się tutaj.</div>';
+ else html+=list.map(n=>{
+  const actor=profileMap[n.actor_id]?.nickname||'Użytkownik';
+  return `<div class="notification-item ${n.is_read?'':'new'}" onclick="openNotification('${n.id}','${escapeHtml(n.type)}','${n.related_id||''}')">
+   <div class="notification-icon">${notificationIcon(n.type)}</div>
+   <div style="flex:1;min-width:0"><strong>${escapeHtml(notificationDescription(n.type))}</strong>
+   <div style="font-size:13px;margin-top:4px">${escapeHtml(n.content||'')}</div>
+   <small>${escapeHtml(actor)} · ${formatNotificationDate(n.created_at)}</small></div>
+   ${n.is_read?'':'<span class="unread-badge">Nowe</span>'}
+  </div>`;
+ }).join('');
+ $('viewContent').innerHTML=html;
+ await updateNotificationCount();
+}
+async function markNotificationRead(notificationId){
+ if(!sessionUser||!notificationId)return;
+ const {error}=await db.from('notifications').update({is_read:true}).eq('id',notificationId).eq('user_id',sessionUser.id);
+ if(error)console.error('Nie udało się oznaczyć powiadomienia:',error.message);
+}
+async function markAllNotificationsRead(){
+ if(!sessionUser)return;
+ const {error}=await db.from('notifications').update({is_read:true}).eq('user_id',sessionUser.id).eq('is_read',false);
+ if(error){alert('Nie udało się oznaczyć powiadomień: '+error.message);return;}
+ await renderNotifications();
+}
+async function openNotification(notificationId,type,relatedId){
+ await markNotificationRead(notificationId);
+ await updateNotificationCount();
+ if(type==='message'&&relatedId){
+  const {data:conversation,error}=await db.from('private_conversations').select('user1_id,user2_id').eq('id',relatedId).maybeSingle();
+  if(error||!conversation){setView('private');return;}
+  const peerId=conversation.user1_id===sessionUser.id?conversation.user2_id:conversation.user1_id;
+  if(await isBlockedByMe(peerId)){alert('Ta osoba jest przez Ciebie zablokowana.');setView('private');return;}
+  setView('private');await openPrivateChat(peerId);return;
+ }
+ if(type==='friend_request'||type==='friend_accepted'){setView('friends');return;}
+ await renderNotifications();
+}
 
+/* STATUS UŻYTKOWNIKA */
 function isUserOnline(lastSeen){
  if(!lastSeen)return false;
  const time=new Date(lastSeen).getTime();
@@ -289,7 +384,6 @@ function statusMarkup(lastSeen){
 }
 
 /* AKTUALIZACJA STATUSU */
-
 let presenceErrorShown=false;
 async function updateMyPresence(){
  if(!sessionUser)return;
@@ -301,10 +395,7 @@ async function updateMyPresence(){
    if(!presenceErrorShown){presenceErrorShown=true;alert('Nie udało się zapisać statusu Online: '+error.message);}
    return;
   }
-  if(!data){
-   console.error('Nie znaleziono profilu użytkownika:',sessionUser.id);
-   if(!presenceErrorShown){presenceErrorShown=true;alert('Nie znaleziono Twojego profilu w tabeli profiles.');}
-  }
+  if(!data&&!presenceErrorShown){presenceErrorShown=true;alert('Nie znaleziono Twojego profilu w tabeli profiles.');}
  }catch(e){
   console.error('Błąd połączenia podczas aktualizacji statusu:',e);
   if(!presenceErrorShown){presenceErrorShown=true;alert('Błąd połączenia: '+(e.message||e));}
@@ -332,7 +423,6 @@ function startPresencePolling(){if(presencePoll)clearInterval(presencePoll);pres
 function stopPresencePolling(){if(presencePoll){clearInterval(presencePoll);presencePoll=null;}}
 
 /* LICZNIK WIADOMOŚCI */
-
 function updateUnreadBadge(){
  ['sideUnread'].forEach(id=>{
   const el=$(id);if(!el)return;
@@ -363,7 +453,6 @@ function stopPolling(){
 }
 
 /* NAWIGACJA */
-
 function setView(view){
  currentView=view;
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
@@ -372,7 +461,8 @@ function setView(view){
   private:['Wiadomości prywatne','Twoje prywatne rozmowy'],
   friends:['Znajomi','Zaproszenia i lista Twoich znajomych'],
   random:['Losowe rozmowy','Poznawaj nowe osoby'],
-  profile:['Mój profil','Ustawienia i informacje o koncie']
+  profile:['Mój profil','Ustawienia i informacje o koncie'],
+  notifications:['Powiadomienia','Twoje nowe wiadomości i zaproszenia']
  };
  $('viewTitle').textContent=titles[view][0];$('viewSub').textContent=titles[view][1];
  stopPolling();
@@ -383,10 +473,10 @@ function setView(view){
  if(view==='friends'){if(!sessionUser){openAuth();return;}renderFriends();}
  if(view==='random')$('viewContent').innerHTML='<div class="empty"><div style="font-size:42px">⤨</div><strong>Losowe rozmowy</strong>Ta funkcja będzie dostępna w kolejnym etapie.</div>';
  if(view==='profile'){if(!sessionUser){openAuth();return;}renderMyProfile();}
+ if(view==='notifications'){if(!sessionUser){openAuth();return;}renderNotifications();}
 }
 
 /* POKOJE */
-
 async function renderRooms(){
  $('viewContent').innerHTML='<div class="empty">Ładowanie pokoi…</div>';
  const {data,error}=await db.from('rooms').select('id,name,description').order('name');
@@ -438,7 +528,6 @@ async function sendRoomMessage(){
 }
 
 /* PRYWATNE WIADOMOŚCI */
-
 async function renderPrivateInbox(){
  if(!sessionUser){openAuth();return;}
  await loadBlockedIds();
@@ -557,7 +646,6 @@ async function sendPrivateMessage(){
 }
 
 /* SYSTEM ZNAJOMYCH */
-
 function updateFriendBadge(count){
  friendRequestCount=count||0;
  ['friendRequestsBadge','mobileFriendBadge'].forEach(id=>{
@@ -587,54 +675,32 @@ async function renderFriends(){
  const outgoing=allRelations.filter(r=>r.requester_id===sessionUser.id&&r.status==='pending'&&!amIBlocking(r.addressee_id));
  const accepted=allRelations.filter(r=>r.status==='accepted'&&!amIBlocking(r.requester_id===sessionUser.id?r.addressee_id:r.requester_id));
  updateFriendBadge(incoming.length);
- let html=`
- <div class="row" style="justify-content:space-between;flex-wrap:wrap">
-  <div><strong>Twoi znajomi</strong> <span class="friend-count">${accepted.length}</span></div>
-  <button class="ghost" onclick="loadFriendSearch()">＋ Znajdź osoby</button>
- </div>`;
+ let html=`<div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><strong>Twoi znajomi</strong> <span class="friend-count">${accepted.length}</span></div><button class="ghost" onclick="loadFriendSearch()">＋ Znajdź osoby</button></div>`;
  html+='<div class="friend-section"><h3>Zaproszenia do Ciebie <span class="friend-count">'+incoming.length+'</span></h3>';
  if(!incoming.length)html+='<div class="empty" style="padding:18px">Nie masz nowych zaproszeń.</div>';
  else html+=incoming.map(r=>{
   const p=profileMap[r.requester_id];
-  return `<div class="person">
-   <div class="avatar">${escapeHtml((p?.nickname||'U').slice(0,1).toUpperCase())}</div>
-   <div style="flex:1;min-width:0"><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong>
-   <div class="presence-slot" data-user-id="${r.requester_id}">${statusMarkup(p?.last_seen)}</div><small>Wysłał Ci zaproszenie</small></div>
-   <div class="friend-actions"><button class="action" onclick="acceptFriendRequest('${r.id}')">Akceptuj</button>
-   <button class="danger" onclick="rejectFriendRequest('${r.id}')">Odrzuć</button></div></div>`;
+  return `<div class="person"><div class="avatar">${escapeHtml((p?.nickname||'U').slice(0,1).toUpperCase())}</div><div style="flex:1;min-width:0"><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong><div class="presence-slot" data-user-id="${r.requester_id}">${statusMarkup(p?.last_seen)}</div><small>Wysłał Ci zaproszenie</small></div><div class="friend-actions"><button class="action" onclick="acceptFriendRequest('${r.id}')">Akceptuj</button><button class="danger" onclick="rejectFriendRequest('${r.id}')">Odrzuć</button></div></div>`;
  }).join('');
  html+='</div><div class="friend-section"><h3>Wysłane zaproszenia <span class="friend-count">'+outgoing.length+'</span></h3>';
  if(!outgoing.length)html+='<div class="empty" style="padding:18px">Nie wysłałeś jeszcze zaproszeń.</div>';
  else html+=outgoing.map(r=>{
   const p=profileMap[r.addressee_id];
-  return `<div class="person"><div class="avatar">${escapeHtml((p?.nickname||'U').slice(0,1).toUpperCase())}</div>
-   <div style="flex:1;min-width:0"><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong>
-   <div class="presence-slot" data-user-id="${r.addressee_id}">${statusMarkup(p?.last_seen)}</div><small>Oczekuje na odpowiedź</small></div>
-   <div class="friend-actions"><button class="danger" onclick="cancelFriendRequest('${r.id}')">Anuluj</button></div></div>`;
+  return `<div class="person"><div class="avatar">${escapeHtml((p?.nickname||'U').slice(0,1).toUpperCase())}</div><div style="flex:1;min-width:0"><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong><div class="presence-slot" data-user-id="${r.addressee_id}">${statusMarkup(p?.last_seen)}</div><small>Oczekuje na odpowiedź</small></div><div class="friend-actions"><button class="danger" onclick="cancelFriendRequest('${r.id}')">Anuluj</button></div></div>`;
  }).join('');
  html+='</div><div class="friend-section"><h3>Lista znajomych <span class="friend-count">'+accepted.length+'</span></h3>';
  if(!accepted.length)html+='<div class="empty" style="padding:18px">Nie masz jeszcze znajomych. Wyszukaj użytkownika i wyślij zaproszenie.</div>';
  else html+=accepted.map(r=>{
   const peerId=r.requester_id===sessionUser.id?r.addressee_id:r.requester_id,p=profileMap[peerId];
-  return `<div class="person"><div class="avatar">${escapeHtml((p?.nickname||'U').slice(0,1).toUpperCase())}</div>
-   <div style="flex:1;min-width:0"><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong>
-   <div class="presence-slot" data-user-id="${peerId}">${statusMarkup(p?.last_seen)}</div><small>Znajomy</small></div>
-   <div class="friend-actions"><button class="action" onclick="openPrivateChat('${peerId}')">Napisz</button>
-   <button class="danger" onclick="blockUser('${peerId}','${escapeHtml(p?.nickname||'użytkownika')}')">Zablokuj</button>
-   <button class="ghost" onclick="removeFriend('${r.id}')">Usuń</button></div></div>`;
+  return `<div class="person"><div class="avatar">${escapeHtml((p?.nickname||'U').slice(0,1).toUpperCase())}</div><div style="flex:1;min-width:0"><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong><div class="presence-slot" data-user-id="${peerId}">${statusMarkup(p?.last_seen)}</div><small>Znajomy</small></div><div class="friend-actions"><button class="action" onclick="openPrivateChat('${peerId}')">Napisz</button><button class="danger" onclick="blockUser('${peerId}','${escapeHtml(p?.nickname||'użytkownika')}')">Zablokuj</button><button class="ghost" onclick="removeFriend('${r.id}')">Usuń</button></div></div>`;
  }).join('');
- 
- /* LISTA ZABLOKOWANYCH */
  html+='<div class="friend-section"><h3>Zablokowani użytkownicy <span class="friend-count">'+blockedIds.length+'</span></h3>';
  if(!blockedIds.length)html+='<div class="empty" style="padding:18px">Nie masz zablokowanych użytkowników.</div>';
  else{
   const {data:blockedProfiles,error:blockedError}=await db.from('profiles').select('id,nickname').in('id',blockedIds);
   if(blockedError)html+='<div class="notice">'+escapeHtml(blockedError.message)+'</div>';
   else if(!blockedProfiles?.length)html+='<div class="empty" style="padding:18px">Brak danych o zablokowanych kontach.</div>';
-  else html+=blockedProfiles.map(p=>`
-   <div class="person"><div class="avatar">${escapeHtml((p.nickname||'U').slice(0,1).toUpperCase())}</div>
-   <div style="flex:1;min-width:0"><strong>${escapeHtml(p.nickname||'Użytkownik')}</strong><small>Ten użytkownik jest zablokowany</small></div>
-   <div class="friend-actions"><button class="action" onclick="unblockUser('${p.id}')">Odblokuj</button></div></div>`).join('');
+  else html+=blockedProfiles.map(p=>`<div class="person"><div class="avatar">${escapeHtml((p.nickname||'U').slice(0,1).toUpperCase())}</div><div style="flex:1;min-width:0"><strong>${escapeHtml(p.nickname||'Użytkownik')}</strong><small>Ten użytkownik jest zablokowany</small></div><div class="friend-actions"><button class="action" onclick="unblockUser('${p.id}')">Odblokuj</button></div></div>`).join('');
  }
  html+='</div>';
  html+='<div class="friend-section" id="friendSearchSection"><h3>Znajdź nowych znajomych</h3><input class="field" id="friendSearch" placeholder="Wpisz nick użytkownika…"><div id="friendSearchResults"><div class="empty" style="padding:18px">Wpisz nick, aby wyszukać osoby.</div></div></div>';
@@ -666,10 +732,7 @@ async function searchFriends(){
   else if(rel.status==='accepted')button='<span class="tag">Znajomy</span>';
   else if(rel.requester_id===sessionUser.id)button='<span class="tag">Wysłano</span>';
   else button='<span class="tag">Wysłał zaproszenie</span>';
-  return `<div class="person"><div class="avatar">${escapeHtml((p.nickname||'U').slice(0,1).toUpperCase())}</div>
-   <div style="flex:1;min-width:0"><strong>${escapeHtml(p.nickname||'Użytkownik')}</strong>
-   <div class="presence-slot" data-user-id="${p.id}">${statusMarkup(p.last_seen)}</div></div>
-   <div class="friend-actions">${button}<button class="danger" onclick="blockUser('${p.id}','${escapeHtml(p.nickname||'użytkownika')}')">Zablokuj</button></div></div>`;
+  return `<div class="person"><div class="avatar">${escapeHtml((p.nickname||'U').slice(0,1).toUpperCase())}</div><div style="flex:1;min-width:0"><strong>${escapeHtml(p.nickname||'Użytkownik')}</strong><div class="presence-slot" data-user-id="${p.id}">${statusMarkup(p.last_seen)}</div></div><div class="friend-actions">${button}<button class="danger" onclick="blockUser('${p.id}','${escapeHtml(p.nickname||'użytkownika')}')">Zablokuj</button></div></div>`;
  }).join('');
 }
 async function sendFriendRequest(targetId){
@@ -707,7 +770,6 @@ async function removeFriend(requestId){
 }
 
 /* PROFIL */
-
 async function renderMyProfile(){
  const {data:profile,error}=await db.from('profiles').select('nickname,bio,age_confirmed,last_seen').eq('id',sessionUser.id).maybeSingle();
  if(error){$('viewContent').innerHTML='<div class="notice">'+escapeHtml(error.message)+'</div>';return;}
@@ -727,25 +789,28 @@ async function saveProfile(){
 }
 
 /* LOGOWANIE I REJESTRACJA */
-
 async function refreshAuth(){
  const {data}=await db.auth.getSession();
  sessionUser=data.session?.user||null;
  $('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
  if(sessionUser){
-  await loadBlockedIds();startUnreadPolling();startPresence();startPresencePolling();refreshFriendBadge();
+  await loadBlockedIds();startUnreadPolling();startNotificationPolling();startPresence();startPresencePolling();refreshFriendBadge();
  }else{
-  blockedIds=[];unreadCount=0;updateUnreadBadge();updateFriendBadge(0);stopPresence();stopPresencePolling();
+  blockedIds=[];unreadCount=0;notificationCount=0;updateUnreadBadge();updateNotificationBadge();updateFriendBadge(0);stopPresence();stopPresencePolling();stopNotificationPolling();
  }
 }
 $('loginBtn').onclick=async()=>{
  if(sessionUser){
   await updateMyPresence();await db.auth.signOut();sessionUser=null;blockedIds=[];
-  stopPolling();stopPresence();stopPresencePolling();
+  stopPolling();stopPresence();stopPresencePolling();stopNotificationPolling();
   if(unreadPoll){clearInterval(unreadPoll);unreadPoll=null;}
   if(friendsPoll){clearInterval(friendsPoll);friendsPoll=null;}
-  unreadCount=0;updateUnreadBadge();updateFriendBadge(0);$('loginBtn').textContent='Zaloguj';setView('rooms');alert('Wylogowano.');
+  unreadCount=0;notificationCount=0;updateUnreadBadge();updateNotificationBadge();updateFriendBadge(0);$('loginBtn').textContent='Zaloguj';setView('rooms');alert('Wylogowano.');
  }else{showAuthMode('login');openAuth();}
+};
+$('notificationsBtn').onclick=()=>{
+ if(!sessionUser){showAuthMode('login');openAuth();return;}
+ setView('notifications');
 };
 $('closeModal').onclick=()=>$('authModal').classList.remove('show');
 $('authModal').addEventListener('click',e=>{if(e.target===$('authModal'))$('authModal').classList.remove('show');});
@@ -775,7 +840,7 @@ $('authSubmit').onclick=async()=>{
     const {error:profileError}=await db.from('profiles').upsert({id:data.user.id,nickname,age_confirmed:true,last_seen:new Date().toISOString()},{onConflict:'id'});
     if(profileError)throw profileError;
     sessionUser=data.user;await loadBlockedIds();$('authModal').classList.remove('show');$('loginBtn').textContent='Wyloguj';
-    startUnreadPolling();startPresence();startPresencePolling();refreshFriendBadge();alert('Konto utworzone.');renderRooms();
+    startUnreadPolling();startNotificationPolling();startPresence();startPresencePolling();refreshFriendBadge();alert('Konto utworzone.');renderRooms();
    }else alert('Wysłaliśmy link potwierdzający na e-mail. Po potwierdzeniu zaloguj się.');
   }else{
    const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
@@ -788,8 +853,8 @@ $('authSubmit').onclick=async()=>{
     if(pe)throw pe;
    }
    await loadBlockedIds();$('authModal').classList.remove('show');$('loginBtn').textContent='Wyloguj';
-   startUnreadPolling();startPresence();startPresencePolling();refreshFriendBadge();alert('Zalogowano.');
-   if(currentView==='private')renderPrivateInbox();else if(currentView==='friends')renderFriends();else renderRooms();
+   startUnreadPolling();startNotificationPolling();startPresence();startPresencePolling();refreshFriendBadge();alert('Zalogowano.');
+   if(currentView==='private')renderPrivateInbox();else if(currentView==='friends')renderFriends();else if(currentView==='notifications')renderNotifications();else renderRooms();
   }
  }catch(e){console.error('Błąd logowania lub rejestracji:',e);alert(e.message||'Wystąpił błąd.');}
  finally{$('authSubmit').disabled=false;}
@@ -799,12 +864,12 @@ db.auth.onAuthStateChange((_event,session)=>{
  sessionUser=session?.user||null;$('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
  if(_event==='PASSWORD_RECOVERY'){showAuthMode('recovery');openAuth();}
  if(sessionUser){
-  loadBlockedIds();startUnreadPolling();startPresence();startPresencePolling();refreshFriendBadge();
+  loadBlockedIds();startUnreadPolling();startNotificationPolling();startPresence();startPresencePolling();refreshFriendBadge();
  }else{
   blockedIds=[];
   if(unreadPoll){clearInterval(unreadPoll);unreadPoll=null;}
   if(friendsPoll){clearInterval(friendsPoll);friendsPoll=null;}
-  stopPresence();stopPresencePolling();unreadCount=0;updateUnreadBadge();updateFriendBadge(0);
+  stopNotificationPolling();stopPresence();stopPresencePolling();unreadCount=0;notificationCount=0;updateUnreadBadge();updateNotificationBadge();updateFriendBadge(0);
  }
 });
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
