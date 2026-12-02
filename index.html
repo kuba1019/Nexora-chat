@@ -87,7 +87,6 @@ button{cursor:pointer;color:inherit;border:0}
 .friend-actions button{font-size:11px}
 .friend-section{margin:22px 0 10px}
 .friend-section h3{font-size:15px;margin:0 0 10px}
-.friend-count{color:var(--muted);font-size:12px;margin-left:6px}
 @media(max-width:760px){
 .shell{padding:13px 13px 90px}
 .layout{grid-template-columns:1fr}
@@ -169,8 +168,9 @@ button{cursor:pointer;color:inherit;border:0}
   <div id="registerFields" class="hidden"><label for="nick">Nick</label><input class="field" id="nick" placeholder="Twój nick"></div>
   <label for="email">E-mail</label><input class="field" id="email" type="email" placeholder="adres@email.com">
   <label for="password">Hasło</label><input class="field" id="password" type="password" placeholder="Minimum 8 znaków">
-  <label style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" id="ageCheck"> Mam ukończone 18 lat i akceptuję regulamin.</label>
+  <label id="ageLabel" style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" id="ageCheck"> Mam ukończone 18 lat i akceptuję regulamin.</label>
   <button class="action" id="authSubmit">Zaloguj się</button>
+  <p id="forgotRow" style="text-align:center"><a href="#" id="forgotPassword" style="color:#c9aaff">Nie pamiętasz hasła?</a></p>
   <p style="text-align:center"><a href="#" id="switchAuth" style="color:#c9aaff">Nie masz konta? Zarejestruj się</a></p>
   <p style="font-size:10px">Dane konta są obsługiwane przez Supabase.</p>
  </div>
@@ -196,6 +196,8 @@ let currentPeer='';
 let unreadCount=0;
 let privateUserCache=[];
 let friendRequestCount=0;
+let registering=false;
+let recoveryMode=false;
 
 function escapeHtml(v){
  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -203,6 +205,38 @@ function escapeHtml(v){
 
 function openAuth(){
  $('authModal').classList.add('show');
+}
+
+function showAuthMode(mode){
+ recoveryMode=mode==='recovery';
+ registering=mode==='register';
+ $('registerFields').classList.toggle('hidden',!registering);
+ $('password').classList.toggle('hidden',recoveryMode);
+ $('ageLabel').classList.toggle('hidden',recoveryMode);
+ $('forgotRow').classList.toggle('hidden',registering||recoveryMode);
+ $('switchAuth').classList.toggle('hidden',recoveryMode);
+ $('authTitle').textContent=recoveryMode?'Ustaw nowe hasło':registering?'Utwórz konto':'Dołącz do NEXORA';
+ $('authSubmit').textContent=recoveryMode?'Zapisz nowe hasło':registering?'Zarejestruj się':'Zaloguj się';
+ $('authInfo').textContent=recoveryMode?'Wpisz nowe hasło do swojego konta.':'Zaloguj się lub utwórz konto. Wymagane jest ukończenie 18 lat.';
+ $('password').placeholder='Minimum 8 znaków';
+}
+
+async function sendPasswordReset(){
+ const email=$('email').value.trim();
+ if(!email){
+  alert('Najpierw wpisz adres e-mail konta.');
+  $('email').focus();
+  return;
+ }
+ try{
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+   redirectTo:window.location.origin
+  });
+  if(error)throw error;
+  alert('Jeśli konto istnieje, wysłaliśmy link do zmiany hasła. Sprawdź skrzynkę i folder Spam.');
+ }catch(e){
+  alert('Nie udało się wysłać linku: '+(e.message||e));
+ }
 }
 
 /* STATUS UŻYTKOWNIKA */
@@ -1065,6 +1099,7 @@ $('loginBtn').onclick=async()=>{
   setView('rooms');
   alert('Wylogowano.');
  }else{
+  showAuthMode('login');
   openAuth();
  }
 };
@@ -1074,25 +1109,56 @@ $('authModal').addEventListener('click',e=>{
  if(e.target===$('authModal'))$('authModal').classList.remove('show');
 });
 
-let registering=false;
 $('switchAuth').onclick=e=>{
  e.preventDefault();
- registering=!registering;
- $('registerFields').classList.toggle('hidden',!registering);
- $('authTitle').textContent=registering?'Utwórz konto':'Dołącz do NEXORA';
- $('authSubmit').textContent=registering?'Zarejestruj się':'Zaloguj się';
- $('switchAuth').textContent=registering?'Masz już konto? Zaloguj się':'Nie masz konta? Zarejestruj się';
+ showAuthMode(registering?'login':'register');
+};
+
+$('forgotPassword').onclick=e=>{
+ e.preventDefault();
+ if(registering)return;
+ showAuthMode('recovery');
 };
 
 $('authSubmit').onclick=async()=>{
  const email=$('email').value.trim();
  const password=$('password').value;
- if(!email||!password){alert('Wpisz e-mail i hasło.');return}
- if(password.length<8){alert('Hasło musi mieć co najmniej 8 znaków.');return}
- if(!$('ageCheck').checked){alert('Potwierdź, że masz ukończone 18 lat.');return}
+
+ if(!email){
+  alert('Wpisz adres e-mail.');
+  return;
+ }
+
  $('authSubmit').disabled=true;
 
  try{
+  if(recoveryMode){
+   if(password.length<8){
+    alert('Nowe hasło musi mieć co najmniej 8 znaków.');
+    return;
+   }
+   const {error}=await db.auth.updateUser({password});
+   if(error)throw error;
+   alert('Hasło zostało zmienione. Możesz się teraz zalogować.');
+   $('authModal').classList.remove('show');
+   showAuthMode('login');
+   $('password').value='';
+   return;
+  }
+
+  if(!password){
+   alert('Wpisz hasło.');
+   return;
+  }
+  if(password.length<8){
+   alert('Hasło musi mieć co najmniej 8 znaków.');
+   return;
+  }
+  if(!$('ageCheck').checked){
+   alert('Potwierdź, że masz ukończone 18 lat.');
+   return;
+  }
+
   if(registering){
    const nickname=$('nick').value.trim();
    if(nickname.length<3||nickname.length>24){
@@ -1166,6 +1232,12 @@ $('authSubmit').onclick=async()=>{
 db.auth.onAuthStateChange((_event,session)=>{
  sessionUser=session?.user||null;
  $('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
+
+ if(_event==='PASSWORD_RECOVERY'){
+  showAuthMode('recovery');
+  openAuth();
+ }
+
  if(sessionUser){
   startUnreadPolling();
   startPresence();
