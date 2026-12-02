@@ -901,6 +901,349 @@ db.auth.onAuthStateChange((_event,session)=>{
 });
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 refreshAuth().then(()=>renderRooms());
+  
+/* =====================================================
+   NEXORA — ZDJĘCIA PROFILOWE I PROFILE PUBLICZNE
+   ===================================================== */
+
+let profileObserver = null;
+const profileCache = {};
+
+function avatarMarkup(profile) {
+ const nickname = profile?.nickname || 'U';
+ const letter = escapeHtml(nickname.slice(0,1).toUpperCase());
+ if (profile?.avatar_url) {
+  return `<div class="avatar"><img src="${escapeHtml(profile.avatar_url)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>`;
+ }
+ return `<div class="avatar">${letter}</div>`;
+}
+
+function profileDate(value) {
+ if (!value) return 'Brak danych';
+ const date = new Date(value);
+ if (!Number.isFinite(date.getTime())) return 'Brak danych';
+ return date.toLocaleDateString('pl-PL');
+}
+
+async function getPublicProfile(userId) {
+ if (profileCache[userId]) return profileCache[userId];
+
+ const {data,error} = await db.from('profiles')
+  .select('id,nickname,bio,last_seen,avatar_url,location,status,joined_at')
+  .eq('id',userId)
+  .maybeSingle();
+
+ if (error) throw error;
+ if (data) profileCache[userId] = data;
+ return data;
+}
+
+/* WŁASNY PROFIL */
+async function renderMyProfile() {
+ const {data:profile,error} = await db.from('profiles')
+  .select('id,nickname,bio,age_confirmed,last_seen,avatar_url,location,status,joined_at')
+  .eq('id',sessionUser.id)
+  .maybeSingle();
+
+ if (error) {
+  $('viewContent').innerHTML = '<div class="notice">'+escapeHtml(error.message)+'</div>';
+  return;
+ }
+
+ const p = profile || {};
+ const photo = p.avatar_url
+  ? `<img src="${escapeHtml(p.avatar_url)}" style="width:100%;height:100%;object-fit:cover" alt="Zdjęcie profilowe">`
+  : `<span style="font-size:38px;font-weight:900">${escapeHtml((p.nickname||'U').slice(0,1).toUpperCase())}</span>`;
+
+ $('viewContent').innerHTML = `
+ <h3>Twój profil</h3>
+
+ <div class="profile-hero">
+  <div class="profile-photo" id="myAvatarPreview">${photo}</div>
+  <div style="min-width:0">
+   <strong>${escapeHtml(p.nickname||'Użytkownik')}</strong>
+   <div class="profile-meta">Twoje zdjęcie profilowe</div>
+   <div class="presence-slot" data-user-id="${sessionUser.id}">
+    ${statusMarkup(p.last_seen)}
+   </div>
+  </div>
+ </div>
+
+ <label>Zdjęcie profilowe</label>
+ <input class="field" type="file" id="avatarFile" accept="image/*">
+ <button class="action" style="margin-top:10px" onclick="uploadAvatar()">Prześlij zdjęcie</button>
+
+ <label>Nick</label>
+ <input class="field" id="profileNick" maxlength="24" value="${escapeHtml(p.nickname||'')}">
+
+ <label>Opis</label>
+ <textarea class="field" id="profileBio" maxlength="300" rows="4" placeholder="Napisz coś o sobie…">${escapeHtml(p.bio||'')}</textarea>
+
+ <label>Lokalizacja</label>
+ <input class="field" id="profileLocation" maxlength="80" placeholder="Np. Opole" value="${escapeHtml(p.location||'')}">
+
+ <label>Status</label>
+ <input class="field" id="profileStatus" maxlength="60" placeholder="Np. Dostępny" value="${escapeHtml(p.status||'Dostępny')}">
+
+ <button class="action" style="margin-top:14px;width:100%" onclick="saveProfile()">Zapisz profil</button>
+ <button class="ghost" style="margin-top:10px;width:100%" onclick="openPublicProfile('${sessionUser.id}')">Zobacz swój profil publiczny</button>
+ `;
+
+ $('avatarFile').addEventListener('change', function() {
+  const file = this.files?.[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+   alert('Wybierz plik graficzny.');
+   this.value='';
+   return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+   alert('Zdjęcie może mieć maksymalnie 5 MB.');
+   this.value='';
+   return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+   $('myAvatarPreview').innerHTML =
+    `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover" alt="Podgląd zdjęcia">`;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+
+/* WYSYŁANIE ZDJĘCIA DO SUPABASE */
+async function uploadAvatar() {
+ if (!sessionUser) return;
+
+ const file = $('avatarFile')?.files?.[0];
+ if (!file) {
+  alert('Najpierw wybierz zdjęcie z galerii.');
+  return;
+ }
+
+ if (!file.type.startsWith('image/') || file.size > 5*1024*1024) {
+  alert('Wybierz zdjęcie w formacie graficznym o rozmiarze do 5 MB.');
+  return;
+ }
+
+ const extension = (file.name.split('.').pop() || 'jpg').replace(/[^a-zA-Z0-9]/g,'');
+ const path = `${sessionUser.id}/${Date.now()}.${extension}`;
+
+ const {error:uploadError} = await db.storage
+  .from('avatars')
+  .upload(path,file,{
+   cacheControl:'3600',
+   upsert:false,
+   contentType:file.type
+  });
+
+ if (uploadError) {
+  alert('Nie udało się przesłać zdjęcia: '+uploadError.message);
+  return;
+ }
+
+ const {data:urlData} = db.storage.from('avatars').getPublicUrl(path);
+ const publicUrl = urlData?.publicUrl;
+
+ if (!publicUrl) {
+  alert('Nie udało się uzyskać adresu zdjęcia.');
+  return;
+ }
+
+ const {error:updateError} = await db.from('profiles')
+  .update({avatar_url:publicUrl})
+  .eq('id',sessionUser.id);
+
+ if (updateError) {
+  alert('Zdjęcie przesłano, ale nie udało się zapisać profilu: '+updateError.message);
+  return;
+ }
+
+ delete profileCache[sessionUser.id];
+ alert('Zdjęcie profilowe zostało zapisane.');
+ await renderMyProfile();
+}
+
+/* ZAPIS PROFILU */
+async function saveProfile() {
+ const nickname = $('profileNick')?.value.trim() || '';
+ const bio = $('profileBio')?.value.trim() || '';
+ const location = $('profileLocation')?.value.trim() || '';
+ const status = $('profileStatus')?.value.trim() || 'Dostępny';
+
+ if (nickname.length < 3 || nickname.length > 24) {
+  alert('Nick musi mieć od 3 do 24 znaków.');
+  return;
+ }
+
+ const {error} = await db.from('profiles')
+  .update({nickname,bio,location,status})
+  .eq('id',sessionUser.id);
+
+ if (error) {
+  alert('Nie udało się zapisać profilu: '+error.message);
+  return;
+ }
+
+ delete profileCache[sessionUser.id];
+ alert('Profil zapisany.');
+ await renderMyProfile();
+}
+
+/* PROFIL PUBLICZNY */
+async function openPublicProfile(userId) {
+ if (!sessionUser) {
+  openAuth();
+  return;
+ }
+
+ $('viewContent').innerHTML = '<div class="empty">Ładowanie profilu…</div>';
+
+ let p;
+ try {
+  p = await getPublicProfile(userId);
+ } catch (e) {
+  $('viewContent').innerHTML = '<div class="notice">'+escapeHtml(e.message)+'</div>';
+  return;
+ }
+
+ if (!p) {
+  $('viewContent').innerHTML = '<div class="empty">Nie znaleziono profilu.</div>';
+  return;
+ }
+
+ const photo = p.avatar_url
+  ? `<img src="${escapeHtml(p.avatar_url)}" style="width:100%;height:100%;object-fit:cover" alt="Zdjęcie profilowe">`
+  : `<span style="font-size:38px;font-weight:900">${escapeHtml((p.nickname||'U').slice(0,1).toUpperCase())}</span>`;
+
+ const isMe = userId === sessionUser.id;
+
+ $('viewTitle').textContent = 'Profil użytkownika';
+ $('viewSub').textContent = 'Informacje o użytkowniku';
+
+ $('viewContent').innerHTML = `
+ <button class="ghost" onclick="setView('${isMe?'profile':'friends'}')">← Wróć</button>
+
+ <div class="profile-hero">
+  <div class="profile-photo">${photo}</div>
+  <div style="min-width:0">
+   <h2 style="margin:0 0 7px">${escapeHtml(p.nickname||'Użytkownik')}</h2>
+   <div>${statusMarkup(p.last_seen)}</div>
+   <div class="profile-meta">${escapeHtml(p.status||'')}</div>
+  </div>
+ </div>
+
+ <div style="background:#17172d;border:1px solid var(--line);border-radius:15px;padding:16px;margin-top:14px">
+  <h3>O mnie</h3>
+  <p style="white-space:pre-wrap;overflow-wrap:anywhere;color:#d4d0e8">${escapeHtml(p.bio||'Użytkownik nie dodał jeszcze opisu.')}</p>
+  <div style="margin-top:14px;color:var(--muted);font-size:13px">
+   ${p.location ? `<p>📍 ${escapeHtml(p.location)}</p>` : ''}
+   <p>📅 Dołączył: ${profileDate(p.joined_at)}</p>
+  </div>
+ </div>
+
+ ${!isMe ? `
+ <div class="profile-actions">
+  <button class="action" onclick="openPrivateChat('${p.id}')">✉ Napisz wiadomość</button>
+  <button class="ghost" onclick="sendFriendRequest('${p.id}')">＋ Dodaj do znajomych</button>
+ </div>` : `
+ <button class="action" style="margin-top:14px" onclick="setView('profile')">Edytuj profil</button>
+ `}
+ `;
+
+}
+
+/* ZDJĘCIA I KLIKALNE PROFILE NA LISTACH UŻYTKOWNIKÓW */
+async function decorateUserCards() {
+ const cards = document.querySelectorAll('.person');
+
+ for (const card of cards) {
+  const slot = card.querySelector('.presence-slot[data-user-id]');
+  if (!slot) continue;
+
+  const userId = slot.dataset.userId;
+  if (!userId) continue;
+
+  const avatar = card.querySelector('.avatar');
+  const name = card.querySelector('strong');
+
+  if (avatar && !avatar.dataset.profileReady) {
+   avatar.dataset.profileReady = '1';
+   avatar.style.cursor = 'pointer';
+   avatar.onclick = e => {
+    e.stopPropagation();
+    openPublicProfile(userId);
+   };
+  }
+
+  if (name && !name.dataset.profileReady) {
+   name.dataset.profileReady = '1';
+   name.style.cursor = 'pointer';
+   name.style.textDecoration = 'underline';
+   name.onclick = e => {
+    e.stopPropagation();
+    openPublicProfile(userId);
+   };
+  }
+
+  try {
+   const p = await getPublicProfile(userId);
+   if (p && avatar && p.avatar_url) {
+    avatar.innerHTML = `<img src="${escapeHtml(p.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+   }
+  } catch (e) {
+   console.warn('Nie udało się pobrać avatara:',e.message);
+  }
+ }
+}
+
+/* OBSERWATOR NOWYCH LIST */
+function startProfileObserver() {
+ if (profileObserver) profileObserver.disconnect();
+
+ profileObserver = new MutationObserver(() => {
+  decorateUserCards();
+ });
+
+ profileObserver.observe($('viewContent'),{
+  childList:true,
+  subtree:true
+ });
+
+ decorateUserCards();
+}
+
+/* STYLE PROFILU */
+const profileStyle = document.createElement('style');
+profileStyle.textContent = `
+.avatar{overflow:hidden}
+.avatar img{display:block}
+.profile-hero{
+ display:flex;align-items:center;gap:16px;
+ background:#17172d;border:1px solid var(--line);
+ border-radius:18px;padding:18px;margin:14px 0;
+}
+.profile-photo{
+ width:104px;height:104px;flex-shrink:0;
+ border-radius:50%;overflow:hidden;
+ background:#443064;color:white;
+ display:grid;place-items:center;
+ border:2px solid #9b6cff;
+}
+.profile-meta{font-size:12px;color:var(--muted);margin-top:6px}
+.profile-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+#viewContent label{display:block;color:#c7c3df;font-size:12px;margin:14px 0 6px}
+@media(max-width:450px){
+ .profile-hero{gap:12px;padding:13px}
+ .profile-photo{width:82px;height:82px}
+ .profile-actions button{width:100%}
+}
+`;
+document.head.appendChild(profileStyle);
+
+/* URUCHOMIENIE OBSERWATORA */
+startProfileObserver();
+
 </script>
 </body>
 </html>
