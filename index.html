@@ -68,11 +68,14 @@ button{cursor:pointer;color:inherit;border:0}
 .tag{font-size:10px;color:#cdb9ff;background:#30234d;padding:5px 8px;border-radius:20px}
 .person{display:flex;align-items:center;gap:12px;padding:13px;background:#17172d;border:1px solid var(--line);border-radius:13px;margin:9px 0;cursor:pointer;text-align:left;width:100%}
 .person:hover{border-color:var(--purple)}
+.person.unread{border-color:#9b6cff;background:#211a38}
 .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#443064;color:white;font-weight:800;flex-shrink:0}
 .person small{display:block;color:var(--muted);margin-top:4px}
 .private-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .private-head button{flex-shrink:0}
 .notice{color:#ffb6b6;font-size:12px;padding:10px}
+.unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:auto;border-radius:20px;background:#ef4e82;color:white;font-size:11px;font-weight:900}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:#e16cff;margin-left:auto;flex-shrink:0}
 @media(max-width:760px){
 .shell{padding:13px 13px 90px}
 .layout{grid-template-columns:1fr}
@@ -81,7 +84,7 @@ button{cursor:pointer;color:inherit;border:0}
 .main{min-height:460px}
 .cards{grid-template-columns:1fr 1fr}
 .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#101020f2;border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));justify-content:space-around;z-index:3;backdrop-filter:blur(16px)}
-.bottom button{background:transparent;color:var(--muted);font-size:10px;display:grid;gap:4px;justify-items:center}
+.bottom button{background:transparent;color:var(--muted);font-size:10px;display:flex;align-items:center;gap:5px}
 .bottom button span{font-size:18px}
 .bottom button.active{color:#c7a6ff}
 .mainhead{padding:16px}
@@ -110,7 +113,7 @@ button{cursor:pointer;color:inherit;border:0}
 <aside class="side">
   <div class="section-label">Menu</div>
   <button class="navbtn active" data-view="rooms"><b>▦</b> Pokoje czatu</button>
-  <button class="navbtn" data-view="private"><b>✉</b> Wiadomości prywatne</button>
+  <button class="navbtn" data-view="private"><b>✉</b> Wiadomości prywatne <span class="unread-badge hidden" id="sideUnread">0</span></button>
   <button class="navbtn" data-view="random"><b>⤨</b> Losowe rozmowy</button>
   <button class="navbtn" data-view="profile"><b>◉</b> Mój profil</button>
   <div class="side-note">🔒 <b>Bezpieczeństwo</b><br>Nie udostępniaj danych osobowych. Zgłaszaj nieodpowiednie zachowania administratorowi.</div>
@@ -137,7 +140,7 @@ button{cursor:pointer;color:inherit;border:0}
 
 <nav class="bottom">
   <button class="active" data-view="rooms"><span>▦</span>Pokoje</button>
-  <button data-view="private"><span>✉</span>Prywatne</button>
+  <button data-view="private"><span>✉</span>Prywatne <span class="unread-badge hidden" id="mobileUnread">0</span></button>
   <button data-view="random"><span>⤨</span>Losuj</button>
   <button data-view="profile"><span>◉</span>Profil</button>
 </nav>
@@ -169,9 +172,11 @@ let currentView='rooms';
 let currentRoomId='';
 let roomPoll=null;
 let privatePoll=null;
+let unreadPoll=null;
 let currentConversation='';
 let currentPeer='';
 let unreadCount=0;
+let privateUserCache=[];
 
 function escapeHtml(v){
  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -181,29 +186,109 @@ function openAuth(){
  $('authModal').classList.add('show');
 }
 
+function updateUnreadBadge(){
+ ['sideUnread','mobileUnread'].forEach(id=>{
+  const el=$(id);
+  if(!el)return;
+  el.textContent=unreadCount>99?'99+':String(unreadCount);
+  el.classList.toggle('hidden',unreadCount===0);
+ });
+}
+
+async function updateUnreadCount(){
+ if(!sessionUser){
+  unreadCount=0;
+  updateUnreadBadge();
+  return;
+ }
+
+ const {data:conversations,error}=await db.from('private_conversations')
+  .select('id,user1_id,user2_id')
+  .or(`user1_id.eq.${sessionUser.id},user2_id.eq.${sessionUser.id}`);
+
+ if(error){
+  console.error('Błąd pobierania rozmów:',error);
+  return;
+ }
+
+ const ids=(conversations||[]).map(c=>c.id);
+
+ if(!ids.length){
+  unreadCount=0;
+  updateUnreadBadge();
+  return;
+ }
+
+ const {count,error:countError}=await db.from('private_messages')
+  .select('id',{count:'exact',head:true})
+  .in('conversation_id',ids)
+  .neq('sender_id',sessionUser.id)
+  .is('read_at',null);
+
+ if(countError){
+  console.error('Błąd licznika wiadomości:',countError);
+  return;
+ }
+
+ unreadCount=count||0;
+ updateUnreadBadge();
+}
+
+async function markConversationRead(){
+ if(!currentConversation||!sessionUser)return;
+
+ const {error}=await db.from('private_messages')
+  .update({read_at:new Date().toISOString()})
+  .eq('conversation_id',currentConversation)
+  .neq('sender_id',sessionUser.id)
+  .is('read_at',null);
+
+ if(error){
+  console.error('Nie udało się oznaczyć wiadomości jako przeczytanych:',error);
+ }else{
+  await updateUnreadCount();
+ }
+}
+
+function startUnreadPolling(){
+ if(unreadPoll)clearInterval(unreadPoll);
+ updateUnreadCount();
+ unreadPoll=setInterval(updateUnreadCount,10000);
+}
+
+function stopPolling(){
+ if(roomPoll){clearInterval(roomPoll);roomPoll=null}
+ if(privatePoll){clearInterval(privatePoll);privatePoll=null}
+}
+
 function setView(view){
  currentView=view;
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+
  const titles={
   rooms:['Odkrywaj pokoje','Wybierz temat i dołącz do rozmowy'],
   private:['Wiadomości prywatne','Twoje prywatne rozmowy'],
   random:['Losowe rozmowy','Poznawaj nowe osoby'],
   profile:['Mój profil','Ustawienia i informacje o koncie']
  };
+
  $('viewTitle').textContent=titles[view][0];
  $('viewSub').textContent=titles[view][1];
 
- if(roomPoll){clearInterval(roomPoll);roomPoll=null}
- if(privatePoll){clearInterval(privatePoll);privatePoll=null}
+ stopPolling();
+ currentConversation='';
 
  if(view==='rooms')renderRooms();
+
  if(view==='private'){
   if(!sessionUser){openAuth();return}
   renderPrivateInbox();
  }
+
  if(view==='random'){
   $('viewContent').innerHTML='<div class="empty"><div style="font-size:42px">⤨</div><strong>Losowe rozmowy</strong>Ta funkcja będzie dostępna w kolejnym etapie.</div>';
  }
+
  if(view==='profile'){
   if(!sessionUser){openAuth();return}
   renderMyProfile();
@@ -212,23 +297,35 @@ function setView(view){
 
 async function renderRooms(){
  $('viewContent').innerHTML='<div class="empty">Ładowanie pokoi…</div>';
- const {data,error}=await db.from('rooms').select('id,name,description').order('name');
+
+ const {data,error}=await db.from('rooms')
+  .select('id,name,description')
+  .order('name');
+
  if(error){
   $('viewContent').innerHTML='<div class="empty"><strong>Nie udało się pobrać pokoi</strong>'+escapeHtml(error.message)+'</div>';
   return;
  }
+
  $('viewContent').innerHTML='<div class="cards">'+(data||[]).map(r=>`
  <button class="room" data-room-id="${r.id}">
  <span class="emoji">💬</span><h3>${escapeHtml(r.name)}</h3>
  <p>${escapeHtml(r.description||'Pokój publiczny')}</p>
  <span class="count">Otwórz pokój ↗</span></button>`).join('')+'</div>';
- document.querySelectorAll('[data-room-id]').forEach(b=>b.addEventListener('click',()=>openRoom(b.dataset.roomId)));
+
+ document.querySelectorAll('[data-room-id]').forEach(b=>{
+  b.addEventListener('click',()=>openRoom(b.dataset.roomId));
+ });
 }
 
 async function openRoom(id){
  if(!sessionUser){openAuth();return}
+ stopPolling();
  currentRoomId=id;
- const {data:room}=await db.from('rooms').select('name').eq('id',id).single();
+
+ const {data:room}=await db.from('rooms')
+  .select('name').eq('id',id).single();
+
  $('viewTitle').textContent=room?.name||'Pokój';
  $('viewSub').textContent='Rozmowa na żywo';
 
@@ -236,6 +333,7 @@ async function openRoom(id){
   {room_id:id,user_id:sessionUser.id},
   {onConflict:'room_id,user_id'}
  );
+
  if(joinError){
   $('viewContent').innerHTML='<div class="empty"><strong>Nie udało się dołączyć</strong>'+escapeHtml(joinError.message)+'</div>';
   return;
@@ -247,37 +345,61 @@ async function openRoom(id){
  <div class="compose"><input id="roomInput" maxlength="1500" placeholder="Napisz wiadomość…"><button class="action" id="sendRoom">Wyślij</button></div>`;
 
  $('sendRoom').onclick=sendRoomMessage;
- $('roomInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendRoomMessage()});
+ $('roomInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')sendRoomMessage();
+ });
+
  await loadRoomMessages();
  roomPoll=setInterval(loadRoomMessages,4000);
 }
 
 async function loadRoomMessages(){
  if(!currentRoomId)return;
- const {data,error}=await db.from('messages').select('id,user_id,content,created_at')
-  .eq('room_id',currentRoomId).order('created_at',{ascending:true}).limit(100);
+
+ const {data,error}=await db.from('messages')
+  .select('id,user_id,content,created_at')
+  .eq('room_id',currentRoomId)
+  .order('created_at',{ascending:true})
+  .limit(100);
+
  const box=$('roomMessages');
  if(!box)return;
- if(error){box.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';return}
+
+ if(error){
+  box.innerHTML='<div class="empty">'+escapeHtml(error.message)+'</div>';
+  return;
+ }
 
  const ids=[...new Set((data||[]).map(m=>m.user_id))];
  let profiles={};
+
  if(ids.length){
-  const {data:ps}=await db.from('profiles').select('id,nickname').in('id',ids);
+  const {data:ps}=await db.from('profiles')
+   .select('id,nickname').in('id',ids);
   (ps||[]).forEach(p=>profiles[p.id]=p.nickname);
  }
+
  box.innerHTML=(data||[]).map(m=>`
  <div class="bubble ${m.user_id===sessionUser?.id?'mine':''}">
  <small>${escapeHtml(profiles[m.user_id]||'Użytkownik')} · ${new Date(m.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</small>
- ${escapeHtml(m.content)}</div>`).join('')||'<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';
+ ${escapeHtml(m.content)}</div>`).join('')||
+ '<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';
+
  box.scrollTop=box.scrollHeight;
 }
 
 async function sendRoomMessage(){
  const input=$('roomInput');
  const content=input?.value.trim();
+
  if(!content||!currentRoomId||!sessionUser)return;
- const {error}=await db.from('messages').insert({room_id:currentRoomId,user_id:sessionUser.id,content});
+
+ const {error}=await db.from('messages').insert({
+  room_id:currentRoomId,
+  user_id:sessionUser.id,
+  content
+ });
+
  if(error){alert(error.message);return}
  input.value='';
  await loadRoomMessages();
@@ -287,6 +409,7 @@ async function sendRoomMessage(){
 
 async function renderPrivateInbox(){
  if(!sessionUser){openAuth();return}
+
  $('viewContent').innerHTML='<div class="empty">Ładowanie skrzynki…</div>';
 
  const {data:conversations,error}=await db.from('private_conversations')
@@ -303,8 +426,24 @@ async function renderPrivateInbox(){
  let profileMap={};
 
  if(ids.length){
-  const {data:profiles}=await db.from('profiles').select('id,nickname').in('id',ids);
+  const {data:profiles}=await db.from('profiles')
+   .select('id,nickname').in('id',ids);
   (profiles||[]).forEach(p=>profileMap[p.id]=p);
+ }
+
+ const conversationIds=(conversations||[]).map(c=>c.id);
+ let unreadByConversation={};
+
+ if(conversationIds.length){
+  const {data:unreadMessages}=await db.from('private_messages')
+   .select('conversation_id')
+   .in('conversation_id',conversationIds)
+   .neq('sender_id',sessionUser.id)
+   .is('read_at',null);
+
+  (unreadMessages||[]).forEach(m=>{
+   unreadByConversation[m.conversation_id]=(unreadByConversation[m.conversation_id]||0)+1;
+  });
  }
 
  let html='<h3>Twoje rozmowy</h3>';
@@ -315,20 +454,25 @@ async function renderPrivateInbox(){
   html+=(conversations||[]).map(c=>{
    const peer=c.user1_id===sessionUser.id?c.user2_id:c.user1_id;
    const p=profileMap[peer];
-   return `<button class="person" onclick="openPrivateChat('${peer}')">
+   const unread=unreadByConversation[c.id]||0;
+
+   return `<button class="person ${unread?'unread':''}" onclick="openPrivateChat('${peer}')">
     <div class="avatar">${escapeHtml((p?.nickname||'U').slice(0,1).toUpperCase())}</div>
-    <div><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong><small>Otwórz rozmowę</small></div>
+    <div><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong><small>${unread?unread+' nieprzeczytanych wiadomości':'Otwórz rozmowę'}</small></div>
+    ${unread?'<span class="unread-badge">'+(unread>99?'99+':unread)+'</span>':''}
    </button>`;
   }).join('');
  }
 
- html+='<div style="height:1px;background:var(--line);margin:22px 0"></div><h3>Znajdź użytkownika</h3><input class="field" id="userSearch" placeholder="Szukaj po nicku…" oninput="filterPrivateUsers()"><div id="privateUsers"><div class="empty">Ładowanie użytkowników…</div></div>';
+ html+='<div style="height:1px;background:var(--line);margin:22px 0"></div><h3>Znajdź użytkownika</h3><input class="field" id="userSearch" placeholder="Szukaj po nicku…"><div id="privateUsers"><div class="empty">Ładowanie użytkowników…</div></div>';
 
  $('viewContent').innerHTML=html;
- await loadPrivateUsers();
-}
 
-let privateUserCache=[];
+ $('userSearch').addEventListener('input',filterPrivateUsers);
+
+ await loadPrivateUsers();
+ await updateUnreadCount();
+}
 
 async function loadPrivateUsers(){
  const {data,error}=await db.from('profiles')
@@ -350,10 +494,12 @@ async function loadPrivateUsers(){
 function showPrivateUsers(users){
  const box=$('privateUsers');
  if(!box)return;
+
  if(!users.length){
   box.innerHTML='<div class="empty">Nie znaleziono innych użytkowników.</div>';
   return;
  }
+
  box.innerHTML=users.map(p=>`
  <button class="person" onclick="openPrivateChat('${p.id}')">
  <div class="avatar">${escapeHtml((p.nickname||'U').slice(0,1).toUpperCase())}</div>
@@ -367,7 +513,7 @@ function filterPrivateUsers(){
 }
 
 async function openPrivateChat(peerId){
- if(!sessionUser)return openAuth();
+ if(!sessionUser){openAuth();return}
  if(peerId===sessionUser.id)return;
 
  if(privatePoll){clearInterval(privatePoll);privatePoll=null}
@@ -398,10 +544,16 @@ async function openPrivateChat(peerId){
     const again=await db.from('private_conversations')
      .select('id,user1_id,user2_id')
      .eq('user1_id',first).eq('user2_id',second).single();
+
     if(again.error){alert(again.error.message);return}
     conversation=again.data;
-   }else{alert(result.error.message);return}
-  }else conversation=result.data;
+   }else{
+    alert(result.error.message);
+    return;
+   }
+  }else{
+   conversation=result.data;
+  }
  }
 
  currentConversation=conversation.id;
@@ -420,7 +572,9 @@ async function openPrivateChat(peerId){
  </div>`;
 
  $('sendPrivate').onclick=sendPrivateMessage;
- $('privateInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendPrivateMessage()});
+ $('privateInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter')sendPrivateMessage();
+ });
 
  await loadPrivateMessages();
  privatePoll=setInterval(loadPrivateMessages,4000);
@@ -436,21 +590,26 @@ function backToInbox(){
 }
 
 async function loadPrivateMessages(){
- if(!currentConversation)return;
+ if(!currentConversation||!sessionUser)return;
+
+ const conversationAtStart=currentConversation;
 
  const {data,error}=await db.from('private_messages')
-  .select('id,sender_id,content,created_at')
-  .eq('conversation_id',currentConversation)
+  .select('id,sender_id,content,created_at,read_at')
+  .eq('conversation_id',conversationAtStart)
   .order('created_at',{ascending:true})
   .limit(150);
 
- const box=$('privateMessages');
- if(!box)return;
-
  if(error){
-  box.innerHTML='<div class="notice">'+escapeHtml(error.message)+'</div>';
+  const box=$('privateMessages');
+  if(box)box.innerHTML='<div class="notice">'+escapeHtml(error.message)+'</div>';
   return;
  }
+
+ if(currentConversation!==conversationAtStart)return;
+
+ const box=$('privateMessages');
+ if(!box)return;
 
  box.innerHTML=(data||[]).map(m=>`
  <div class="bubble ${m.sender_id===sessionUser.id?'mine':''}">
@@ -459,6 +618,8 @@ async function loadPrivateMessages(){
  '<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';
 
  box.scrollTop=box.scrollHeight;
+
+ await markConversationRead();
 }
 
 async function sendPrivateMessage(){
@@ -475,8 +636,10 @@ async function sendPrivateMessage(){
  });
 
  if(error){alert(error.message);return}
+
  input.value='';
  await loadPrivateMessages();
+ await updateUnreadCount();
 }
 
 /* PROFIL */
@@ -509,7 +672,10 @@ async function saveProfile(){
   return;
  }
 
- const {error}=await db.from('profiles').update({nickname,bio}).eq('id',sessionUser.id);
+ const {error}=await db.from('profiles')
+  .update({nickname,bio})
+  .eq('id',sessionUser.id);
+
  if(error){alert(error.message);return}
  alert('Profil zapisany.');
 }
@@ -520,20 +686,32 @@ async function refreshAuth(){
  const {data}=await db.auth.getSession();
  sessionUser=data.session?.user||null;
  $('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
+
+ if(sessionUser)startUnreadPolling();
+ else{
+  unreadCount=0;
+  updateUnreadBadge();
+ }
 }
 
 $('loginBtn').onclick=async()=>{
  if(sessionUser){
   await db.auth.signOut();
   sessionUser=null;
-  if(privatePoll){clearInterval(privatePoll);privatePoll=null}
+  stopPolling();
+  if(unreadPoll){clearInterval(unreadPoll);unreadPoll=null}
+  unreadCount=0;
+  updateUnreadBadge();
   $('loginBtn').textContent='Zaloguj';
   setView('rooms');
   alert('Wylogowano.');
- }else openAuth();
+ }else{
+  openAuth();
+ }
 };
 
 $('closeModal').onclick=()=>$('authModal').classList.remove('show');
+
 $('authModal').addEventListener('click',e=>{
  if(e.target===$('authModal'))$('authModal').classList.remove('show');
 });
@@ -562,6 +740,7 @@ $('authSubmit').onclick=async()=>{
  try{
   if(registering){
    const nickname=$('nick').value.trim();
+
    if(nickname.length<3||nickname.length>24){
     alert('Nick musi mieć od 3 do 24 znaków.');
     return;
@@ -576,7 +755,9 @@ $('authSubmit').onclick=async()=>{
 
    if(data.user&&data.session){
     const {error:profileError}=await db.from('profiles').upsert({
-     id:data.user.id,nickname,age_confirmed:true
+     id:data.user.id,
+     nickname,
+     age_confirmed:true
     },{onConflict:'id'});
 
     if(profileError)throw profileError;
@@ -584,6 +765,7 @@ $('authSubmit').onclick=async()=>{
     sessionUser=data.user;
     $('authModal').classList.remove('show');
     $('loginBtn').textContent='Wyloguj';
+    startUnreadPolling();
     alert('Konto utworzone.');
     renderRooms();
    }else{
@@ -600,15 +782,21 @@ $('authSubmit').onclick=async()=>{
 
    if(!profile){
     const nickname=(sessionUser.user_metadata?.nickname||email.split('@')[0]).slice(0,24);
+
     const {error:pe}=await db.from('profiles').insert({
-     id:sessionUser.id,nickname,age_confirmed:true
+     id:sessionUser.id,
+     nickname,
+     age_confirmed:true
     });
+
     if(pe)throw pe;
    }
 
    $('authModal').classList.remove('show');
    $('loginBtn').textContent='Wyloguj';
+   startUnreadPolling();
    alert('Zalogowano.');
+
    if(currentView==='private')renderPrivateInbox();
    else renderRooms();
   }
@@ -622,6 +810,14 @@ $('authSubmit').onclick=async()=>{
 db.auth.onAuthStateChange((_event,session)=>{
  sessionUser=session?.user||null;
  $('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
+
+ if(sessionUser){
+  startUnreadPolling();
+ }else{
+  if(unreadPoll){clearInterval(unreadPoll);unreadPoll=null}
+  unreadCount=0;
+  updateUnreadBadge();
+ }
 });
 
 document.querySelectorAll('[data-view]').forEach(b=>{
@@ -629,8 +825,7 @@ document.querySelectorAll('[data-view]').forEach(b=>{
 });
 
 refreshAuth().then(()=>{
- if(sessionUser)renderRooms();
- else renderRooms();
+ renderRooms();
 });
 </script>
 </body>
