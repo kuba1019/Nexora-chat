@@ -71,11 +71,18 @@ button{cursor:pointer;color:inherit;border:0}
 .person.unread{border-color:#9b6cff;background:#211a38}
 .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#443064;color:white;font-weight:800;flex-shrink:0}
 .person small{display:block;color:var(--muted);margin-top:4px}
-.private-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.private-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
 .private-head button{flex-shrink:0}
 .notice{color:#ffb6b6;font-size:12px;padding:10px}
 .unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;margin-left:auto;border-radius:20px;background:#ef4e82;color:white;font-size:11px;font-weight:900}
 .unread-dot{width:8px;height:8px;border-radius:50%;background:#e16cff;margin-left:auto;flex-shrink:0}
+.presence-slot{font-size:11px;color:var(--muted);margin-top:5px}
+.presence{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.presence-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex-shrink:0}
+.presence-dot.online-dot{background:#57e6b1;box-shadow:0 0 8px #57e6b188}
+.presence-dot.offline-dot{background:#77778c}
+.presence.online-text{color:#57e6b1}
+.presence.offline-text{color:#aaa8bd}
 @media(max-width:760px){
 .shell{padding:13px 13px 90px}
 .layout{grid-template-columns:1fr}
@@ -173,6 +180,8 @@ let currentRoomId='';
 let roomPoll=null;
 let privatePoll=null;
 let unreadPoll=null;
+let presencePoll=null;
+let presenceHeartbeat=null;
 let currentConversation='';
 let currentPeer='';
 let unreadCount=0;
@@ -185,6 +194,112 @@ function escapeHtml(v){
 function openAuth(){
  $('authModal').classList.add('show');
 }
+
+/* STATUS UŻYTKOWNIKA */
+
+function isUserOnline(lastSeen){
+ if(!lastSeen)return false;
+ const time=new Date(lastSeen).getTime();
+ if(!Number.isFinite(time))return false;
+ return Date.now()-time<=60000;
+}
+
+function formatLastSeen(lastSeen){
+ if(!lastSeen)return 'brak danych o aktywności';
+
+ const date=new Date(lastSeen);
+ if(!Number.isFinite(date.getTime()))return 'brak danych o aktywności';
+
+ const now=new Date();
+ const today=date.toDateString()===now.toDateString();
+
+ if(today){
+  return 'Ostatnio widziany: dziś o '+date.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+ }
+
+ const yesterday=new Date();
+ yesterday.setDate(yesterday.getDate()-1);
+
+ if(date.toDateString()===yesterday.toDateString()){
+  return 'Ostatnio widziany: wczoraj o '+date.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+ }
+
+ return 'Ostatnio widziany: '+date.toLocaleDateString('pl-PL')+' o '+date.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+}
+
+function statusMarkup(lastSeen){
+ if(isUserOnline(lastSeen)){
+  return '<span class="presence online-text"><span class="presence-dot online-dot"></span>Online</span>';
+ }
+
+ return '<span class="presence offline-text"><span class="presence-dot offline-dot"></span>'+escapeHtml(formatLastSeen(lastSeen))+'</span>';
+}
+
+async function updateMyPresence(){
+ if(!sessionUser)return;
+
+ const {error}=await db.from('profiles')
+  .update({last_seen:new Date().toISOString()})
+  .eq('id',sessionUser.id);
+
+ if(error)console.error('Nie udało się odświeżyć statusu:',error.message);
+}
+
+function startPresence(){
+ if(!sessionUser)return;
+
+ if(presenceHeartbeat)clearInterval(presenceHeartbeat);
+
+ updateMyPresence();
+ presenceHeartbeat=setInterval(updateMyPresence,20000);
+}
+
+function stopPresence(){
+ if(presenceHeartbeat){
+  clearInterval(presenceHeartbeat);
+  presenceHeartbeat=null;
+ }
+}
+
+async function refreshPresenceLabels(){
+ const slots=[...document.querySelectorAll('.presence-slot[data-user-id]')];
+ if(!slots.length)return;
+
+ const ids=[...new Set(slots.map(el=>el.dataset.userId).filter(Boolean))];
+ if(!ids.length)return;
+
+ const {data,error}=await db.from('profiles')
+  .select('id,last_seen')
+  .in('id',ids);
+
+ if(error){
+  console.error('Błąd odświeżania statusów:',error.message);
+  return;
+ }
+
+ const map={};
+ (data||[]).forEach(p=>map[p.id]=p.last_seen);
+
+ slots.forEach(el=>{
+  if(map[el.dataset.userId]!==undefined){
+   el.innerHTML=statusMarkup(map[el.dataset.userId]);
+  }
+ });
+}
+
+function startPresencePolling(){
+ if(presencePoll)clearInterval(presencePoll);
+ presencePoll=setInterval(refreshPresenceLabels,15000);
+}
+
+function stopPresencePolling(){
+ if(presencePoll){
+  clearInterval(presencePoll);
+  presencePoll=null;
+ }
+}
+
+/* LICZNIK WIADOMOŚCI */
 
 function updateUnreadBadge(){
  ['sideUnread','mobileUnread'].forEach(id=>{
@@ -375,14 +490,18 @@ async function loadRoomMessages(){
 
  if(ids.length){
   const {data:ps}=await db.from('profiles')
-   .select('id,nickname').in('id',ids);
-  (ps||[]).forEach(p=>profiles[p.id]=p.nickname);
+   .select('id,nickname,last_seen').in('id',ids);
+  (ps||[]).forEach(p=>profiles[p.id]=p);
  }
 
- box.innerHTML=(data||[]).map(m=>`
+ box.innerHTML=(data||[]).map(m=>{
+  const p=profiles[m.user_id];
+  return `
  <div class="bubble ${m.user_id===sessionUser?.id?'mine':''}">
- <small>${escapeHtml(profiles[m.user_id]||'Użytkownik')} · ${new Date(m.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</small>
- ${escapeHtml(m.content)}</div>`).join('')||
+ <small>${escapeHtml(p?.nickname||'Użytkownik')} · ${new Date(m.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}
+ <span class="presence-slot" data-user-id="${m.user_id}">${statusMarkup(p?.last_seen)}</span></small>
+ ${escapeHtml(m.content)}</div>`;
+ }).join('')||
  '<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';
 
  box.scrollTop=box.scrollHeight;
@@ -427,7 +546,7 @@ async function renderPrivateInbox(){
 
  if(ids.length){
   const {data:profiles}=await db.from('profiles')
-   .select('id,nickname').in('id',ids);
+   .select('id,nickname,last_seen').in('id',ids);
   (profiles||[]).forEach(p=>profileMap[p.id]=p);
  }
 
@@ -458,7 +577,9 @@ async function renderPrivateInbox(){
 
    return `<button class="person ${unread?'unread':''}" onclick="openPrivateChat('${peer}')">
     <div class="avatar">${escapeHtml((p?.nickname||'U').slice(0,1).toUpperCase())}</div>
-    <div><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong><small>${unread?unread+' nieprzeczytanych wiadomości':'Otwórz rozmowę'}</small></div>
+    <div style="flex:1;min-width:0"><strong>${escapeHtml(p?.nickname||'Użytkownik')}</strong>
+    <small>${unread?unread+' nieprzeczytanych wiadomości':'Otwórz rozmowę'}</small>
+    <div class="presence-slot" data-user-id="${peer}">${statusMarkup(p?.last_seen)}</div></div>
     ${unread?'<span class="unread-badge">'+(unread>99?'99+':unread)+'</span>':''}
    </button>`;
   }).join('');
@@ -472,11 +593,12 @@ async function renderPrivateInbox(){
 
  await loadPrivateUsers();
  await updateUnreadCount();
+ await refreshPresenceLabels();
 }
 
 async function loadPrivateUsers(){
  const {data,error}=await db.from('profiles')
-  .select('id,nickname')
+  .select('id,nickname,last_seen')
   .eq('age_confirmed',true)
   .neq('id',sessionUser.id)
   .order('nickname')
@@ -503,7 +625,9 @@ function showPrivateUsers(users){
  box.innerHTML=users.map(p=>`
  <button class="person" onclick="openPrivateChat('${p.id}')">
  <div class="avatar">${escapeHtml((p.nickname||'U').slice(0,1).toUpperCase())}</div>
- <div><strong>${escapeHtml(p.nickname||'Użytkownik')}</strong><small>Rozpocznij prywatną rozmowę</small></div>
+ <div style="flex:1;min-width:0"><strong>${escapeHtml(p.nickname||'Użytkownik')}</strong>
+ <div class="presence-slot" data-user-id="${p.id}">${statusMarkup(p.last_seen)}</div>
+ <small>Rozpocznij prywatną rozmowę</small></div>
  </button>`).join('');
 }
 
@@ -520,7 +644,7 @@ async function openPrivateChat(peerId){
  currentPeer=peerId;
 
  const {data:peer,error:peerError}=await db.from('profiles')
-  .select('id,nickname').eq('id',peerId).single();
+  .select('id,nickname,last_seen').eq('id',peerId).single();
 
  if(peerError){alert(peerError.message);return}
 
@@ -564,6 +688,7 @@ async function openPrivateChat(peerId){
  <div class="private-head">
   <button class="ghost" onclick="backToInbox()">← Wróć</button>
   <strong>${escapeHtml(peer.nickname||'Użytkownik')}</strong>
+  <div class="presence-slot" data-user-id="${peerId}">${statusMarkup(peer.last_seen)}</div>
  </div>
  <div class="chatbox" id="privateMessages">Ładowanie wiadomości…</div>
  <div class="compose">
@@ -578,6 +703,7 @@ async function openPrivateChat(peerId){
 
  await loadPrivateMessages();
  privatePoll=setInterval(loadPrivateMessages,4000);
+ await refreshPresenceLabels();
 }
 
 function backToInbox(){
@@ -646,7 +772,7 @@ async function sendPrivateMessage(){
 
 async function renderMyProfile(){
  const {data:profile,error}=await db.from('profiles')
-  .select('nickname,bio,age_confirmed')
+  .select('nickname,bio,age_confirmed,last_seen')
   .eq('id',sessionUser.id).maybeSingle();
 
  if(error){
@@ -656,6 +782,7 @@ async function renderMyProfile(){
 
  $('viewContent').innerHTML=`
  <h3>Twój profil</h3>
+ <div class="presence-slot" data-user-id="${sessionUser.id}">${statusMarkup(profile?.last_seen)}</div>
  <label>Nick</label>
  <input class="field" id="profileNick" maxlength="24" value="${escapeHtml(profile?.nickname||'')}">
  <label>Opis</label>
@@ -687,18 +814,25 @@ async function refreshAuth(){
  sessionUser=data.session?.user||null;
  $('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
 
- if(sessionUser)startUnreadPolling();
- else{
+ if(sessionUser){
+  startUnreadPolling();
+  startPresence();
+  startPresencePolling();
+ }else{
   unreadCount=0;
   updateUnreadBadge();
+  stopPresence();
  }
 }
 
 $('loginBtn').onclick=async()=>{
  if(sessionUser){
+  await updateMyPresence();
   await db.auth.signOut();
   sessionUser=null;
   stopPolling();
+  stopPresence();
+  stopPresencePolling();
   if(unreadPoll){clearInterval(unreadPoll);unreadPoll=null}
   unreadCount=0;
   updateUnreadBadge();
@@ -757,7 +891,8 @@ $('authSubmit').onclick=async()=>{
     const {error:profileError}=await db.from('profiles').upsert({
      id:data.user.id,
      nickname,
-     age_confirmed:true
+     age_confirmed:true,
+     last_seen:new Date().toISOString()
     },{onConflict:'id'});
 
     if(profileError)throw profileError;
@@ -766,6 +901,8 @@ $('authSubmit').onclick=async()=>{
     $('authModal').classList.remove('show');
     $('loginBtn').textContent='Wyloguj';
     startUnreadPolling();
+    startPresence();
+    startPresencePolling();
     alert('Konto utworzone.');
     renderRooms();
    }else{
@@ -786,7 +923,8 @@ $('authSubmit').onclick=async()=>{
     const {error:pe}=await db.from('profiles').insert({
      id:sessionUser.id,
      nickname,
-     age_confirmed:true
+     age_confirmed:true,
+     last_seen:new Date().toISOString()
     });
 
     if(pe)throw pe;
@@ -795,6 +933,8 @@ $('authSubmit').onclick=async()=>{
    $('authModal').classList.remove('show');
    $('loginBtn').textContent='Wyloguj';
    startUnreadPolling();
+   startPresence();
+   startPresencePolling();
    alert('Zalogowano.');
 
    if(currentView==='private')renderPrivateInbox();
@@ -813,8 +953,12 @@ db.auth.onAuthStateChange((_event,session)=>{
 
  if(sessionUser){
   startUnreadPolling();
+  startPresence();
+  startPresencePolling();
  }else{
   if(unreadPoll){clearInterval(unreadPoll);unreadPoll=null}
+  stopPresence();
+  stopPresencePolling();
   unreadCount=0;
   updateUnreadBadge();
  }
