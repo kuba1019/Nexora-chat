@@ -171,6 +171,7 @@ let roomPoll=null;
 let privatePoll=null;
 let currentConversation='';
 let currentPeer='';
+let unreadCount=0;
 
 function escapeHtml(v){
  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
