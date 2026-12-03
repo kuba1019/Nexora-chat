@@ -2322,14 +2322,28 @@ db.auth.onAuthStateChange(() => {
 });
 startProfileObserver();
 refreshAuth().then(() => renderRooms());
-// LOSOWE ROZMOWY – PODSTAWOWE USTAWIENIA
+// LOSOWE ROZMOWY
 let randomSearching = false;
 let randomChannel = null;
 let randomPartner = null;
 let randomPoll = null;
 
 async function stopRandomChat() {
-  async function joinRandomQueue() {
+  randomSearching = false;
+  randomPartner = null;
+
+  if (randomPoll) {
+    clearInterval(randomPoll);
+    randomPoll = null;
+  }
+
+  if (randomChannel) {
+    await db.removeChannel(randomChannel);
+    randomChannel = null;
+  }
+}
+
+async function joinRandomQueue() {
   if (!sessionUser) return openAuth();
 
   await stopRandomChat();
@@ -2345,6 +2359,7 @@ async function stopRandomChat() {
 
   randomSearching = true;
   alert('Szukam rozmówcy...');
+}
 }
   randomSearching = false;
   randomPartner = null;
