@@ -2322,7 +2322,26 @@ db.auth.onAuthStateChange(() => {
 });
 startProfileObserver();
 refreshAuth().then(() => renderRooms());
+// LOSOWE ROZMOWY – PODSTAWOWE USTAWIENIA
+let randomSearching = false;
+let randomChannel = null;
+let randomPartner = null;
+let randomPoll = null;
 
+async function stopRandomChat() {
+  randomSearching = false;
+  randomPartner = null;
+
+  if (randomPoll) {
+    clearInterval(randomPoll);
+    randomPoll = null;
+  }
+
+  if (randomChannel) {
+    await db.removeChannel(randomChannel);
+    randomChannel = null;
+  }
+}
 </script>
 </body>
 </html>
