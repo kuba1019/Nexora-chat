@@ -516,9 +516,7 @@ function shell(title,options={}){
   ${options.photo?`
    <button id="camB" class="ghost" title="Zrób zdjęcie">📷</button>
    <button id="galB" class="ghost" title="Wybierz z galerii">🖼️</button>
-   <input id="camF" type="file" accept="image/*" capture="environment" hidden>
-   <input id="galF" type="file" accept="image/*" hidden>
-  `:''}
+  <input id="camF" type="file" accept="image/*" capture="camera" hidden>
   <input id="inp" type="text" placeholder="Napisz wiadomość..." maxlength="4000">
   <button id="emojiB" class="ghost">😊</button>
   <button id="sendB" class="primary">Wyślij</button>
