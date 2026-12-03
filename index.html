@@ -691,6 +691,7 @@ $('vs').textContent=isMainRoom(r.name)?
 
 shell('Start','rm','Napisz wiadomość… (@nick oznacza osobę)',sendRoom,{
 side:1,
+photo:1,
 pin:'📌 Kulturalnie i 18+. Nie podawaj danych osobowych.'
 });
 
@@ -737,13 +738,16 @@ if(!roomId||!me||!box)return;
 const currentRoom=roomId;
 
 const {data,error}=await db.from('messages')
-.select('id,user_id,content,created_at,reply_to')
+.select('id,user_id,content,created_at,reply_to,message_type,media_path')
 .eq('room_id',currentRoom)
 .order('created_at',{ascending:false})
 .limit(100);
 
 if(roomId!==currentRoom||!$('rm'))return;
-if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
+if(error){
+box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+return;
+}
 
 const list=(data||[]).filter(m=>!blocked.includes(m.user_id)).reverse();
 
@@ -756,16 +760,15 @@ const {data:replies,error:replyError}=await db.from('messages')
 .in('id',replyIds);
 
 if(!replyError){
-(replyMapData=>replyMapData.forEach(m=>replyMap[m.id]=m))(replies||[]);
+(replies||[]).forEach(m=>replyMap[m.id]=m);
 }
 }
 
 const sig=JSON.stringify(list.map(m=>[
-m.id,m.content,m.reply_to,m.created_at
+m.id,m.content,m.reply_to,m.created_at,m.message_type,m.media_path
 ]))+':'+isA+':'+isM;
 
 if(sig===lastSig)return;
-lastSig=sig;
 
 await prefetch([
 ...list.map(m=>m.user_id),
@@ -773,6 +776,23 @@ await prefetch([
 ]);
 
 if(roomId!==currentRoom||!$('rm'))return;
+
+const paths=list.filter(m=>m.media_path).map(m=>m.media_path);
+const urls={};
+
+if(paths.length){
+const {data:s,error:se}=await db.storage
+.from('chat-images')
+.createSignedUrls(paths,3600);
+
+if(!se){
+(s||[]).forEach(x=>urls[x.path]=x.signedUrl);
+}
+}
+
+if(roomId!==currentRoom||!$('rm'))return;
+
+lastSig=sig;
 
 const stick=box.scrollHeight-box.scrollTop-box.clientHeight<120;
 idx={};
@@ -804,7 +824,13 @@ ${esc((quoted.content||'').slice(0,180))}
 </div>
 `:m.reply_to?'<div class="quote">↩ Wiadomość, na którą odpowiadasz, nie jest już dostępna.</div>':''}
 
-${fmt(m.content)}
+${m.media_path?
+(urls[m.media_path]?
+`<img class="pic" src="${esc(urls[m.media_path])}" onclick="window.open(this.src)" alt="Zdjęcie">`:
+'<div>📷 Zdjęcie niedostępne</div>')
+:''}
+
+${m.content&&m.message_type!=='image'?fmt(m.content):''}
 
 <div class="macts">
 <button title="Odpowiedz" onclick="setReply('${m.id}')">↩</button>
@@ -814,23 +840,10 @@ ${mine||isA||isM?`<button title="Usuń" onclick="delMsg('${m.id}')">🗑</button
 </div>
 </div>`;
 }).join('')||`
-<div class="empty"><strong>Cisza w eterze</strong>Napisz pierwszą wiadomość!</div>`;
+<div class="empty"><strong>Cisza w eterze</strong>Napisz pierwszą wiadomość lub wyślij zdjęcie 📷</div>`;
 
 if(stick)box.scrollTop=box.scrollHeight;
 }
-
-function setReply(id){
-const m=idx[id];
-if(!m)return;
-
-replyTo=id;
-const b=$('rb');
-b.classList.remove('hidden');
-
-b.innerHTML=`
-<span>↩ <b>${esc(nick(m.user_id))}</b>: ${esc((m.content||'').slice(0,100))}</span>
-<button class="ghost" id="cancelReply" style="padding:2px 8px">✕</button>
-`;
 
 $('cancelReply').onclick=()=>{
 replyTo=null;
