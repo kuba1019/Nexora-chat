@@ -83,6 +83,24 @@ textarea.field{min-height:80px;resize:vertical}
 .bottom .nav{width:auto;padding:3px 8px}.bottom .nav b{font-size:18px}.badge{right:0}}
 .typing{height:18px;font-size:12px;color:#b9afd7;padding:3px 4px}.rx{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.rx button{background:#30284c;border:1px solid #554477;border-radius:20px;padding:2px 8px;font-size:12px}.rx .me{border-color:#9b6cff;background:#4a3380}audio{display:block;max-width:100%;margin-top:4px}.cam{position:fixed;inset:0;z-index:60;background:#05050bf5;display:none;place-items:center;padding:16px}.cam.show{display:grid}.cam video,.cam canvas{width:min(620px,100%);max-height:70vh;border-radius:14px;background:#111}
 .compose{align-items:flex-end}.compose textarea.field{font-size:16px;line-height:1.4;padding:14px;min-height:58px;max-height:170px;resize:none}.compose .ghost,.compose .action{min-height:58px}.bubble{white-space:pre-wrap}
+/* styl czatu v7 */
+.col{padding:0}.ch{padding:8px 10px;margin:0;background:#33343e;border-bottom:1px solid #00000040;align-items:center}
+.ch .ghost{background:none;font-size:20px;padding:6px 10px}
+.pin{flex:1;background:none;color:#a9a7bd;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.box{border:0;border-radius:0;background-color:#2b2c35;background-image:radial-gradient(#ffffff0a 1.5px,transparent 1.5px);background-size:24px 24px;padding:10px 12px}
+.msg{align-items:flex-start;margin:6px 0}.msg .avatar{width:40px;height:40px;flex-basis:40px}
+.msg .bubble{background:#464752;border-radius:6px 16px 16px 16px;font-size:16px;margin-bottom:20px;padding:8px 12px}
+.msg.mine .bubble{background:#44607f;border-radius:16px 6px 16px 16px}
+.mh{margin-bottom:4px}.nk{color:#1ea7ff;font-size:15px;font-weight:700}.nk.f{color:#ff7ac6}
+.mine .mh .nk,.mine .mh b{display:none}
+.mh>span:last-child{position:absolute;left:6px;bottom:-19px;font-size:11px;color:#a9a7bd}
+.msg.mine .mh>span:last-child{left:auto;right:6px}
+.quote{background:#3a4a63;border-left:4px solid #7a6fe0;border-radius:6px;padding:7px 10px;font-size:14px}.quote b{color:#fff}
+.compose{background:#3b3c47;border-radius:24px;padding:5px 8px;margin:8px 10px;align-items:center;gap:2px}
+.compose textarea.field{background:none;border:0;min-height:44px;padding:10px 6px;font-size:16px}
+.compose .ghost{background:none;font-size:20px;padding:6px 8px;min-height:0}
+.compose #send{border-radius:50%;width:46px;height:46px;min-width:46px;min-height:0;padding:0;background:#3b6fb6;font-size:18px}
+.typing{padding:0 14px}.emojis{margin:0 10px 8px}
 </style></head>
 <body>
 <div class="app">
@@ -201,12 +219,12 @@ async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie�
  html(h);$('goMain').onclick=()=>main&&needLogin()&&openRoom(main.id);if($('goGuest'))$('goGuest').onclick=()=>$('guestBtn').click();
  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>needLogin()&&openRoom(b.dataset.r))}
 function shell(back,id,ph,send,o={}){
- html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back">← ${back}</button><span class="pin">${o.pin||''}</span>${o.side?'<button class="ghost" id="memB">👥 Osoby</button>':'<span></span>'}</div><input class="field" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin-bottom:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
- <div class="compose"><button class="ghost" id="camB" title="Aparat">📷</button><button class="ghost" id="phB" title="Galeria">🖼️</button><input type="file" id="phF" accept="image/jpeg,image/png,image/webp,image/gif" hidden><textarea class="field" id="inp" rows="2" maxlength="1500" placeholder="${ph}"></textarea><button class="ghost" id="vcB" title="Nagraj głos">🎙️</button><button class="action" id="send">Wyślij</button></div>
- <div class="emojis">${EMO.map(e=>`<button type="button">${e}</button>`).join('')}</div></div>${o.side?'<aside class="members" id="members"></aside>':''}</div>`);
+ html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back" title="${back}">←</button><span class="pin">${o.pin||''}</span><button class="ghost" id="qsB">🔍</button>${o.side?'<button class="ghost" id="memB">👥</button>':''}</div><input class="field hidden" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
+ <div class="compose"><button class="ghost" id="vcB" title="Nagraj głos">🎙️</button><textarea class="field" id="inp" rows="2" maxlength="1500" placeholder="${ph}"></textarea><button class="ghost" id="camB" title="Aparat">📷</button><button class="ghost" id="phB" title="Galeria">🖼️</button><input type="file" id="phF" accept="image/jpeg,image/png,image/webp,image/gif" hidden><button class="ghost" id="emB" title="Emoji">😊</button><button class="action" id="send" title="Wyślij">➤</button></div>
+ <div class="emojis hidden">${EMO.map(e=>`<button type="button">${e}</button>`).join('')}</div></div>${o.side?'<aside class="members" id="members"></aside>':''}</div>`);
  document.querySelectorAll('.emojis button').forEach(b=>b.onclick=()=>{$('inp').value+=b.textContent;$('inp').focus()});
  const go=async()=>{await send();const t=$('inp');if(t)t.style.height=''};$('send').onclick=go;$('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};$('inp').addEventListener('input',()=>{const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,170)+'px'});
- $('phB').onclick=()=>$('phF').click();$('phF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await sendMedia(f)};$('camB').onclick=openCam;$('vcB').onclick=toggleVoice;$('inp').addEventListener('input',sendTyping);$('qs').oninput=()=>{const q=$('qs').value.toLowerCase();document.querySelectorAll('.box .msg').forEach(el=>el.classList.toggle('hidden',!!q&&!el.textContent.toLowerCase().includes(q)))}}
+ $('phB').onclick=()=>$('phF').click();$('phF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await sendMedia(f)};$('camB').onclick=openCam;$('vcB').onclick=toggleVoice;$('qsB').onclick=()=>{$('qs').classList.toggle('hidden');$('qs').focus()};$('emB').onclick=()=>document.querySelector('.emojis').classList.toggle('hidden');$('inp').addEventListener('input',sendTyping);$('qs').oninput=()=>{const q=$('qs').value.toLowerCase();document.querySelectorAll('.box .msg').forEach(el=>el.classList.toggle('hidden',!!q&&!el.textContent.toLowerCase().includes(q)))}}
 async function openRoom(id){if(!needLogin())return;roomId=id;peer='';lastSig='';replyTo=null;
  const {data:r,error}=await db.from('rooms').select('name,icon').eq('id',id).single();if(error)return toast(error.message);
  await db.from('room_members').upsert({room_id:id,user_id:me.id},{onConflict:'room_id,user_id'});clear();setChat(true);
