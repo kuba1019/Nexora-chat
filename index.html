@@ -806,9 +806,9 @@ async function sendPhoto(file){
  if(!allowed.includes(file.type)){
   return toast('Dozwolone są zdjęcia JPG, PNG, WebP i GIF');
  }
- if(file.size>10*1024*1024){
-  return toast('Zdjęcie może mieć maksymalnie 10 MB');
- }
+ if(file.size>50*1024*1024){
+  return toast('Zdjęcie może mieć maksymalnie 50 MB');
+}
  if(!currentRoom&&!currentPeer){
   return toast('Najpierw otwórz pokój lub rozmowę prywatną');
  }
