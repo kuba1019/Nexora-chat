@@ -156,7 +156,7 @@ select.field{appearance:auto}.dmB .badge,i.dmB .badge{margin-left:4px}i.dmB{font
 <button class="navbtn" data-view="notifications"><b>🔔</b>Alerty<span id="notificationBadge"></span></button>
 <button class="navbtn" data-view="profile"><b>👤</b>Profil</button>
 <button class="navbtn hidden" id="adminNav" data-view="admin"><b>🛡️</b>Admin</button>
-<div class="grow"></div><a href="#" id="rulesLink" class="rl">Regulamin</a>
+<div class="grow"></div><a href="#" id="rulesLink" class="rl">Regulamin</a><a href="#" id="privLink" class="rl">Prywatność</a>
 </nav>
 <main class="main">
 <div class="mainhead"><div><h2 id="viewTitle">Pokoje</h2><div class="sub" id="viewSub">Wybierz temat i dołącz do rozmowy</div></div>
@@ -183,7 +183,7 @@ select.field{appearance:auto}.dmB .badge,i.dmB .badge{margin-left:4px}i.dmB{font
 <div id="registerFields" class="hidden"><label for="nick">Nick</label><input class="field" id="nick" maxlength="24" placeholder="Twój nick"><label for="regGender">Płeć (opcjonalnie)</label><select class="field" id="regGender"><option value="">Nie podaję</option><option value="m">♂ Mężczyzna</option><option value="k">♀ Kobieta</option></select></div>
 <label for="email">E-mail</label><input class="field" id="email" type="email" placeholder="adres@email.com">
 <label for="password">Hasło</label><input class="field" id="password" type="password" placeholder="Minimum 8 znaków">
-<label id="ageLabel" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ageCheck" style="width:auto"> Mam ukończone 18 lat i akceptuję regulamin.</label>
+<label id="ageLabel" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ageCheck" style="width:auto"> Mam ukończone 18 lat i akceptuję <a href="#" onclick="event.preventDefault();event.stopPropagation();$('rulesModal').classList.add('show')">regulamin</a> oraz <a href="#" onclick="event.preventDefault();event.stopPropagation();$('privModal').classList.add('show')">politykę prywatności</a>.</label>
 <button class="action" id="authSubmit">Zaloguj się</button>
 <p style="text-align:center"><a href="#" id="switchAuth">Nie masz konta? Zarejestruj się</a></p>
 <p style="text-align:center"><a href="#" id="forgotPassword">Nie pamiętam hasła</a></p>
@@ -204,6 +204,14 @@ select.field{appearance:auto}.dmB .badge,i.dmB .badge{margin-left:4px}i.dmB{font
 <div class="modal" id="repModal"><div class="dialog"><button class="close" onclick="$('repModal').classList.remove('show')">✕</button><h2>Zgłoś użytkownika</h2><p>Zgłoszenie trafi do administracji.</p>
 <select class="field" id="repReason"><option>Spam / reklama</option><option>Nękanie lub groźby</option><option>Treści nieodpowiednie</option><option>Podszywanie się</option><option>Podejrzenie osoby niepełnoletniej</option><option>Inne</option></select>
 <textarea class="field" id="repText" maxlength="300" placeholder="Dodatkowy opis (opcjonalnie)" style="margin-top:9px"></textarea><button class="action" id="repSend">Wyślij zgłoszenie</button></div></div>
+<div class="modal" id="privModal"><div class="dialog"><button class="close" onclick="$('privModal').classList.remove('show')">✕</button><h2>Polityka prywatności</h2>
+<p>Administratorem serwisu NEXORA jest jego właściciel (kontakt: <b>kontakt@twojadomena.pl</b>).</p>
+<ol><li>Zbieramy: adres e-mail, nick, opcjonalnie płeć, opis, lokalizację i zdjęcie profilu oraz treść wiadomości.</li>
+<li>Dane służą wyłącznie do działania serwisu: logowania, czatu, moderacji i bezpieczeństwa.</li>
+<li>Dane są przechowywane w usłudze Supabase. Wiadomości w pokojach widzą zalogowani użytkownicy.</li>
+<li>Nie sprzedajemy danych.</li>
+<li>Możesz edytować profil i w każdej chwili usunąć konto (Profil → Usuń konto). Usunięcie kasuje Twoje dane z serwisu.</li>
+<li>Pytania i wnioski dotyczące danych: kontakt podany wyżej.</li></ol></div></div>
 <div class="modal show" id="gate"><div class="dialog" style="text-align:center">
 <div class="logo" style="margin:0 auto 12px">N</div>
 <h2>Strona tylko dla osób 18+</h2>
@@ -217,7 +225,7 @@ const $=id=>document.getElementById(id);
 const db=window.supabase.createClient('https://cyajhoqsjiqbwpdycdtj.supabase.co','sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu');
 let me=null,view='rooms',roomId='',peer='',registering=false,recovery=false;
 let roomPoll,dmPoll,randomPoll,badgeTimer,beat,blocked=[],randomSearching=false;
-const cache={};let isAdm=false;let memTimer,typCh,replyTo=null,typUsers={};
+const cache={};let isAdm=false;let isMod=false;let memTimer,typCh,replyTo=null,typUsers={};
 const EMO=['😀','😂','😍','😎','🥰','😉','🔥','👍','❤️','🎉','😮','😢'];
 function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 const titles={rooms:['Odkrywaj pokoje','Wybierz temat i dołącz do rozmowy'],private:['Wiadomości prywatne','Twoje prywatne rozmowy'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność Twojego konta'],profile:['Mój profil','Ustawienia i informacje o koncie'],admin:['Panel administracji','Zarządzanie NEXORA']};
@@ -258,10 +266,11 @@ function showAuthMode(mode){
 }
 function requireLogin(){if(!me){openAuth();return false}return true}
 async function updateAdminNav(){
- const nav=$('adminNav');nav.classList.add('hidden');$('adminNav2').classList.add('hidden');isAdm=false;
+ const nav=$('adminNav');nav.classList.add('hidden');$('adminNav2').classList.add('hidden');isAdm=isMod=false;
  if(!me)return;
- const {data}=await db.rpc('is_admin');
- isAdm=!!data;$('adminNav2').classList.toggle('hidden',!data);if(data)nav.classList.remove('hidden');
+ const [a,m]=await Promise.all([db.rpc('is_admin'),db.rpc('is_mod')]);
+ isAdm=!!a.data;isMod=!!m.data;
+ const staff=isAdm||isMod;$('adminNav2').classList.toggle('hidden',!staff);nav.classList.toggle('hidden',!staff);
 }
 function startTimers(){
  stopTimers();
@@ -330,7 +339,7 @@ async function loadMembers(){
  const ids=(data||[]).map(x=>x.user_id).filter(i=>!blocked.includes(i));
  ids.forEach(i=>{if(cache[i])cache[i].t=0});await prefetch(ids);
  const ps=ids.map(i=>cache[i]?.p).filter(Boolean).sort((a,b)=>isOnline(b)-isOnline(a)||a.nickname.localeCompare(b.nickname));
- el.innerHTML=`<h3>Osoby <span class="pill">${ps.filter(isOnline).length} online / ${ps.length}</span></h3>`+ps.map(p=>`<div class="mem" onclick="openPublicProfile('${p.id}')"><div class="av2">${ava(p)}<i class="dot ${isOnline(p)?'on':''}"></i></div><span class="${gcls(p)}">${esc(p.nickname)}</span>${gsym(p)}${p.badge==='admin'?'<span class="pill red">ADMIN</span>':''}</div>`).join('');
+ el.innerHTML=`<h3>Osoby <span class="pill">${ps.filter(isOnline).length} online / ${ps.length}</span></h3>`+ps.map(p=>`<div class="mem" onclick="openPublicProfile('${p.id}')"><div class="av2">${ava(p)}<i class="dot ${isOnline(p)?'on':''}"></i></div><span class="${gcls(p)}">${esc(p.nickname)}</span>${gsym(p)}${bdg(p)}</div>`).join('');
 }
 async function loadRoom(){
  const box=$('roomMessages');if(!roomId||!me||!box)return;
@@ -345,7 +354,7 @@ async function loadRoom(){
  box.innerHTML=list.map(m=>{
   msgIdx[m.id]=m;const mine=m.user_id===me.id,p=cache[m.user_id]?.p||{};
   const q=m.reply?`<div class="quote"><b>${esc(nick(m.reply.user_id))}</b>${esc((m.reply.content||'').slice(0,90))}</div>`:'';
-  return `<div class="msg ${mine?'mine':''}"><span class="mav" onclick="openPublicProfile('${m.user_id}')">${ava(p)}</span><div class="bubble"><div class="mh"><button class="nk ${gcls(p)}" onclick="openPublicProfile('${m.user_id}')">${mine?'Ty':esc(p.nickname||'Użytkownik')}</button>${p.badge==='admin'?'<span class="pill red">ADMIN</span>':''}<span>${hm(m.created_at)}</span></div>${q}${fmt(m.content)}<div class="macts"><button title="Odpowiedz" onclick="setReply('${m.id}')">↩</button>${mine?'':`<button title="Zgłoś" onclick="reportUser('${m.user_id}')">⚑</button>`}${mine||isAdm?`<button title="Usuń" onclick="delMsg('${m.id}')">🗑</button>`:''}</div></div></div>`;
+  return `<div class="msg ${mine?'mine':''}"><span class="mav" onclick="openPublicProfile('${m.user_id}')">${ava(p)}</span><div class="bubble"><div class="mh"><button class="nk ${gcls(p)}" onclick="openPublicProfile('${m.user_id}')">${mine?'Ty':esc(p.nickname||'Użytkownik')}</button>${bdg(p)}<span>${hm(m.created_at)}</span></div>${q}${fmt(m.content)}<div class="macts"><button title="Odpowiedz" onclick="setReply('${m.id}')">↩</button>${mine?'':`<button title="Zgłoś" onclick="reportUser('${m.user_id}')">⚑</button>`}${mine||isAdm||isMod?`<button title="Usuń" onclick="delMsg('${m.id}')">🗑</button>`:''}</div></div></div>`;
  }).join('')||'<div class="empty"><strong>Cisza w eterze</strong>Napisz pierwszą wiadomość w tym pokoju.</div>';
  if(stick)box.scrollTop=box.scrollHeight;
 }
@@ -368,9 +377,39 @@ async function sendRoom(){
  if(names.length)Object.values(cache).forEach(c=>{if(c.p.id!==me.id&&names.includes((c.p.nickname||'').toLowerCase()))addNotification(c.p.id,'mention',nick(me.id)+' wspomniał o Tobie na czacie.')});
  loadRoom();
 }
+const bdg=p=>p?.badge==='admin'?'<span class="pill red">ADMIN</span>':p?.badge==='mod'?'<span class="pill" style="background:#164e3f;color:#aaf5d8">MOD</span>':'';
 async function loadAdminUsers(){
- const {data}=await db.from('profiles').select('id,nickname,banned,gender,joined_at').order('joined_at',{ascending:false}).limit(30);
- $('aUsers').innerHTML=(data||[]).map(p=>`<div class="person"><div style="flex:1"><strong>${esc(p.nickname)}</strong> ${gsym(p)} ${p.banned?'<span class="pill red">BAN</span>':''}<small>${new Date(p.joined_at).toLocaleDateString('pl-PL')}</small></div><div class="person-actions"><button class="ghost" onclick="openPublicProfile('${p.id}')">Profil</button><button class="danger" onclick="banUser('${p.id}',${!p.banned}).then(loadAdminUsers)">${p.banned?'Odbanuj':'Ban'}</button></div></div>`).join('');
+ const [u,mm]=await Promise.all([db.from('profiles').select('id,nickname,banned,gender,badge,joined_at').order('joined_at',{ascending:false}).limit(30),db.from('moderators').select('user_id')]);
+ const ms=new Set((mm.data||[]).map(x=>x.user_id));
+ $('aUsers').innerHTML=(u.data||[]).map(p=>`<div class="person"><div style="flex:1"><strong>${esc(p.nickname)}</strong> ${gsym(p)} ${bdg(p)} ${p.banned?'<span class="pill red">BAN</span>':''}<small>${new Date(p.joined_at).toLocaleDateString('pl-PL')}</small></div><div class="person-actions"><button class="ghost" onclick="openPublicProfile('${p.id}')">Profil</button>${p.badge==='admin'?'':`<button class="ghost" onclick="toggleMod('${p.id}',${!ms.has(p.id)})">${ms.has(p.id)?'Zdejmij mod':'Mianuj mod'}</button>`}<button class="danger" onclick="banUser('${p.id}',${!p.banned}).then(loadAdminUsers)">${p.banned?'Odbanuj':'Ban'}</button></div></div>`).join('');
+}
+async function toggleMod(id,on){
+ const {error}=on?await db.from('moderators').insert({user_id:id}):await db.from('moderators').delete().eq('user_id',id);
+ if(error)return toast(error.message);
+ delete cache[id];toast(on?'Dodano moderatora.':'Usunięto moderatora.');loadAdminUsers();
+}
+async function uploadAvatar(e){
+ const f=e.target.files[0];if(!f)return;
+ if(!f.type.startsWith('image/'))return toast('Wybierz plik graficzny.');
+ try{
+  const bmp=await createImageBitmap(f),sz=256,c=document.createElement('canvas');c.width=c.height=sz;
+  const m=Math.min(bmp.width,bmp.height);
+  c.getContext('2d').drawImage(bmp,(bmp.width-m)/2,(bmp.height-m)/2,m,m,0,0,sz,sz);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85)),path=me.id+'/avatar.jpg';
+  const {error}=await db.storage.from('avatars').upload(path,blob,{upsert:true,contentType:'image/jpeg'});
+  if(error)throw error;
+  const url=db.storage.from('avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+  const {error:e2}=await db.from('profiles').update({avatar_url:url}).eq('id',me.id);
+  if(e2)throw e2;
+  toast('Zdjęcie zapisane.');renderMyProfile();
+ }catch(err){toast(err.message||'Nie udało się wysłać zdjęcia.')}
+}
+async function delAccount(){
+ if(!confirm('Na pewno usunąć konto? Tej operacji nie da się cofnąć.'))return;
+ if(prompt('Wpisz USUŃ, aby potwierdzić:')!=='USUŃ')return;
+ const {error}=await db.rpc('delete_my_account');
+ if(error)return toast(error.message);
+ await db.auth.signOut();me=null;toast('Konto zostało usunięte.');setView('rooms');
 }
 
 /* ---------- profiles ---------- */
@@ -382,7 +421,7 @@ async function openPublicProfile(id){
  clear();setChat(false);
  html(`<button class="ghost" onclick="${roomId&&!mine&&view==='rooms'?`openRoom('${roomId}')`:`setView('${mine?'profile':'friends'}')`}">← Wróć</button>
 <div class="profile-hero" style="margin-top:12px"><div class="profile-photo">${p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:esc((p.nickname||'U')[0].toUpperCase())}</div>
-<div><h2 style="margin:0 0 6px">${esc(p.nickname||'Użytkownik')} ${gsym(p)} ${p.badge==='admin'?'<span class="pill red">ADMIN</span>':''}</h2><div class="status">${isOnline(p)?'● Online':'Ostatnio widziany: '+(p.last_seen?new Date(p.last_seen).toLocaleString('pl-PL'):'brak danych')}</div><div class="muted">${esc(p.status||'')}</div></div></div>
+<div><h2 style="margin:0 0 6px">${esc(p.nickname||'Użytkownik')} ${gsym(p)} ${bdg(p)}</h2><div class="status">${isOnline(p)?'● Online':'Ostatnio widziany: '+(p.last_seen?new Date(p.last_seen).toLocaleString('pl-PL'):'brak danych')}</div><div class="muted">${esc(p.status||'')}</div></div></div>
 <div class="room" style="margin-top:12px"><h3>O mnie</h3><p style="white-space:pre-wrap">${esc(p.bio||'Użytkownik nie dodał opisu.')}</p><p>${p.location?'📍 '+esc(p.location):''}</p><small class="muted">Dołączył: ${p.joined_at?new Date(p.joined_at).toLocaleDateString('pl-PL'):'—'}</small></div>
 ${mine?'':`<div class="profile-actions"><button class="action" onclick="openDM('${p.id}')">✉ Napisz</button><button class="ghost" onclick="sendFriendRequest('${p.id}')">＋ Dodaj do znajomych</button><button class="danger" onclick="blockUser('${p.id}')">Zablokuj</button><button class="ghost" onclick="reportUser('${p.id}')">Zgłoś</button>${isAdm?`<button class="danger" onclick="banUser('${p.id}',${!p.banned})">${p.banned?'Odbanuj':'Zbanuj'}</button>`:''}</div>`}`);
 }
@@ -397,10 +436,11 @@ async function renderMyProfile(){
 <label class="muted">Status</label><input class="field" id="pStatus" maxlength="80" value="${esc(p.status||'')}" placeholder="Krótki status">
 <label class="muted">O mnie</label><textarea class="field" id="pBio" maxlength="300" placeholder="Napisz coś o sobie…">${esc(p.bio||'')}</textarea>
 <label class="muted">Lokalizacja (opcjonalnie)</label><input class="field" id="pLoc" maxlength="80" value="${esc(p.location||'')}">
-<label class="muted">Adres zdjęcia profilowego (URL)</label><input class="field" id="pAva" value="${esc(p.avatar_url||'')}" placeholder="https://…">
+<label class="muted">Zdjęcie profilowe (z telefonu lub komputera)</label><input type="file" id="pFile" accept="image/*" class="field">
+<label class="muted">…albo adres zdjęcia (URL)</label><input class="field" id="pAva" value="${esc(p.avatar_url||'')}" placeholder="https://…">
 <button class="action" style="margin-top:13px" id="saveProfile">Zapisz profil</button>
 <button class="ghost" style="margin:10px 0 0 8px" id="blockedBtn">Zablokowani (${blocked.length})</button></div>`);
- $('pGender').value=p.gender||'';
+ $('pGender').value=p.gender||'';$('pFile').onchange=uploadAvatar;
  $('saveProfile').onclick=async()=>{
   const v={nickname:$('pNick').value.trim(),gender:$('pGender').value||null,status:$('pStatus').value.trim(),bio:$('pBio').value.trim(),location:$('pLoc').value.trim(),avatar_url:$('pAva').value.trim()||null};
   if(v.nickname.length<3||v.nickname.length>24)return toast('Nick musi mieć 3–24 znaki.');
@@ -412,7 +452,7 @@ async function renderMyProfile(){
  $('blockedBtn').onclick=renderBlocked;
  await updateAdminNav();
  const inf=document.createElement('div');inf.className='notice';inf.style.marginTop='16px';
- inf.innerHTML='Wersja strony: <b>v3.3</b> • Konto: '+esc(me.email||'')+' • Rola: '+(isAdm?'<b>administrator</b> <button class="action" style="margin-left:8px" onclick="setView(\'admin\')">🛡️ Panel administracji</button>':'użytkownik');
+ inf.innerHTML='Wersja strony: <b>v3.4</b> • Konto: '+esc(me.email||'')+' • Rola: '+(isAdm?'<b>administrator</b>':isMod?'<b>moderator</b>':'użytkownik')+((isAdm||isMod)?' <button class="action" style="margin-left:8px" onclick="setView(\'admin\')">🛡️ Panel</button>':'')+'<br><a href="#" onclick="event.preventDefault();$(\'privModal\').classList.add(\'show\')">Polityka prywatności</a> • <a href="#" onclick="event.preventDefault();delAccount()" style="color:#ff9aa8">Usuń konto</a>';
  $('viewContent').appendChild(inf);
 }
 async function renderBlocked(){
@@ -577,8 +617,9 @@ async function renderAdmin(){
  if(!requireLogin())return;
  const {data:a,error:ae}=await db.rpc('is_admin');
  if(ae)return note(ae.message);
- if(!a)return note('Brak uprawnień administratora.');
- html('<h3>Statystyki serwisu</h3><div id="aStats" class="notice">Ładowanie…</div><h3>Pokoje</h3><div class="search"><input class="field" id="rName" placeholder="Nazwa pokoju"><input class="field" id="rIcon" placeholder="Ikona" style="max-width:80px;flex:none"><input type="color" id="rColor" value="#9b6cff" style="width:54px;flex:none;border:0;background:none;padding:0"></div><input class="field" id="rDesc" placeholder="Opis"><button class="action" style="margin:10px 0" id="rAdd">Dodaj pokój</button><div id="aRooms"></div><h3>Użytkownicy</h3><div id="aUsers"></div><h3>Zgłoszenia</h3><div id="aRep">Ładowanie…</div>');bindAdminRooms();
+ const {data:mo}=await db.rpc('is_mod');
+ if(!a&&!mo)return note('Brak uprawnień.');
+ html('<h3>Statystyki serwisu</h3><div id="aStats" class="notice">Ładowanie…</div>'+(a?'<h3>Pokoje</h3><div class="search"><input class="field" id="rName" placeholder="Nazwa pokoju"><input class="field" id="rIcon" placeholder="Ikona" style="max-width:80px;flex:none"><input type="color" id="rColor" value="#9b6cff" style="width:54px;flex:none;border:0;background:none;padding:0"></div><input class="field" id="rDesc" placeholder="Opis"><button class="action" style="margin:10px 0" id="rAdd">Dodaj pokój</button><div id="aRooms"></div><h3>Użytkownicy</h3><div id="aUsers"></div>':'')+'<h3>Zgłoszenia</h3><div id="aRep">Ładowanie…</div>');if(a)bindAdminRooms();
  const [u,m,r]=await Promise.all([
   db.from('profiles').select('id',{count:'exact',head:true}),
   db.from('messages').select('id',{count:'exact',head:true}),
@@ -586,7 +627,7 @@ async function renderAdmin(){
  $('aStats').textContent=`Użytkownicy: ${u.count??0} • Wiadomości w pokojach: ${m.count??0} • Nowe zgłoszenia: ${(r.data||[]).filter(x=>x.status==='new').length}`;
  if(r.error)return $('aRep').textContent=r.error.message;
  await prefetch((r.data||[]).flatMap(x=>[x.reported_id,x.reporter_id]));
- $('aRep').innerHTML=(r.data||[]).map(x=>`<div class="person"><div style="flex:1"><strong>${esc(x.reason)}</strong><small>Zgłoszony: ${esc(nick(x.reported_id))} • przez: ${esc(nick(x.reporter_id))}</small><small>${esc(x.status||'new')} • ${new Date(x.created_at).toLocaleString('pl-PL')}</small></div><div class="person-actions"><button class="ghost" onclick="openPublicProfile('${x.reported_id}')">Profil</button><button class="danger" onclick="banUser('${x.reported_id}',true)">Ban</button>${x.status==='resolved'?'':`<button class="action" onclick="resolveReport('${x.id}')">Zamknij</button>`}</div></div>`).join('')||'Brak zgłoszeń.';
+ $('aRep').innerHTML=(r.data||[]).map(x=>`<div class="person"><div style="flex:1"><strong>${esc(x.reason)}</strong><small>Zgłoszony: ${esc(nick(x.reported_id))} • przez: ${esc(nick(x.reporter_id))}</small><small>${esc(x.status||'new')} • ${new Date(x.created_at).toLocaleString('pl-PL')}</small></div><div class="person-actions"><button class="ghost" onclick="openPublicProfile('${x.reported_id}')">Profil</button>${a?`<button class="danger" onclick="banUser('${x.reported_id}',true)">Ban</button>`:''}${x.status==='resolved'?'':`<button class="action" onclick="resolveReport('${x.id}')">Zamknij</button>`}</div></div>`).join('')||'Brak zgłoszeń.';
 }
 async function resolveReport(id){
  const {error}=await db.from('user_reports').update({status:'resolved'}).eq('id',id);
@@ -663,6 +704,7 @@ $('loginBtn').onclick=async()=>{
 $('closeModal').onclick=()=>$('authModal').classList.remove('show');
 $('authModal').addEventListener('click',e=>{if(e.target===$('authModal'))$('authModal').classList.remove('show')});
 $('rulesLink').onclick=e=>{e.preventDefault();$('rulesModal').classList.add('show')};
+$('privLink').onclick=e=>{e.preventDefault();$('privModal').classList.add('show')};
 $('switchAuth').onclick=e=>{e.preventDefault();showAuthMode(registering?'login':'register')};
 $('forgotPassword').onclick=async e=>{
  e.preventDefault();
