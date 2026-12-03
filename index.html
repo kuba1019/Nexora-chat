@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pl">
 <head>
@@ -82,8 +83,32 @@ textarea.field{min-height:80px;resize:vertical}
 .msg:hover .macts{display:flex}
 .macts button{background:none;padding:3px 6px}
 .pic{display:block;max-width:100%;max-height:300px;border-radius:10px;margin-top:4px;cursor:zoom-in}
-.compose{display:flex;gap:8px;margin-top:10px}
-.compose .field{flex:1;min-width:0}
+
+/* POWIĘKSZONE POLE PISANIA – WSZYSTKIE CZATY */
+.compose{
+display:flex;
+align-items:center;
+gap:10px;
+margin-top:12px;
+width:100%;
+}
+.compose .field{
+flex:1;
+min-width:0;
+min-height:56px;
+padding:12px 17px;
+font-size:17px;
+border-radius:18px;
+}
+.compose #send{
+min-width:56px;
+height:56px;
+padding:0 18px;
+border-radius:18px;
+font-size:17px;
+white-space:nowrap;
+}
+
 .emojis{display:flex;gap:4px;overflow:auto;margin-top:8px}
 .emojis button{background:#1c1c33;border-radius:9px;padding:6px 8px;font-size:17px}
 .replybar{background:#1b1b36;border-radius:10px;padding:7px 10px;font-size:12px;display:flex;justify-content:space-between;margin-top:6px}
