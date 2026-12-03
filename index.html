@@ -276,7 +276,15 @@ const db=window.supabase.createClient(
 'sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu'
 );
 
-const MAIN='Główny czat';
+/* POPRAWKA: rozpoznawanie obu nazw głównego pokoju */
+const MAIN_NAMES=['główny','główny czat'];
+
+const normalizeRoomName=name=>
+String(name||'').trim().toLocaleLowerCase('pl-PL').replace(/\s+/g,' ');
+
+const isMainRoom=name=>
+MAIN_NAMES.includes(normalizeRoomName(name));
+
 const EMO=['😀','😂','😍','😎','🥰','😉','🔥','👍','❤️','🎉','😮','😢','🙏','💜'];
 
 let me=null,view='rooms',roomId='',peer='',reg=false,rec=false;
@@ -586,19 +594,22 @@ if(ev==='PASSWORD_RECOVERY')openAuth('recovery');
 async function openMain(){
 if(!needLogin())return;
 
-const {data,error}=await db.from('rooms')
+/* Pobieramy pokoje i szukamy nazwy niezależnie od wielkości liter
+   oraz tego, czy w nazwie występuje słowo „czat”. */
+const {data:rooms,error}=await db.from('rooms')
 .select('id,name,icon')
-.ilike('name',MAIN)
-.limit(1)
-.maybeSingle();
+.order('name');
 
 if(error){
 toast('Błąd pobierania głównego czatu: '+error.message);
 return;
 }
 
+const data=(rooms||[]).find(r=>normalizeRoomName(r.name)==='główny')
+||(rooms||[]).find(r=>normalizeRoomName(r.name)==='główny czat');
+
 if(!data){
-toast('Nie znaleziono pokoju Główny czat. Sprawdź tabelę rooms.');
+toast('Nie znaleziono pokoju „Główny” ani „Główny czat”. Sprawdź tabelę rooms.');
 setView('rooms');
 return;
 }
@@ -625,8 +636,6 @@ return note('Nie ma żadnych pokoi w bazie danych.');
 
 const s={};
 (st.data||[]).forEach(x=>s[x.room_id]=x);
-
-const main=r.data.find(x=>x.name.trim().toLowerCase()===MAIN.toLowerCase());
 
 let h=`<div class="hero">
 <div class="eb">NEXORA • społeczność 18+</div>
@@ -768,7 +777,7 @@ console.warn('Nie udało się zapisać członkostwa:',memberError.message);
 setChat(true);
 
 $('vt').textContent=(r.icon||'')+' '+r.name;
-$('vs').textContent=r.name===MAIN?
+$('vs').textContent=isMainRoom(r.name)?
 'Wspólny czat wszystkich użytkowników • na żywo':
 'Pokój publiczny • na żywo';
 
@@ -1731,7 +1740,7 @@ $('aRo').innerHTML=(r.data||[]).map(x=>`
 <div class="person">
 <strong>${esc(x.icon||'')} ${esc(x.name)}</strong>
 <div class="pa">
-${x.name===MAIN?'':`<button class="danger" onclick="delRoom('${x.id}')">Usuń</button>`}
+${isMainRoom(x.name)?'':`<button class="danger" onclick="delRoom('${x.id}')">Usuń</button>`}
 </div>
 </div>
 `).join('');
