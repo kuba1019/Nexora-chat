@@ -101,6 +101,14 @@ textarea.field{min-height:80px;resize:vertical}
 .compose .ghost{background:none;font-size:20px;padding:6px 8px;min-height:0}
 .compose #send{border-radius:50%;width:46px;height:46px;min-width:46px;min-height:0;padding:0;background:#3b6fb6;font-size:18px}
 .typing{padding:0 14px}.emojis{margin:0 10px 8px}
+/* styl listy v8 */
+.hero{padding:18px 20px}.hero h1{font-size:clamp(22px,4vw,32px);margin:6px 0}.hero p{margin:0 0 12px;font-size:14px}
+.cards{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.room{display:grid;grid-template-columns:54px 1fr;column-gap:12px;align-items:center;padding:10px 12px;border-radius:14px;width:100%}
+.room:hover{transform:none;background:#1f1f3c}
+.room .rb{grid-row:1/4;width:54px;height:54px;margin:0;padding:0;border-radius:50%;justify-content:center;font-size:26px}
+.room h3,.room p,.room .c{grid-column:2;margin:0}.room h3{font-size:16px}.room .c{margin-top:3px}
+.strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}.st{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;min-width:54px;cursor:pointer}.st .avatar{width:48px;height:48px}.st span{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style></head>
 <body>
 <div class="app">
@@ -215,7 +223,9 @@ async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie�
  (r.data||[]).map(x=>`<button class="room" data-r="${x.id}" style="--ac:${esc(x.color||'#9b6cff')}"><div class="rb">${esc(x.icon||'💬')}</div><h3>${esc(x.name)}</h3><p>${esc(x.description)}</p><span class="c">🟢 ${s[x.id]?.online||0} online · 💬 ${s[x.id]?.today||0} dziś</span></button>`).join('')+'</div>';
  const mini=(u,i,v)=>`<div class="mini" onclick="openProfile('${u.id||u.user_id}')"><b>${i}</b>${ava(u)}<span>${esc(u.nickname)}</span><em>${v}</em></div>`;
  const {data:nw}=me?await db.from('profiles').select('id,nickname,avatar_url,joined_at').order('joined_at',{ascending:false}).limit(6):{data:[]};
- h+='<div class="duo"><div class="panel"><h3>🏆 Najaktywniejsi dzisiaj</h3>'+((tp.data||[]).map((u,i)=>mini(u,i+1+'.',u.cnt)).join('')||'<div class="muted">Jeszcze nikt nie pisał.</div>')+'</div><div class="panel"><h3>🆕 Ostatnio dołączyli</h3>'+((nw||[]).map(u=>mini(u,'',new Date(u.joined_at).toLocaleDateString('pl-PL'))).join('')||'<div class="muted">Zaloguj się, aby zobaczyć.</div>')+'</div></div>';
+ const {data:on}=me?await db.from('profiles').select('id,nickname,avatar_url,gender,last_seen').gte('last_seen',new Date(Date.now()-120000).toISOString()).limit(20):{data:[]};
+ const onl=me?`<div class="panel" style="margin-top:16px"><h3>🟢 Teraz online (${(on||[]).length})</h3><div class="strip">${(on||[]).map(u=>`<div class="st" onclick="openProfile('${u.id}')">${ava(u)}<span>${esc(u.nickname)}</span></div>`).join('')||'<span class="muted">Nikogo teraz nie ma — bądź pierwszy!</span>'}</div></div>`:'';
+ h+=onl+'<div class="duo"><div class="panel"><h3>🏆 Najaktywniejsi dzisiaj</h3>'+((tp.data||[]).map((u,i)=>mini(u,i+1+'.',u.cnt)).join('')||'<div class="muted">Jeszcze nikt nie pisał.</div>')+'</div><div class="panel"><h3>🆕 Ostatnio dołączyli</h3>'+((nw||[]).map(u=>mini(u,'',new Date(u.joined_at).toLocaleDateString('pl-PL'))).join('')||'<div class="muted">Zaloguj się, aby zobaczyć.</div>')+'</div></div>';
  html(h);$('goMain').onclick=()=>main&&needLogin()&&openRoom(main.id);if($('goGuest'))$('goGuest').onclick=()=>$('guestBtn').click();
  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>needLogin()&&openRoom(b.dataset.r))}
 function shell(back,id,ph,send,o={}){
