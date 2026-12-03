@@ -149,6 +149,249 @@ select.field{appearance:auto}.dmB .badge,i.dmB .badge{margin-left:4px}i.dmB{font
 #stUsers{display:none}}
 </style>
 </head>
+ <script>
+/* NEXORA — WEJŚCIE GOŚCINNE I ZDJĘCIA W WIADOMOŚCIACH */
+
+(function () {
+  'use strict';
+
+  const MAX_PHOTO_SIZE = 5 * 1024 * 1024;
+  const PHOTO_BUCKET = 'dm-photos';
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+  }
+
+  /* WEJŚCIE JAKO GOŚĆ */
+
+  function addGuestButton() {
+    const submit = document.getElementById('authSubmit');
+    if (!submit || document.getElementById('guestLoginButton')) return;
+
+    const button = document.createElement('button');
+    button.id = 'guestLoginButton';
+    button.type = 'button';
+    button.textContent = 'Wejdź jako gość';
+    button.style.cssText =
+      'width:100%;margin-top:10px;padding:13px;border:1px solid #7655a8;' +
+      'border-radius:10px;background:#21152f;color:white;font-weight:600;';
+
+    button.onclick = enterAsGuest;
+    submit.insertAdjacentElement('afterend', button);
+  }
+
+  async function enterAsGuest() {
+    const button = document.getElementById('guestLoginButton');
+    if (!button) return;
+
+    if (localStorage.getItem('nx_age') !== '1') {
+      alert('Najpierw potwierdź, że masz ukończone 18 lat.');
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'Logowanie...';
+
+    try {
+      const { data, error } = await db.auth.signInAnonymously({
+        options: {
+          data: {
+            nickname: 'Gość',
+            is_guest: true
+          }
+        }
+      });
+
+      if (error) throw error;
+      if (!data.user) throw new Error('Nie udało się utworzyć konta gościa.');
+
+      const guestId = data.user.id;
+
+      const { error: profileError } = await db
+        .from('profiles')
+        .upsert({
+          id: guestId,
+          nickname: 'Gość',
+          age_confirmed: true,
+          is_guest: true
+        }, { onConflict: 'id' });
+
+      if (profileError) throw profileError;
+
+      me = data.user;
+      await afterLogin();
+      setView('rooms');
+
+    } catch (error) {
+      console.error(error);
+      alert('Nie udało się wejść jako gość: ' + error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Wejdź jako gość';
+    }
+  }
+
+  const originalShowAuthMode = window.showAuthMode;
+
+  if (typeof originalShowAuthMode === 'function') {
+    window.showAuthMode = function (mode) {
+      originalShowAuthMode.apply(this, arguments);
+      setTimeout(() => {
+        const button = document.getElementById('guestLoginButton');
+        if (mode === 'login') {
+          addGuestButton();
+        } else if (button) {
+          button.remove();
+        }
+      }, 0);
+    };
+  }
+
+  setTimeout(addGuestButton, 500);
+
+  /* WYSYŁANIE ZDJĘĆ W WIADOMOŚCIACH PRYWATNYCH */
+
+  window.sendDMPhoto = async function (file) {
+    if (!me || !peer) {
+      alert('Najpierw otwórz rozmowę prywatną.');
+      return;
+    }
+
+    if (!file) return;
+
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!allowed.includes(file.type)) {
+      alert('Dozwolone formaty: JPG, PNG i WebP.');
+      return;
+    }
+
+    if (file.size > MAX_PHOTO_SIZE) {
+      alert('Zdjęcie może mieć maksymalnie 5 MB.');
+      return;
+    }
+
+    try {
+      const extension = file.type === 'image/png' ? 'png' :
+        file.type === 'image/webp' ? 'webp' : 'jpg';
+
+      const path = me.id + '/' + crypto.randomUUID() + '.' + extension;
+
+      const { error: uploadError } = await db.storage
+        .from(PHOTO_BUCKET)
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { error: messageError } = await db
+        .from('direct_messages')
+        .insert({
+          sender_id: me.id,
+          receiver_id: peer,
+          content: '',
+          message_type: 'image',
+          media_path: path
+        });
+
+      if (messageError) throw messageError;
+
+      if (typeof loadDM === 'function') {
+        await loadDM();
+      }
+
+    } catch (error) {
+      console.error(error);
+      alert('Nie udało się wysłać zdjęcia: ' + error.message);
+    }
+  };
+
+  /* PRZYCISK ZDJĘCIA W ROZMOWIE */
+
+  const originalChatShell = window.chatShell;
+
+  if (typeof originalChatShell === 'function') {
+    window.chatShell = function () {
+      const result = originalChatShell.apply(this, arguments);
+
+      setTimeout(() => {
+        const composer = document.querySelector(
+          '#dmMessages'
+        )?.closest('.chat') ||
+        document.querySelector('#dmMessages')?.parentElement?.parentElement;
+
+        if (!composer || composer.querySelector('#nxPhotoButton')) return;
+
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/jpeg,image/png,image/webp';
+        input.id = 'nxPhotoInput';
+        input.hidden = true;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'nxPhotoButton';
+        button.textContent = '📷';
+        button.title = 'Wyślij zdjęcie';
+        button.style.cssText =
+          'padding:10px;border-radius:10px;background:#302044;' +
+          'color:white;border:1px solid #7655a8;';
+
+        button.onclick = () => input.click();
+
+        input.onchange = async () => {
+          const file = input.files?.[0];
+          if (file) await window.sendDMPhoto(file);
+          input.value = '';
+        };
+
+        const area = composer.querySelector('input,textarea');
+        if (area?.parentElement) {
+          area.parentElement.append(button, input);
+        } else {
+          composer.append(button, input);
+        }
+      }, 100);
+
+      return result;
+    };
+  }
+
+  /* STATUS KONTA GOŚCIA W PROFILU */
+
+  const originalRenderMyProfile = window.renderMyProfile;
+
+  if (typeof originalRenderMyProfile === 'function') {
+    window.renderMyProfile = function () {
+      const result = originalRenderMyProfile.apply(this, arguments);
+
+      setTimeout(() => {
+        if (!me?.is_anonymous) return;
+
+        const profile = document.querySelector('#profile');
+        if (profile && !profile.querySelector('#nxGuestStatus')) {
+          const status = document.createElement('p');
+          status.id = 'nxGuestStatus';
+          status.textContent = 'Konto gościa';
+          status.style.color = '#b99bea';
+          profile.prepend(status);
+        }
+      }, 100);
+
+      return result;
+    };
+  }
+
+})();
+</script>
 <body>
 <div class="app">
 <nav class="rail">
