@@ -410,6 +410,10 @@ async function renderMyProfile(){
   toast('Profil zapisany.');renderMyProfile();
  };
  $('blockedBtn').onclick=renderBlocked;
+ await updateAdminNav();
+ const inf=document.createElement('div');inf.className='notice';inf.style.marginTop='16px';
+ inf.innerHTML='Wersja strony: <b>v3.3</b> • Konto: '+esc(me.email||'')+' • Rola: '+(isAdm?'<b>administrator</b> <button class="action" style="margin-left:8px" onclick="setView(\'admin\')">🛡️ Panel administracji</button>':'użytkownik');
+ $('viewContent').appendChild(inf);
 }
 async function renderBlocked(){
  await prefetch(blocked);
