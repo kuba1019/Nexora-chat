@@ -172,6 +172,7 @@ select.field{appearance:auto}.dmB .badge,i.dmB .badge{margin-left:4px}i.dmB{font
 <button data-view="friends"><span>♧</span>Znajomi</button>
 <button data-view="notifications"><span>♢</span>Alerty<i id="notificationBadge2" style="font-style:normal"></i></button>
 <button data-view="profile"><span>◉</span>Profil</button>
+<button class="hidden" id="adminNav2" data-view="admin"><span>🛡️</span>Admin</button>
 </nav>
 
 <div class="modal" id="authModal"><div class="dialog">
@@ -257,10 +258,10 @@ function showAuthMode(mode){
 }
 function requireLogin(){if(!me){openAuth();return false}return true}
 async function updateAdminNav(){
- const nav=$('adminNav');nav.classList.add('hidden');isAdm=false;
+ const nav=$('adminNav');nav.classList.add('hidden');$('adminNav2').classList.add('hidden');isAdm=false;
  if(!me)return;
- const {data}=await db.from('admin_users').select('user_id').eq('user_id',me.id).maybeSingle();
- isAdm=!!data;if(data)nav.classList.remove('hidden');
+ const {data}=await db.rpc('is_admin');
+ isAdm=!!data;$('adminNav2').classList.toggle('hidden',!data);if(data)nav.classList.remove('hidden');
 }
 function startTimers(){
  stopTimers();
@@ -570,7 +571,7 @@ async function stopRandom(){
 /* ---------- admin ---------- */
 async function renderAdmin(){
  if(!requireLogin())return;
- const {data:a,error:ae}=await db.from('admin_users').select('user_id').eq('user_id',me.id).maybeSingle();
+ const {data:a,error:ae}=await db.rpc('is_admin');
  if(ae)return note(ae.message);
  if(!a)return note('Brak uprawnień administratora.');
  html('<h3>Statystyki serwisu</h3><div id="aStats" class="notice">Ładowanie…</div><h3>Pokoje</h3><div class="search"><input class="field" id="rName" placeholder="Nazwa pokoju"><input class="field" id="rIcon" placeholder="Ikona" style="max-width:80px;flex:none"><input type="color" id="rColor" value="#9b6cff" style="width:54px;flex:none;border:0;background:none;padding:0"></div><input class="field" id="rDesc" placeholder="Opis"><button class="action" style="margin:10px 0" id="rAdd">Dodaj pokój</button><div id="aRooms"></div><h3>Użytkownicy</h3><div id="aUsers"></div><h3>Zgłoszenia</h3><div id="aRep">Ładowanie…</div>');bindAdminRooms();
