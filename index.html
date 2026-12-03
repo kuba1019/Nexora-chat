@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pl">
 <head>
@@ -8,9 +9,109 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#090914;--panel:#121225;--panel2:#191932;--line:#292947;--text:#f4f2ff;--muted:#9a98b8;--purple:#9b6cff;--pink:#e16cff;--green:#57e6b1;--red:#ff647c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30205b 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;border:0}.shell{max-width:1280px;margin:auto;padding:16px 18px 90px}.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 22px;gap:12px}.brand{display:flex;align-items:center;gap:11px;font-weight:950;letter-spacing:2px;font-size:21px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;box-shadow:0 8px 28px #9b6cff55;font-size:21px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:2px}.topright{display:flex;align-items:center;gap:9px}.online{font-size:11px;color:var(--green);background:#17372f;padding:8px 11px;border-radius:30px}.hero{padding:27px 28px;border:1px solid #49346c;border-radius:22px;background:linear-gradient(115deg,#25163f,#201b43 58%,#123b45);position:relative;overflow:hidden}.eyebrow{color:#c3a9ff;text-transform:uppercase;letter-spacing:3px;font-size:10px;font-weight:800}.hero h1{font-size:clamp(32px,5vw,55px);line-height:1.04;margin:11px 0;letter-spacing:-2px}.grad{background:linear-gradient(90deg,#fff,#b89aff 55%,#e28cff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:#c7c1df;max-width:620px;line-height:1.6;margin:0}.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:16px;margin-top:18px}.side,.main{background:#101020e8;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 60px #0003}.side{padding:13px;height:max-content;position:sticky;top:12px}.section-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin:8px 9px}.navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;padding:12px;border-radius:12px;color:#c5c2df;margin:3px 0}.navbtn.active,.navbtn:hover{background:linear-gradient(90deg,#8c5cff2a,#d45cff12);color:white}.navbtn b{font-size:17px;width:22px;text-align:center}.side-note{margin-top:17px;padding:13px;border:1px solid #39305b;background:#21183a;border-radius:14px;color:#c7b9e9;font-size:12px;line-height:1.5}.main{min-height:540px;overflow:hidden}.mainhead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.mainhead h2{margin:0;font-size:19px}.sub{color:var(--muted);font-size:12px;margin-top:4px}.tag{font-size:10px;color:#cdb9ff;background:#30234d;padding:5px 8px;border-radius:20px}.content{padding:18px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.room{background:linear-gradient(145deg,#1b1b38,#131326);border:1px solid #303052;border-radius:16px;padding:16px;text-align:left;transition:.18s}.room:hover{transform:translateY(-2px);border-color:#9368ec}.room .emoji{font-size:24px}.room h3{margin:10px 0 5px;font-size:15px}.room p{margin:0;color:var(--muted);font-size:12px}.room .count{display:inline-block;margin-top:12px;color:#c4a8ff;font-size:11px}.action{background:linear-gradient(100deg,var(--purple),#c65fe9);padding:11px 15px;border-radius:11px;font-weight:800;color:white;box-shadow:0 8px 24px #a45bff33}.ghost{background:#22223b;padding:10px 13px;border-radius:10px;color:#ddd9f7}.danger{background:#542638;padding:10px 13px;border-radius:10px;color:#ffdce3}.field{width:100%;background:#0b0b18;border:1px solid #343451;border-radius:11px;padding:12px;color:white;outline:none}.field:focus{border-color:var(--purple)}textarea.field{min-height:90px;resize:vertical}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.empty{padding:42px 18px;text-align:center;color:var(--muted)}.empty strong{display:block;color:white;font-size:17px;margin-bottom:8px}.chatbox{height: min(58vh,520px);min-height:300px;overflow:auto;padding:14px;background:#0c0c19;border-radius:14px;border:1px solid var(--line)}.bubble{max-width:82%;padding:10px 12px;border-radius:13px;background:#20203a;margin:8px 0;line-height:1.4;overflow-wrap:anywhere}.bubble.mine{margin-left:auto;background:#573b8d}.bubble small{display:block;color:#b9afd7;font-size:10px;margin-bottom:4px}.compose{display:flex;gap:8px;margin-top:10px}.compose input{flex:1;min-width:0}.person{display:flex;gap:11px;align-items:center;padding:11px;border:1px solid var(--line);background:#17172c;border-radius:13px;margin:8px 0}.avatar{width:45px;height:45px;flex:0 0 45px;border-radius:50%;background:linear-gradient(135deg,#7c56ce,#d05cae);display:grid;place-items:center;font-weight:900;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.person small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.person .person-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.modal{position:fixed;inset:0;background:#05050bdc;display:none;place-items:center;padding:16px;z-index:20}.modal.show{display:grid}.dialog{width:min(440px,100%);max-height:90vh;overflow:auto;background:#151528;border:1px solid #39345a;border-radius:20px;padding:21px;box-shadow:0 25px 90px #0009}.dialog h2{margin:0 0 7px}.dialog p{color:var(--muted);font-size:13px;line-height:1.5}.dialog label{display:block;color:#c7c3df;font-size:12px;margin:12px 0 5px}.dialog .action{width:100%;margin-top:15px}.close{float:right;background:#292943;border-radius:8px;padding:7px 10px}.hidden{display:none!important}.bottom{display:none}.notice{padding:12px;border-radius:12px;background:#25182e;color:#dfc9ed;margin:10px 0;font-size:12px}.profile-hero{display:flex;align-items:center;gap:14px;padding:15px;background:#17172d;border:1px solid var(--line);border-radius:15px}.profile-photo{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#7c56ce,#d05cae);overflow:hidden;display:grid;place-items:center;font-size:25px;font-weight:900}.profile-photo img{width:100%;height:100%;object-fit:cover}.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#20203a;padding:9px 12px;border-radius:10px}.tabs button.active{background:#6543a0}.badge{background:#e65caa;color:white;padding:2px 7px;border-radius:20px;font-size:10px}.muted{color:var(--muted)}.status{font-size:11px;color:var(--green)}.foot{text-align:center;color:#77748f;font-size:11px;padding:24px 0}
-@media(max-width:760px){.shell{padding:11px 11px 88px}.layout{grid-template-columns:1fr}.side{display:none}.hero{padding:21px 18px}.main{min-height:460px}.cards{grid-template-columns:1fr 1fr}.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#101020f5;border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));justify-content:space-around;z-index:10;backdrop-filter:blur(16px)}.bottom button{background:transparent;color:var(--muted);font-size:10px;display:grid;gap:4px;justify-items:center;padding:3px}.bottom button span{font-size:18px}.bottom button.active{color:#c7a6ff}.mainhead{padding:14px}.content{padding:12px}.online{display:none}.brand{font-size:18px}.chatbox{height:52vh}.person{flex-wrap:wrap}.person .person-actions{margin-left:55px}}
-@media(max-width:370px){.cards{grid-template-columns:1fr}.hero h1{font-size:33px}}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#30205b 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit;border:0}
+.shell{max-width:1280px;margin:auto;padding:16px 18px 90px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 22px;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:950;letter-spacing:2px;font-size:21px}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;box-shadow:0 8px 28px #9b6cff55;font-size:21px}
+.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;margin-top:2px}
+.topright{display:flex;align-items:center;gap:9px}
+.online{font-size:11px;color:var(--green);background:#17372f;padding:8px 11px;border-radius:30px}
+.hero{padding:27px 28px;border:1px solid #49346c;border-radius:22px;background:linear-gradient(115deg,#25163f,#201b43 58%,#123b45);position:relative;overflow:hidden}
+.eyebrow{color:#c3a9ff;text-transform:uppercase;letter-spacing:3px;font-size:10px;font-weight:800}
+.hero h1{font-size:clamp(32px,5vw,55px);line-height:1.04;margin:11px 0;letter-spacing:-2px}
+.grad{background:linear-gradient(90deg,#fff,#b89aff 55%,#e28cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#c7c1df;max-width:620px;line-height:1.6;margin:0}
+.layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:16px;margin-top:18px}
+.side,.main{background:#101020e8;border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 60px #0003}
+.side{padding:13px;height:max-content;position:sticky;top:12px}
+.section-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin:8px 9px}
+.navbtn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;padding:12px;border-radius:12px;color:#c5c2df;margin:3px 0}
+.navbtn.active,.navbtn:hover{background:linear-gradient(90deg,#8c5cff2a,#d45cff12);color:white}
+.navbtn b{font-size:17px;width:22px;text-align:center}
+.side-note{margin-top:17px;padding:13px;border:1px solid #39305b;background:#21183a;border-radius:14px;color:#c7b9e9;font-size:12px;line-height:1.5}
+.main{min-height:540px;overflow:hidden}
+.mainhead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mainhead h2{margin:0;font-size:19px}
+.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.tag{font-size:10px;color:#cdb9ff;background:#30234d;padding:5px 8px;border-radius:20px}
+.content{padding:18px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.room{background:linear-gradient(145deg,#1b1b38,#131326);border:1px solid #303052;border-radius:16px;padding:16px;text-align:left;transition:.18s}
+.room:hover{transform:translateY(-2px);border-color:#9368ec}
+.room .emoji{font-size:24px}
+.room h3{margin:10px 0 5px;font-size:15px}
+.room p{margin:0;color:var(--muted);font-size:12px}
+.room .count{display:inline-block;margin-top:12px;color:#c4a8ff;font-size:11px}
+.action{background:linear-gradient(100deg,var(--purple),#c65fe9);padding:11px 15px;border-radius:11px;font-weight:800;color:white;box-shadow:0 8px 24px #a45bff33}
+.ghost{background:#22223b;padding:10px 13px;border-radius:10px;color:#ddd9f7}
+.danger{background:#542638;padding:10px 13px;border-radius:10px;color:#ffdce3}
+.field{width:100%;background:#0b0b18;border:1px solid #343451;border-radius:11px;padding:12px;color:white;outline:none}
+.field:focus{border-color:var(--purple)}
+textarea.field{min-height:90px;resize:vertical}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{min-width:0}
+.empty{padding:42px 18px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:white;font-size:17px;margin-bottom:8px}
+.chatbox{height:min(58vh,520px);min-height:300px;overflow:auto;padding:14px;background:#0c0c19;border-radius:14px;border:1px solid var(--line)}
+.bubble{max-width:82%;padding:10px 12px;border-radius:13px;background:#20203a;margin:8px 0;line-height:1.4;overflow-wrap:anywhere}
+.bubble.mine{margin-left:auto;background:#573b8d}
+.bubble small{display:block;color:#b9afd7;font-size:10px;margin-bottom:4px}
+.compose{display:flex;gap:8px;margin-top:10px}
+.compose input{flex:1;min-width:0}
+.person{display:flex;gap:11px;align-items:center;padding:11px;border:1px solid var(--line);background:#17172c;border-radius:13px;margin:8px 0}
+.avatar{width:45px;height:45px;flex:0 0 45px;border-radius:50%;background:linear-gradient(135deg,#7c56ce,#d05cae);display:grid;place-items:center;font-weight:900;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.person small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.person .person-actions{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#05050bdc;display:none;place-items:center;padding:16px;z-index:20}
+.modal.show{display:grid}
+.dialog{width:min(440px,100%);max-height:90vh;overflow:auto;background:#151528;border:1px solid #39345a;border-radius:20px;padding:21px;box-shadow:0 25px 90px #0009}
+.dialog h2{margin:0 0 7px}
+.dialog p{color:var(--muted);font-size:13px;line-height:1.5}
+.dialog label{display:block;color:#c7c3df;font-size:12px;margin:12px 0 5px}
+.dialog .action{width:100%;margin-top:15px}
+.close{float:right;background:#292943;border-radius:8px;padding:7px 10px}
+.hidden{display:none!important}
+.bottom{display:none}
+.notice{padding:12px;border-radius:12px;background:#25182e;color:#dfc9ed;margin:10px 0;font-size:12px}
+.profile-hero{display:flex;align-items:center;gap:14px;padding:15px;background:#17172d;border:1px solid var(--line);border-radius:15px}
+.profile-photo{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,#7c56ce,#d05cae);overflow:hidden;display:grid;place-items:center;font-size:25px;font-weight:900}
+.profile-photo img{width:100%;height:100%;object-fit:cover}
+.profile-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:#20203a;padding:9px 12px;border-radius:10px}
+.tabs button.active{background:#6543a0}
+.badge{background:#e65caa;color:white;padding:2px 7px;border-radius:20px;font-size:10px}
+.muted{color:var(--muted)}
+.status{font-size:11px;color:var(--green)}
+.foot{text-align:center;color:#77748f;font-size:11px;padding:24px 0}
+@media(max-width:760px){
+.shell{padding:11px 11px 88px}
+.layout{grid-template-columns:1fr}
+.side{display:none}
+.hero{padding:21px 18px}
+.main{min-height:460px}
+.cards{grid-template-columns:1fr 1fr}
+.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#101020f5;border-top:1px solid var(--line);padding:8px 5px calc(8px + env(safe-area-inset-bottom));justify-content:space-around;z-index:10;backdrop-filter:blur(16px)}
+.bottom button{background:transparent;color:var(--muted);font-size:10px;display:grid;gap:4px;justify-items:center;padding:3px}
+.bottom button span{font-size:18px}
+.bottom button.active{color:#c7a6ff}
+.mainhead{padding:14px}
+.content{padding:12px}
+.online{display:none}
+.brand{font-size:18px}
+.chatbox{height:52vh}
+.person{flex-wrap:wrap}
+.person .person-actions{margin-left:55px}
+}
+@media(max-width:370px){
+.cards{grid-template-columns:1fr}
+.hero h1{font-size:33px}
+}
 </style>
 </head>
 <body>
@@ -19,9 +120,16 @@
  <div class="brand"><div class="logo">N</div><div>NEXORA<small>CHAT • 18+</small></div></div>
  <div class="topright"><span class="online">● SYSTEM ONLINE</span><button class="ghost" id="loginBtn">Zaloguj</button></div>
 </header>
-<section class="hero"><div class="eyebrow">Twoja przestrzeń rozmów</div><h1>Poznaj ludzi.<br><span class="grad">Rozmawiaj bez granic.</span></h1><p>Dołącz do rozmów, poznawaj nowe osoby i wybieraj pokoje dopasowane do zainteresowań. Serwis przeznaczony wyłącznie dla osób pełnoletnich.</p></section>
+
+<section class="hero">
+<div class="eyebrow">Twoja przestrzeń rozmów</div>
+<h1>Poznaj ludzi.<br><span class="grad">Rozmawiaj bez granic.</span></h1>
+<p>Dołącz do rozmów, poznawaj nowe osoby i wybieraj pokoje dopasowane do zainteresowań. Serwis przeznaczony wyłącznie dla osób pełnoletnich.</p>
+</section>
+
 <div class="layout">
-<aside class="side"><div class="section-label">Menu</div>
+<aside class="side">
+<div class="section-label">Menu</div>
 <button class="navbtn active" data-view="rooms"><b>▦</b>Pokoje czatu</button>
 <button class="navbtn" data-view="private"><b>✉</b>Wiadomości prywatne</button>
 <button class="navbtn" data-view="random"><b>⤨</b>Losowe rozmowy</button>
@@ -31,69 +139,1082 @@
 <button class="navbtn hidden" id="adminNav" data-view="admin"><b>⚙</b>Panel administracji</button>
 <div class="side-note">🔒 <b>Bezpieczeństwo</b><br>Nie udostępniaj danych osobowych. Możesz blokować i zgłaszać użytkowników.</div>
 </aside>
-<main class="main"><div class="mainhead"><div><h2 id="viewTitle">Odkrywaj pokoje</h2><div class="sub" id="viewSub">Wybierz temat i dołącz do rozmowy</div></div><span class="tag">18+</span></div><div class="content" id="viewContent"><div class="empty">Ładowanie NEXORA…</div></div></main>
+
+<main class="main">
+<div class="mainhead">
+<div><h2 id="viewTitle">Odkrywaj pokoje</h2><div class="sub" id="viewSub">Wybierz temat i dołącz do rozmowy</div></div>
+<span class="tag">18+</span>
 </div>
+<div class="content" id="viewContent"><div class="empty">Ładowanie NEXORA…</div></div>
+</main>
+</div>
+
 <nav class="bottom">
-<button class="active" data-view="rooms"><span>▦</span>Pokoje</button><button data-view="private"><span>✉</span>Prywatne</button><button data-view="random"><span>⤨</span>Losuj</button><button data-view="friends"><span>♧</span>Znajomi</button><button data-view="profile"><span>◉</span>Profil</button>
+<button class="active" data-view="rooms"><span>▦</span>Pokoje</button>
+<button data-view="private"><span>✉</span>Prywatne</button>
+<button data-view="random"><span>⤨</span>Losuj</button>
+<button data-view="friends"><span>♧</span>Znajomi</button>
+<button data-view="profile"><span>◉</span>Profil</button>
 </nav>
-<div class="modal" id="authModal"><div class="dialog"><button class="close" id="closeModal">✕</button><div class="eyebrow">NEXORA • KONTO</div><h2 id="authTitle">Dołącz do NEXORA</h2><p id="authInfo">Zaloguj się lub utwórz konto. Wymagane jest ukończenie 18 lat.</p>
-<div id="registerFields" class="hidden"><label for="nick">Nick</label><input class="field" id="nick" maxlength="24" placeholder="Twój nick"></div>
-<label for="email">E-mail</label><input class="field" id="email" type="email" placeholder="adres@email.com">
-<label for="password">Hasło</label><input class="field" id="password" type="password" placeholder="Minimum 8 znaków">
-<label id="ageLabel" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="ageCheck" style="width:auto"> Mam ukończone 18 lat i akceptuję regulamin.</label>
-<button class="action" id="authSubmit">Zaloguj się</button><p style="text-align:center"><a href="#" id="switchAuth" style="color:#c9aaff">Nie masz konta? Zarejestruj się</a></p><p style="text-align:center"><a href="#" id="forgotPassword" style="color:#c9aaff">Nie pamiętam hasła</a></p>
-</div></div>
+
+<div class="modal" id="authModal">
+<div class="dialog">
+<button class="close" id="closeModal">✕</button>
+<div class="eyebrow">NEXORA • KONTO</div>
+<h2 id="authTitle">Dołącz do NEXORA</h2>
+<p id="authInfo">Zaloguj się lub utwórz konto. Wymagane jest ukończenie 18 lat.</p>
+<div id="registerFields" class="hidden">
+<label for="nick">Nick</label>
+<input class="field" id="nick" maxlength="24" placeholder="Twój nick">
+</div>
+<label for="email">E-mail</label>
+<input class="field" id="email" type="email" placeholder="adres@email.com">
+<label for="password">Hasło</label>
+<input class="field" id="password" type="password" placeholder="Minimum 8 znaków">
+<label id="ageLabel" style="display:flex;gap:8px;align-items:flex-start">
+<input type="checkbox" id="ageCheck" style="width:auto"> Mam ukończone 18 lat i akceptuję regulamin.
+</label>
+<button class="action" id="authSubmit">Zaloguj się</button>
+<p style="text-align:center"><a href="#" id="switchAuth" style="color:#c9aaff">Nie masz konta? Zarejestruj się</a></p>
+<p style="text-align:center"><a href="#" id="forgotPassword" style="color:#c9aaff">Nie pamiętam hasła</a></p>
+</div>
+</div>
+
 <script>
 const $=id=>document.getElementById(id);
+
 const SUPABASE_URL='https://cyajhoqsjiqbwpdycdtj.supabase.co';
 const SUPABASE_KEY='sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let sessionUser=null, currentView='rooms', currentRoomId='', currentPeer='', currentConversation='', registering=false, recoveryMode=false;
-let roomPoll=null, dmPoll=null, unreadPoll=null, notificationPoll=null, randomPoll=null, randomSearching=false;
-let blockedIds=[], randomPartner=null;
-const titles={rooms:['Odkrywaj pokoje','Wybierz temat i dołącz do rozmowy'],private:['Wiadomości prywatne','Twoje prywatne rozmowy'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność Twojego konta'],profile:['Mój profil','Ustawienia i informacje o koncie'],admin:['Panel administracji','Zarządzanie NEXORA']};
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function openAuth(mode='login'){showAuthMode(mode);$('authModal').classList.add('show');}
-function showAuthMode(mode){registering=mode==='register';recoveryMode=mode==='recovery';$('authTitle').textContent=recoveryMode?'Ustaw nowe hasło':registering?'Utwórz konto':'Dołącz do NEXORA';$('authSubmit').textContent=recoveryMode?'Zmień hasło':registering?'Zarejestruj się':'Zaloguj się';$('registerFields').classList.toggle('hidden',!registering);$('switchAuth').classList.toggle('hidden',recoveryMode);$('forgotPassword').classList.toggle('hidden',registering||recoveryMode);$('ageLabel').classList.toggle('hidden',recoveryMode);$('authInfo').textContent=recoveryMode?'Wpisz nowe hasło do konta.': 'Zaloguj się lub utwórz konto. Wymagane jest ukończenie 18 lat.';}
-function requireLogin(){if(!sessionUser){openAuth();return false;}return true;}
-function setView(view){if(!titles[view])view='rooms';currentView=view;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('viewTitle').textContent=titles[view][0];$('viewSub').textContent=titles[view][1];if(roomPoll){clearInterval(roomPoll);roomPoll=null;}if(dmPoll){clearInterval(dmPoll);dmPoll=null;}if(view==='rooms')renderRooms();if(view==='private')renderPrivateInbox();if(view==='random')renderRandom();if(view==='friends')renderFriends();if(view==='notifications')renderNotifications();if(view==='profile')renderMyProfile();if(view==='admin')renderAdmin();}
-async function renderRooms(){const c=$('viewContent');c.innerHTML='<div class="empty">Ładowanie pokoi…</div>';const {data,error}=await db.from('rooms').select('id,name,description,icon').order('name');if(error){c.innerHTML='<div class="notice">Błąd pobierania pokoi: '+esc(error.message)+'</div>';return;}c.innerHTML='<div class="cards">'+(data||[]).map(r=>`<button class="room" data-room="${r.id}"><span class="emoji">${esc(r.icon||'◈')}</span><h3>${esc(r.name)}</h3><p>${esc(r.description)}</p><span class="count">Otwórz pokój ↗</span></button>`).join('')+'</div>';c.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>openRoom(b.dataset.room));}
-async function openRoom(id){if(!requireLogin())return;currentRoomId=id;currentConversation='';const {data:r,error}=await db.from('rooms').select('name').eq('id',id).single();if(error){alert(error.message);return;}const {error:joinError}=await db.from('room_members').upsert({room_id:id,user_id:sessionUser.id},{onConflict:'room_id,user_id'});if(joinError){alert(joinError.message);return;}$('viewTitle').textContent=r.name;$('viewSub').textContent='Pokój publiczny • rozmowa na żywo';$('viewContent').innerHTML=`<button class="ghost" id="backRooms">← Pokoje</button><div class="chatbox" id="roomMessages" style="margin-top:12px">Ładowanie…</div><div class="compose"><input class="field" id="roomInput" maxlength="1500" placeholder="Napisz wiadomość…"><button class="action" id="sendRoom">Wyślij</button></div>`;$('backRooms').onclick=()=>setView('rooms');$('sendRoom').onclick=sendRoomMessage;$('roomInput').onkeydown=e=>{if(e.key==='Enter')sendRoomMessage();};await loadRoomMessages();roomPoll=setInterval(loadRoomMessages,3500);}
-async function loadRoomMessages(){if(!currentRoomId)return;const box=$('roomMessages');if(!box)return;const {data,error}=await db.from('messages').select('id,user_id,content,created_at').eq('room_id',currentRoomId).order('created_at',{ascending:true}).limit(100);if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}box.innerHTML=(data||[]).map(m=>`<div class="bubble ${m.user_id===sessionUser.id?'mine':''}"><small>${m.user_id===sessionUser.id?'Ty':'Użytkownik'} · ${new Date(m.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</small>${esc(m.content)}</div>`).join('')||'<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';box.scrollTop=box.scrollHeight;}
-async function sendRoomMessage(){const input=$('roomInput'),content=input?.value.trim();if(!content||!currentRoomId)return;const {error}=await db.from('messages').insert({room_id:currentRoomId,user_id:sessionUser.id,content});if(error){alert(error.message);return;}input.value='';loadRoomMessages();}
-async function getProfile(id){const {data}=await db.from('profiles').select('id,nickname,bio,avatar_url,status,location,joined_at,last_seen').eq('id',id).maybeSingle();return data;}
-async function openPublicProfile(id){const p=await getProfile(id);if(!p){alert('Nie znaleziono profilu.');return;}const mine=id===sessionUser?.id;const photo=p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:esc((p.nickname||'U').slice(0,1).toUpperCase());$('viewTitle').textContent='Profil użytkownika';$('viewSub').textContent='Informacje o użytkowniku';$('viewContent').innerHTML=`<button class="ghost" onclick="setView('${mine?'profile':'friends'}')">← Wróć</button><div class="profile-hero" style="margin-top:12px"><div class="profile-photo">${photo}</div><div><h2 style="margin:0 0 6px">${esc(p.nickname||'Użytkownik')}</h2><div class="status">${p.last_seen&&Date.now()-new Date(p.last_seen).getTime()<120000?'● Online':'Ostatnio widziany: '+(p.last_seen?new Date(p.last_seen).toLocaleString('pl-PL'):'brak danych')}</div><div class="muted">${esc(p.status||'')}</div></div></div><div class="room" style="margin-top:12px"><h3>O mnie</h3><p style="white-space:pre-wrap">${esc(p.bio||'Użytkownik nie dodał opisu.')}</p><p>${p.location?'📍 '+esc(p.location):''}</p><small class="muted">Dołączył: ${p.joined_at?new Date(p.joined_at).toLocaleDateString('pl-PL'):'—'}</small></div>${mine?'':`<div class="profile-actions"><button class="action" onclick="openDM('${p.id}')">✉ Napisz</button><button class="ghost" onclick="sendFriendRequest('${p.id}')">＋ Dodaj do znajomych</button><button class="danger" onclick="blockUser('${p.id}')">Zablokuj</button><button class="ghost" onclick="reportUser('${p.id}')">Zgłoś</button></div>`}`;}
-async function renderMyProfile(){if(!requireLogin())return;const p=await getProfile(sessionUser.id);if(!p){$('viewContent').innerHTML='<div class="notice">Nie znaleziono profilu. Zaloguj się ponownie.</div>';return;}const photo=p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:esc((p.nickname||'U')[0].toUpperCase());$('viewContent').innerHTML=`<div class="profile-hero"><div class="profile-photo">${photo}</div><div><h2 style="margin:0">${esc(p.nickname)}</h2><div class="status">Twoje konto NEXORA</div></div></div><div style="margin-top:16px"><label class="muted">Nick</label><input class="field" id="profileNick" maxlength="24" value="${esc(p.nickname)}"><label class="muted">Status</label><input class="field" id="profileStatus" maxlength="80" value="${esc(p.status||'')}" placeholder="Krótki status"><label class="muted">O mnie</label><textarea class="field" id="profileBio" maxlength="300" placeholder="Napisz coś o sobie…">${esc(p.bio||'')}</textarea><label class="muted">Lokalizacja (opcjonalnie)</label><input class="field" id="profileLocation" maxlength="80" value="${esc(p.location||'')}"><label class="muted">Adres zdjęcia profilowego (URL)</label><input class="field" id="profileAvatar" value="${esc(p.avatar_url||'')}" placeholder="https://…"><button class="action" style="margin-top:13px" id="saveProfile">Zapisz profil</button></div>`;$('saveProfile').onclick=saveProfile;}
-async function saveProfile(){const values={nickname:$('profileNick').value.trim(),status:$('profileStatus').value.trim(),bio:$('profileBio').value.trim(),location:$('profileLocation').value.trim(),avatar_url:$('profileAvatar').value.trim()||null};if(values.nickname.length<3||values.nickname.length>24){alert('Nick musi mieć 3–24 znaki.');return;}const {error}=await db.from('profiles').update(values).eq('id',sessionUser.id);if(error){alert(error.message);return;}alert('Profil zapisany.');renderMyProfile();}
-async function renderPrivateInbox(){if(!requireLogin())return;$('viewContent').innerHTML='<div class="empty">Ładowanie rozmów…</div>';const {data,error}=await db.from('direct_messages').select('sender_id,receiver_id,content,created_at').or(`sender_id.eq.${sessionUser.id},receiver_id.eq.${sessionUser.id}`).order('created_at',{ascending:false}).limit(200);if(error){$('viewContent').innerHTML='<div class="notice">'+esc(error.message)+'</div>';return;}const ids=[...new Set((data||[]).map(m=>m.sender_id===sessionUser.id?m.receiver_id:m.sender_id).filter(id=>!blockedIds.includes(id)))];if(!ids.length){$('viewContent').innerHTML='<div class="empty"><strong>Brak prywatnych rozmów</strong>Otwórz profil użytkownika i wybierz „Napisz”.</div>';return;}const profiles=await Promise.all(ids.map(getProfile));$('viewContent').innerHTML=(profiles.filter(Boolean).map(p=>`<div class="person"><div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc((p.nickname||'U')[0])}</div><div><strong>${esc(p.nickname)}</strong><small>Otwórz rozmowę prywatną</small></div><div class="person-actions"><button class="action" onclick="openDM('${p.id}')">Otwórz</button></div></div>`).join(''));}
-async function openDM(peer){if(!requireLogin())return;if(blockedIds.includes(peer)){alert('Ta osoba jest zablokowana.');return;}const p=await getProfile(peer);if(!p){alert('Nie znaleziono użytkownika.');return;}currentPeer=peer;currentConversation=peer;$('viewTitle').textContent='Rozmowa z '+p.nickname;$('viewSub').textContent='Wiadomość prywatna';$('viewContent').innerHTML=`<button class="ghost" id="backInbox">← Skrzynka</button><div class="chatbox" id="dmMessages" style="margin-top:12px">Ładowanie…</div><div class="compose"><input class="field" id="dmInput" maxlength="1500" placeholder="Napisz prywatną wiadomość…"><button class="action" id="sendDM">Wyślij</button></div>`;$('backInbox').onclick=()=>setView('private');$('sendDM').onclick=sendDM;$('dmInput').onkeydown=e=>{if(e.key==='Enter')sendDM();};await loadDM();dmPoll=setInterval(loadDM,3500);}
-async function loadDM(){if(!currentPeer)return;const box=$('dmMessages');if(!box)return;const {data,error}=await db.from('direct_messages').select('id,sender_id,content,created_at').or(`and(sender_id.eq.${sessionUser.id},receiver_id.eq.${currentPeer}),and(sender_id.eq.${currentPeer},receiver_id.eq.${sessionUser.id})`).order('created_at',{ascending:true}).limit(100);if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}box.innerHTML=(data||[]).map(m=>`<div class="bubble ${m.sender_id===sessionUser.id?'mine':''}"><small>${m.sender_id===sessionUser.id?'Ty':'Rozmówca'} · ${new Date(m.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</small>${esc(m.content)}</div>`).join('')||'<div class="empty">Napisz pierwszą wiadomość.</div>';box.scrollTop=box.scrollHeight;}
-async function sendDM(){const input=$('dmInput'),content=input?.value.trim();if(!content||!currentPeer)return;const {error}=await db.from('direct_messages').insert({sender_id:sessionUser.id,receiver_id:currentPeer,content});if(error){alert(error.message);return;}input.value='';loadDM();}
-async function sendFriendRequest(id){if(!requireLogin())return;if(id===sessionUser.id)return;const {error}=await db.from('friendships').insert({requester_id:sessionUser.id,addressee_id:id,status:'pending'});if(error){alert(error.code==='23505'?'Zaproszenie już istnieje.':error.message);return;}await addNotification(id,'friend_request','Otrzymano nowe zaproszenie do znajomych.');alert('Wysłano zaproszenie.');}
-async function renderFriends(){if(!requireLogin())return;const {data,error}=await db.from('friendships').select('*').or(`requester_id.eq.${sessionUser.id},addressee_id.eq.${sessionUser.id}`).order('created_at',{ascending:false});if(error){$('viewContent').innerHTML='<div class="notice">'+esc(error.message)+'</div>';return;}const incoming=(data||[]).filter(x=>x.addressee_id===sessionUser.id&&x.status==='pending'),accepted=(data||[]).filter(x=>x.status==='accepted');let html='<h3>Zaproszenia</h3>';if(!incoming.length)html+='<div class="muted">Brak nowych zaproszeń.</div>';for(const f of incoming){const p=await getProfile(f.requester_id);if(p)html+=`<div class="person"><div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc(p.nickname[0])}</div><strong>${esc(p.nickname)}</strong><div class="person-actions"><button class="action" onclick="answerFriend('${f.id}','accepted','${f.requester_id}')">Akceptuj</button><button class="ghost" onclick="answerFriend('${f.id}','rejected','${f.requester_id}')">Odrzuć</button></div></div>`;}html+='<h3 style="margin-top:22px">Znajomi</h3>';if(!accepted.length)html+='<div class="muted">Lista znajomych jest pusta.</div>';for(const f of accepted){const id=f.requester_id===sessionUser.id?f.addressee_id:f.requester_id,p=await getProfile(id);if(p)html+=`<div class="person"><div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc(p.nickname[0])}</div><strong>${esc(p.nickname)}</strong><div class="person-actions"><button class="action" onclick="openDM('${p.id}')">Napisz</button><button class="ghost" onclick="openPublicProfile('${p.id}')">Profil</button></div></div>`;}$('viewContent').innerHTML=html;}
-async function answerFriend(id,status,other){const {error}=await db.from('friendships').update({status}).eq('id',id);if(error){alert(error.message);return;}if(status==='accepted')await addNotification(other,'friend_accepted','Twoje zaproszenie zostało zaakceptowane.');renderFriends();}
-async function addNotification(userId,type,content){await db.from('notifications').insert({user_id:userId,type,content});}
-async function renderNotifications(){if(!requireLogin())return;const {data,error}=await db.from('notifications').select('id,type,content,created_at,read_at').eq('user_id',sessionUser.id).order('created_at',{ascending:false}).limit(60);if(error){$('viewContent').innerHTML='<div class="notice">'+esc(error.message)+'</div>';return;}if(!data?.length){$('viewContent').innerHTML='<div class="empty">Nie masz powiadomień.</div>';return;}$('viewContent').innerHTML=data.map(n=>`<div class="person"><div class="avatar">♢</div><div style="flex:1"><strong>${esc(n.content)}</strong><small>${new Date(n.created_at).toLocaleString('pl-PL')}</small></div>${n.read_at?'':'<span class="badge">Nowe</span>'}</div>`).join('');await db.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',sessionUser.id).is('read_at',null);updateNotificationBadge();}
-async function updateNotificationBadge(){if(!sessionUser)return;const {count}=await db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',sessionUser.id).is('read_at',null);$('notificationBadge').innerHTML=count?`<span class="badge">${count}</span>`:'';}
-async function updateFriendBadge(){if(!sessionUser)return;const {count}=await db.from('friendships').select('id',{count:'exact',head:true}).eq('addressee_id',sessionUser.id).eq('status','pending');$('friendBadge').innerHTML=count?`<span class="badge">${count}</span>`:'';}
-async function loadBlockedIds(){if(!sessionUser){blockedIds=[];return;}const {data}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',sessionUser.id);blockedIds=(data||[]).map(x=>x.blocked_id);}
-async function blockUser(id){if(!requireLogin()||!confirm('Zablokować tego użytkownika?'))return;const {error}=await db.from('user_blocks').insert({blocker_id:sessionUser.id,blocked_id:id});if(error){alert(error.message);return;}await loadBlockedIds();alert('Użytkownik został zablokowany.');setView('rooms');}
-async function reportUser(id){if(!requireLogin())return;const reason=prompt('Podaj powód zgłoszenia:');if(!reason?.trim())return;const {error}=await db.from('user_reports').insert({reporter_id:sessionUser.id,reported_id:id,reason:reason.trim()});if(error){alert(error.message);return;}alert('Zgłoszenie zostało wysłane do administracji.');}
-async function renderRandom(){if(!requireLogin())return;$('viewContent').innerHTML=`<div class="empty"><div style="font-size:42px">⤨</div><strong>Losowe rozmowy</strong>Połącz się z inną aktywną osobą w NEXORA.<div class="profile-actions" style="justify-content:center"><button class="action" id="randomStart">Znajdź rozmówcę</button><button class="ghost" id="randomStop">Zatrzymaj</button></div><div id="randomStatus" class="notice">Nie szukasz obecnie rozmówcy.</div></div>`;$('randomStart').onclick=joinRandomQueue;$('randomStop').onclick=stopRandomChat;}
-async function joinRandomQueue(){if(!requireLogin())return;await stopRandomChat();const {error}=await db.from('random_queue').upsert({user_id:sessionUser.id,status:'waiting',matched_user_id:null,created_at:new Date().toISOString()},{onConflict:'user_id'});if(error){alert('Błąd kolejki: '+error.message);return;}randomSearching=true;$('randomStatus').textContent='Szukamy rozmówcy…';const {data:matchError}=await db.rpc('match_random_user');if(matchError)console.warn(matchError);randomPoll=setInterval(checkRandomMatch,2500);await checkRandomMatch();}
-async function checkRandomMatch(){if(!randomSearching)return;const {data,error}=await db.from('random_queue').select('status,matched_user_id').eq('user_id',sessionUser.id).maybeSingle();if(error||!data)return;if(data.status==='matched'&&data.matched_user_id){randomSearching=false;clearInterval(randomPoll);randomPoll=null;randomPartner=data.matched_user_id;await openDM(randomPartner);}}
-async function stopRandomChat(){randomSearching=false;if(randomPoll){clearInterval(randomPoll);randomPoll=null;}if(sessionUser)await db.from('random_queue').delete().eq('user_id',sessionUser.id);const s=$('randomStatus');if(s)s.textContent='Wyszukiwanie zatrzymane.';}
-async function renderAdmin(){if(!requireLogin())return;const {data:admin}=await db.from('admin_users').select('user_id').eq('user_id',sessionUser.id).maybeSingle();if(!admin){alert('Brak uprawnień administratora.');setView('rooms');return;}$('viewContent').innerHTML='<h3>Statystyki serwisu</h3><div id="adminStats" class="notice">Ładowanie…</div><h3>Ostatnie zgłoszenia</h3><div id="adminReports">Ładowanie…</div>';const {count}=await db.from('profiles').select('id',{count:'exact',head:true});$('adminStats').textContent='Liczba zarejestrowanych użytkowników: '+(count??0);const {data:reports,error}=await db.from('user_reports').select('id,reason,created_at,status,reported_id,reporter_id').order('created_at',{ascending:false}).limit(50);if(error){$('adminReports').textContent=error.message;return;}$('adminReports').innerHTML=(reports||[]).map(r=>`<div class="person"><div style="flex:1"><strong>${esc(r.reason)}</strong><small>Status: ${esc(r.status)} · ${new Date(r.created_at).toLocaleString('pl-PL')}</small></div><button class="ghost" onclick="resolveReport('${r.id}')">Zamknij</button></div>`).join('')||'Brak zgłoszeń.';}
-async function resolveReport(id){const {error}=await db.from('user_reports').update({status:'resolved'}).eq('id',id);if(error)alert(error.message);else renderAdmin();}
-async function refreshAuth(){const {data}=await db.auth.getSession();sessionUser=data.session?.user||null;$('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';if(sessionUser){await loadBlockedIds();updateFriendBadge();updateNotificationBadge();startBadges();}else{stopBadges();}}
-let badgeTimer=null;function startBadges(){stopBadges();badgeTimer=setInterval(()=>{updateFriendBadge();updateNotificationBadge();},15000);}function stopBadges(){if(badgeTimer){clearInterval(badgeTimer);badgeTimer=null;}}
-$('loginBtn').onclick=async()=>{if(sessionUser){await stopRandomChat();await db.auth.signOut();sessionUser=null;stopBadges();blockedIds=[];$('loginBtn').textContent='Zaloguj';setView('rooms');}else openAuth('login');};
-$('closeModal').onclick=()=>$('authModal').classList.remove('show');$('authModal').addEventListener('click',e=>{if(e.target===$('authModal'))$('authModal').classList.remove('show');});
-$('switchAuth').onclick=e=>{e.preventDefault();showAuthMode(registering?'login':'register');};
-$('forgotPassword').onclick=async e=>{e.preventDefault();const email=$('email').value.trim();if(!email){alert('Wpisz najpierw adres e-mail.');return;}const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)alert(error.message);else alert('Wysłano link do zmiany hasła.');};
-$('authSubmit').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;$('authSubmit').disabled=true;try{if(recoveryMode){if(password.length<8)throw Error('Hasło musi mieć co najmniej 8 znaków.');const {error}=await db.auth.updateUser({password});if(error)throw error;alert('Hasło zmienione.');$('authModal').classList.remove('show');showAuthMode('login');return;}if(!email)throw Error('Wpisz adres e-mail.');if(password.length<8)throw Error('Hasło musi mieć co najmniej 8 znaków.');if(!$('ageCheck').checked)throw Error('Potwierdź ukończenie 18 lat.');if(registering){const nickname=$('nick').value.trim();if(nickname.length<3||nickname.length>24)throw Error('Nick musi mieć 3–24 znaki.');const {data,error}=await db.auth.signUp({email,password,options:{data:{nickname}}});if(error)throw error;if(data.user&&data.session){const {error:pe}=await db.from('profiles').upsert({id:data.user.id,nickname,age_confirmed:true},{onConflict:'id'});if(pe)throw pe;sessionUser=data.user;$('authModal').classList.remove('show');alert('Konto utworzone.');setView('rooms');}else alert('Wysłaliśmy link potwierdzający na e-mail. Po potwierdzeniu zaloguj się.');}else{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;sessionUser=data.user;const {data:p}=await db.from('profiles').select('id').eq('id',sessionUser.id).maybeSingle();if(!p){const nickname=(sessionUser.user_metadata?.nickname||email.split('@')[0]).slice(0,24);const {error:pe}=await db.from('profiles').insert({id:sessionUser.id,nickname,age_confirmed:true});if(pe)throw pe;}$('authModal').classList.remove('show');$('loginBtn').textContent='Wyloguj';await loadBlockedIds();startBadges();setView('rooms');alert('Zalogowano.');}}catch(e){alert(e.message||'Wystąpił błąd.');}finally{$('authSubmit').disabled=false;}};
-db.auth.onAuthStateChange(async(event,session)=>{sessionUser=session?.user||null;$('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';if(event==='PASSWORD_RECOVERY'){openAuth('recovery');}if(sessionUser){await loadBlockedIds();startBadges();await updateAdminNav();}else{blockedIds=[];stopBadges();await updateAdminNav();}});
-document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-refreshAuth().then(()=>setView('rooms'));
+
+let sessionUser=null;
+let currentView='rooms';
+let currentRoomId='';
+let currentPeer='';
+let currentConversation='';
+let registering=false;
+let recoveryMode=false;
+
+let roomPoll=null;
+let dmPoll=null;
+let randomPoll=null;
+let badgeTimer=null;
+let blockedIds=[];
+let randomPartner=null;
+let randomSearching=false;
+
+const titles={
+rooms:['Odkrywaj pokoje','Wybierz temat i dołącz do rozmowy'],
+private:['Wiadomości prywatne','Twoje prywatne rozmowy'],
+random:['Losowe rozmowy','Poznawaj nowe osoby'],
+friends:['Znajomi','Zaproszenia i lista znajomych'],
+notifications:['Powiadomienia','Aktywność Twojego konta'],
+profile:['Mój profil','Ustawienia i informacje o koncie'],
+admin:['Panel administracji','Zarządzanie NEXORA']
+};
+
+function esc(v){
+return String(v??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+function openAuth(mode='login'){
+showAuthMode(mode);
+$('authModal').classList.add('show');
+}
+
+function showAuthMode(mode){
+registering=mode==='register';
+recoveryMode=mode==='recovery';
+$('authTitle').textContent=recoveryMode?'Ustaw nowe hasło':registering?'Utwórz konto':'Dołącz do NEXORA';
+$('authSubmit').textContent=recoveryMode?'Zmień hasło':registering?'Zarejestruj się':'Zaloguj się';
+$('registerFields').classList.toggle('hidden',!registering);
+$('switchAuth').classList.toggle('hidden',recoveryMode);
+$('forgotPassword').classList.toggle('hidden',registering||recoveryMode);
+$('ageLabel').classList.toggle('hidden',recoveryMode);
+$('authInfo').textContent=recoveryMode?'Wpisz nowe hasło do konta.':'Zaloguj się lub utwórz konto. Wymagane jest ukończenie 18 lat.';
+}
+
+function requireLogin(){
+if(!sessionUser){
+openAuth();
+return false;
+}
+return true;
+}
+
+async function updateAdminNav(){
+const nav=$('adminNav');
+if(!nav)return;
+nav.classList.add('hidden');
+if(!sessionUser)return;
+
+const {data,error}=await db.from('admin_users')
+.select('user_id')
+.eq('user_id',sessionUser.id)
+.maybeSingle();
+
+if(error){
+console.error('Błąd sprawdzania administratora:',error);
+return;
+}
+if(data)nav.classList.remove('hidden');
+}
+
+function setView(view){
+if(!titles[view])view='rooms';
+currentView=view;
+
+document.querySelectorAll('[data-view]').forEach(b=>{
+b.classList.toggle('active',b.dataset.view===view);
+});
+
+$('viewTitle').textContent=titles[view][0];
+$('viewSub').textContent=titles[view][1];
+
+if(roomPoll){
+clearInterval(roomPoll);
+roomPoll=null;
+}
+if(dmPoll){
+clearInterval(dmPoll);
+dmPoll=null;
+}
+
+if(view==='rooms')renderRooms();
+if(view==='private')renderPrivateInbox();
+if(view==='random')renderRandom();
+if(view==='friends')renderFriends();
+if(view==='notifications')renderNotifications();
+if(view==='profile')renderMyProfile();
+if(view==='admin')renderAdmin();
+}
+
+async function renderRooms(){
+const c=$('viewContent');
+c.innerHTML='<div class="empty">Ładowanie pokoi…</div>';
+
+const {data,error}=await db.from('rooms')
+.select('id,name,description,icon')
+.order('name');
+
+if(error){
+c.innerHTML='<div class="notice">Błąd pobierania pokoi: '+esc(error.message)+'</div>';
+return;
+}
+
+c.innerHTML='<div class="cards">'+(data||[]).map(r=>`
+<button class="room" data-room="${r.id}">
+<span class="emoji">${esc(r.icon||'◈')}</span>
+<h3>${esc(r.name)}</h3>
+<p>${esc(r.description)}</p>
+<span class="count">Otwórz pokój ↗</span>
+</button>`).join('')+'</div>';
+
+c.querySelectorAll('[data-room]').forEach(b=>{
+b.onclick=()=>openRoom(b.dataset.room);
+});
+}
+
+async function openRoom(id){
+if(!requireLogin())return;
+currentRoomId=id;
+currentConversation='';
+
+const {data:r,error}=await db.from('rooms')
+.select('name').eq('id',id).single();
+
+if(error){
+alert(error.message);
+return;
+}
+
+const {error:joinError}=await db.from('room_members')
+.upsert({room_id:id,user_id:sessionUser.id},{onConflict:'room_id,user_id'});
+
+if(joinError){
+alert(joinError.message);
+return;
+}
+
+$('viewTitle').textContent=r.name;
+$('viewSub').textContent='Pokój publiczny • rozmowa na żywo';
+
+$('viewContent').innerHTML=`
+<button class="ghost" id="backRooms">← Pokoje</button>
+<div class="chatbox" id="roomMessages" style="margin-top:12px">Ładowanie…</div>
+<div class="compose">
+<input class="field" id="roomInput" maxlength="1500" placeholder="Napisz wiadomość…">
+<button class="action" id="sendRoom">Wyślij</button>
+</div>`;
+
+$('backRooms').onclick=()=>setView('rooms');
+$('sendRoom').onclick=sendRoomMessage;
+$('roomInput').onkeydown=e=>{
+if(e.key==='Enter')sendRoomMessage();
+};
+
+await loadRoomMessages();
+roomPoll=setInterval(loadRoomMessages,3500);
+}
+
+async function loadRoomMessages(){
+if(!currentRoomId||!sessionUser)return;
+const box=$('roomMessages');
+if(!box)return;
+
+const {data,error}=await db.from('messages')
+.select('id,user_id,content,created_at')
+.eq('room_id',currentRoomId)
+.order('created_at',{ascending:true})
+.limit(100);
+
+if(error){
+box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+return;
+}
+
+box.innerHTML=(data||[]).map(m=>`
+<div class="bubble ${m.user_id===sessionUser.id?'mine':''}">
+<small>${m.user_id===sessionUser.id?'Ty':'Użytkownik'} · ${new Date(m.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</small>
+${esc(m.content)}
+</div>`).join('')||'<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';
+
+box.scrollTop=box.scrollHeight;
+}
+
+async function sendRoomMessage(){
+if(!requireLogin())return;
+const input=$('roomInput');
+const content=input?.value.trim();
+if(!content||!currentRoomId)return;
+
+const {error}=await db.from('messages').insert({
+room_id:currentRoomId,
+user_id:sessionUser.id,
+content
+});
+
+if(error){
+alert(error.message);
+return;
+}
+input.value='';
+loadRoomMessages();
+}
+
+async function getProfile(id){
+const {data}=await db.from('profiles')
+.select('id,nickname,bio,avatar_url,status,location,joined_at,last_seen')
+.eq('id',id)
+.maybeSingle();
+return data;
+}
+
+async function openPublicProfile(id){
+const p=await getProfile(id);
+if(!p){
+alert('Nie znaleziono profilu.');
+return;
+}
+
+const mine=id===sessionUser?.id;
+const photo=p.avatar_url
+?`<img src="${esc(p.avatar_url)}" alt="">`
+:esc((p.nickname||'U').slice(0,1).toUpperCase());
+
+$('viewTitle').textContent='Profil użytkownika';
+$('viewSub').textContent='Informacje o użytkowniku';
+
+$('viewContent').innerHTML=`
+<button class="ghost" onclick="setView('${mine?'profile':'friends'}')">← Wróć</button>
+<div class="profile-hero" style="margin-top:12px">
+<div class="profile-photo">${photo}</div>
+<div>
+<h2 style="margin:0 0 6px">${esc(p.nickname||'Użytkownik')}</h2>
+<div class="status">${p.last_seen&&Date.now()-new Date(p.last_seen).getTime()<120000?'● Online':'Ostatnio widziany: '+(p.last_seen?new Date(p.last_seen).toLocaleString('pl-PL'):'brak danych')}</div>
+<div class="muted">${esc(p.status||'')}</div>
+</div>
+</div>
+<div class="room" style="margin-top:12px">
+<h3>O mnie</h3>
+<p style="white-space:pre-wrap">${esc(p.bio||'Użytkownik nie dodał opisu.')}</p>
+<p>${p.location?'📍 '+esc(p.location):''}</p>
+<small class="muted">Dołączył: ${p.joined_at?new Date(p.joined_at).toLocaleDateString('pl-PL'):'—'}</small>
+</div>
+${mine?'':`
+<div class="profile-actions">
+<button class="action" onclick="openDM('${p.id}')">✉ Napisz</button>
+<button class="ghost" onclick="sendFriendRequest('${p.id}')">＋ Dodaj do znajomych</button>
+<button class="danger" onclick="blockUser('${p.id}')">Zablokuj</button>
+<button class="ghost" onclick="reportUser('${p.id}')">Zgłoś</button>
+</div>`}`;
+}
+
+async function renderMyProfile(){
+if(!requireLogin())return;
+const p=await getProfile(sessionUser.id);
+
+if(!p){
+$('viewContent').innerHTML='<div class="notice">Nie znaleziono profilu. Zaloguj się ponownie.</div>';
+return;
+}
+
+const photo=p.avatar_url
+?`<img src="${esc(p.avatar_url)}" alt="">`
+:esc((p.nickname||'U')[0].toUpperCase());
+
+$('viewContent').innerHTML=`
+<div class="profile-hero">
+<div class="profile-photo">${photo}</div>
+<div>
+<h2 style="margin:0">${esc(p.nickname)}</h2>
+<div class="status">Twoje konto NEXORA</div>
+</div>
+</div>
+<div style="margin-top:16px">
+<label class="muted">Nick</label>
+<input class="field" id="profileNick" maxlength="24" value="${esc(p.nickname)}">
+<label class="muted">Status</label>
+<input class="field" id="profileStatus" maxlength="80" value="${esc(p.status||'')}" placeholder="Krótki status">
+<label class="muted">O mnie</label>
+<textarea class="field" id="profileBio" maxlength="300" placeholder="Napisz coś o sobie…">${esc(p.bio||'')}</textarea>
+<label class="muted">Lokalizacja (opcjonalnie)</label>
+<input class="field" id="profileLocation" maxlength="80" value="${esc(p.location||'')}">
+<label class="muted">Adres zdjęcia profilowego (URL)</label>
+<input class="field" id="profileAvatar" value="${esc(p.avatar_url||'')}" placeholder="https://…">
+<button class="action" style="margin-top:13px" id="saveProfile">Zapisz profil</button>
+</div>`;
+
+$('saveProfile').onclick=saveProfile;
+}
+
+async function saveProfile(){
+const values={
+nickname:$('profileNick').value.trim(),
+status:$('profileStatus').value.trim(),
+bio:$('profileBio').value.trim(),
+location:$('profileLocation').value.trim(),
+avatar_url:$('profileAvatar').value.trim()||null
+};
+
+if(values.nickname.length<3||values.nickname.length>24){
+alert('Nick musi mieć 3–24 znaki.');
+return;
+}
+
+const {error}=await db.from('profiles')
+.update(values).eq('id',sessionUser.id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+alert('Profil zapisany.');
+renderMyProfile();
+}
+
+async function renderPrivateInbox(){
+if(!requireLogin())return;
+
+$('viewContent').innerHTML='<div class="empty">Ładowanie rozmów…</div>';
+
+const {data,error}=await db.from('direct_messages')
+.select('sender_id,receiver_id,content,created_at')
+.or(`sender_id.eq.${sessionUser.id},receiver_id.eq.${sessionUser.id}`)
+.order('created_at',{ascending:false})
+.limit(200);
+
+if(error){
+$('viewContent').innerHTML='<div class="notice">'+esc(error.message)+'</div>';
+return;
+}
+
+const ids=[...new Set((data||[])
+.map(m=>m.sender_id===sessionUser.id?m.receiver_id:m.sender_id)
+.filter(id=>!blockedIds.includes(id)))];
+
+if(!ids.length){
+$('viewContent').innerHTML='<div class="empty"><strong>Brak prywatnych rozmów</strong>Otwórz profil użytkownika i wybierz „Napisz”.</div>';
+return;
+}
+
+const profiles=await Promise.all(ids.map(getProfile));
+
+$('viewContent').innerHTML=profiles.filter(Boolean).map(p=>`
+<div class="person">
+<div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc((p.nickname||'U')[0])}</div>
+<div><strong>${esc(p.nickname)}</strong><small>Otwórz rozmowę prywatną</small></div>
+<div class="person-actions">
+<button class="action" onclick="openDM('${p.id}')">Otwórz</button>
+</div>
+</div>`).join('');
+}
+
+async function openDM(peer){
+if(!requireLogin())return;
+if(blockedIds.includes(peer)){
+alert('Ta osoba jest zablokowana.');
+return;
+}
+
+const p=await getProfile(peer);
+if(!p){
+alert('Nie znaleziono użytkownika.');
+return;
+}
+
+currentPeer=peer;
+currentConversation=peer;
+
+$('viewTitle').textContent='Rozmowa z '+p.nickname;
+$('viewSub').textContent='Wiadomość prywatna';
+
+$('viewContent').innerHTML=`
+<button class="ghost" id="backInbox">← Skrzynka</button>
+<div class="chatbox" id="dmMessages" style="margin-top:12px">Ładowanie…</div>
+<div class="compose">
+<input class="field" id="dmInput" maxlength="1500" placeholder="Napisz prywatną wiadomość…">
+<button class="action" id="sendDM">Wyślij</button>
+</div>`;
+
+$('backInbox').onclick=()=>setView('private');
+$('sendDM').onclick=sendDM;
+$('dmInput').onkeydown=e=>{
+if(e.key==='Enter')sendDM();
+};
+
+await loadDM();
+dmPoll=setInterval(loadDM,3500);
+}
+
+async function loadDM(){
+if(!currentPeer||!sessionUser)return;
+const box=$('dmMessages');
+if(!box)return;
+
+const {data,error}=await db.from('direct_messages')
+.select('id,sender_id,content,created_at')
+.or(`and(sender_id.eq.${sessionUser.id},receiver_id.eq.${currentPeer}),and(sender_id.eq.${currentPeer},receiver_id.eq.${sessionUser.id})`)
+.order('created_at',{ascending:true})
+.limit(100);
+
+if(error){
+box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';
+return;
+}
+
+box.innerHTML=(data||[]).map(m=>`
+<div class="bubble ${m.sender_id===sessionUser.id?'mine':''}">
+<small>${m.sender_id===sessionUser.id?'Ty':'Rozmówca'} · ${new Date(m.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})}</small>
+${esc(m.content)}
+</div>`).join('')||'<div class="empty">Napisz pierwszą wiadomość.</div>';
+
+box.scrollTop=box.scrollHeight;
+}
+
+async function sendDM(){
+if(!requireLogin())return;
+const input=$('dmInput');
+const content=input?.value.trim();
+if(!content||!currentPeer)return;
+
+const {error}=await db.from('direct_messages').insert({
+sender_id:sessionUser.id,
+receiver_id:currentPeer,
+content
+});
+
+if(error){
+alert(error.message);
+return;
+}
+
+input.value='';
+loadDM();
+}
+
+async function sendFriendRequest(id){
+if(!requireLogin()||id===sessionUser.id)return;
+
+const {error}=await db.from('friendships').insert({
+requester_id:sessionUser.id,
+addressee_id:id,
+status:'pending'
+});
+
+if(error){
+alert(error.code==='23505'?'Zaproszenie już istnieje.':error.message);
+return;
+}
+
+await addNotification(id,'friend_request','Otrzymano nowe zaproszenie do znajomych.');
+alert('Wysłano zaproszenie.');
+}
+
+async function renderFriends(){
+if(!requireLogin())return;
+
+const {data,error}=await db.from('friendships')
+.select('*')
+.or(`requester_id.eq.${sessionUser.id},addressee_id.eq.${sessionUser.id}`)
+.order('created_at',{ascending:false});
+
+if(error){
+$('viewContent').innerHTML='<div class="notice">'+esc(error.message)+'</div>';
+return;
+}
+
+const incoming=(data||[]).filter(x=>x.addressee_id===sessionUser.id&&x.status==='pending');
+const accepted=(data||[]).filter(x=>x.status==='accepted');
+
+let html='<h3>Zaproszenia</h3>';
+
+if(!incoming.length)html+='<div class="muted">Brak nowych zaproszeń.</div>';
+
+for(const f of incoming){
+const p=await getProfile(f.requester_id);
+if(p)html+=`
+<div class="person">
+<div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc((p.nickname||'U')[0])}</div>
+<strong>${esc(p.nickname)}</strong>
+<div class="person-actions">
+<button class="action" onclick="answerFriend('${f.id}','accepted','${f.requester_id}')">Akceptuj</button>
+<button class="ghost" onclick="answerFriend('${f.id}','rejected','${f.requester_id}')">Odrzuć</button>
+</div>
+</div>`;
+}
+
+html+='<h3 style="margin-top:22px">Znajomi</h3>';
+
+if(!accepted.length)html+='<div class="muted">Lista znajomych jest pusta.</div>';
+
+for(const f of accepted){
+const id=f.requester_id===sessionUser.id?f.addressee_id:f.requester_id;
+const p=await getProfile(id);
+if(p)html+=`
+<div class="person">
+<div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}">`:esc((p.nickname||'U')[0])}</div>
+<strong>${esc(p.nickname)}</strong>
+<div class="person-actions">
+<button class="action" onclick="openDM('${p.id}')">Napisz</button>
+<button class="ghost" onclick="openPublicProfile('${p.id}')">Profil</button>
+</div>
+</div>`;
+}
+
+$('viewContent').innerHTML=html;
+}
+
+async function answerFriend(id,status,other){
+const {error}=await db.from('friendships')
+.update({status}).eq('id',id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+if(status==='accepted'){
+await addNotification(other,'friend_accepted','Twoje zaproszenie zostało zaakceptowane.');
+}
+renderFriends();
+updateFriendBadge();
+}
+
+async function addNotification(userId,type,content){
+if(!sessionUser||!userId)return;
+
+const {error}=await db.from('notifications').insert({
+user_id:userId,
+actor_id:sessionUser.id,
+type,
+content
+});
+
+if(error)console.error('Błąd dodawania powiadomienia:',error);
+}
+
+async function renderNotifications(){
+if(!requireLogin())return;
+
+const {data,error}=await db.from('notifications')
+.select('id,type,content,created_at,read_at')
+.eq('user_id',sessionUser.id)
+.order('created_at',{ascending:false})
+.limit(60);
+
+if(error){
+$('viewContent').innerHTML='<div class="notice">'+esc(error.message)+'</div>';
+return;
+}
+
+if(!data?.length){
+$('viewContent').innerHTML='<div class="empty">Nie masz powiadomień.</div>';
+return;
+}
+
+$('viewContent').innerHTML=data.map(n=>`
+<div class="person">
+<div class="avatar">♢</div>
+<div style="flex:1">
+<strong>${esc(n.content)}</strong>
+<small>${new Date(n.created_at).toLocaleString('pl-PL')}</small>
+</div>
+${n.read_at?'':'<span class="badge">Nowe</span>'}
+</div>`).join('');
+
+await db.from('notifications')
+.update({read_at:new Date().toISOString()})
+.eq('user_id',sessionUser.id)
+.is('read_at',null);
+
+updateNotificationBadge();
+}
+
+async function updateNotificationBadge(){
+if(!sessionUser)return;
+
+const {count}=await db.from('notifications')
+.select('id',{count:'exact',head:true})
+.eq('user_id',sessionUser.id)
+.is('read_at',null);
+
+$('notificationBadge').innerHTML=count?`<span class="badge">${count}</span>`:'';
+}
+
+async function updateFriendBadge(){
+if(!sessionUser)return;
+
+const {count}=await db.from('friendships')
+.select('id',{count:'exact',head:true})
+.eq('addressee_id',sessionUser.id)
+.eq('status','pending');
+
+$('friendBadge').innerHTML=count?`<span class="badge">${count}</span>`:'';
+}
+
+async function loadBlockedIds(){
+if(!sessionUser){
+blockedIds=[];
+return;
+}
+
+const {data,error}=await db.from('user_blocks')
+.select('blocked_id')
+.eq('blocker_id',sessionUser.id);
+
+if(error){
+console.error('Błąd pobierania blokad:',error);
+return;
+}
+
+blockedIds=(data||[]).map(x=>x.blocked_id);
+}
+
+async function blockUser(id){
+if(!requireLogin()||!id)return;
+if(!confirm('Zablokować tego użytkownika?'))return;
+
+const {error}=await db.from('user_blocks').insert({
+blocker_id:sessionUser.id,
+blocked_id:id
+});
+
+if(error){
+alert(error.message);
+return;
+}
+
+await loadBlockedIds();
+alert('Użytkownik został zablokowany.');
+setView('rooms');
+}
+
+async function reportUser(id){
+if(!requireLogin())return;
+
+const reason=prompt('Podaj powód zgłoszenia:');
+if(!reason?.trim())return;
+
+const {error}=await db.from('user_reports').insert({
+reporter_id:sessionUser.id,
+reported_id:id,
+reason:reason.trim(),
+status:'new'
+});
+
+if(error){
+alert(error.message);
+return;
+}
+
+alert('Zgłoszenie zostało wysłane do administracji.');
+}
+
+async function renderRandom(){
+if(!requireLogin())return;
+
+$('viewContent').innerHTML=`
+<div class="empty">
+<div style="font-size:42px">⤨</div>
+<strong>Losowe rozmowy</strong>
+Połącz się z inną aktywną osobą w NEXORA.
+<div class="profile-actions" style="justify-content:center">
+<button class="action" id="randomStart">Znajdź rozmówcę</button>
+<button class="ghost" id="randomStop">Zatrzymaj</button>
+</div>
+<div id="randomStatus" class="notice">Nie szukasz obecnie rozmówcy.</div>
+</div>`;
+
+$('randomStart').onclick=joinRandomQueue;
+$('randomStop').onclick=stopRandomChat;
+}
+
+async function joinRandomQueue(){
+if(!requireLogin())return;
+
+await stopRandomChat();
+
+const {error}=await db.from('random_queue').upsert({
+user_id:sessionUser.id,
+status:'waiting',
+matched_user_id:null,
+created_at:new Date().toISOString()
+},{onConflict:'user_id'});
+
+if(error){
+alert('Błąd kolejki: '+error.message);
+return;
+}
+
+randomSearching=true;
+$('randomStatus').textContent='Szukamy rozmówcy…';
+
+const {error:matchError}=await db.rpc('match_random_user');
+
+if(matchError){
+console.error(matchError);
+randomSearching=false;
+$('randomStatus').textContent='Błąd dobierania: '+matchError.message;
+return;
+}
+
+randomPoll=setInterval(checkRandomMatch,2500);
+await checkRandomMatch();
+}
+
+async function checkRandomMatch(){
+if(!randomSearching||!sessionUser)return;
+
+const {data,error}=await db.from('random_queue')
+.select('status,matched_user_id')
+.eq('user_id',sessionUser.id)
+.maybeSingle();
+
+if(error){
+console.error(error);
+return;
+}
+
+if(!data)return;
+
+if(data.status==='matched'&&data.matched_user_id){
+randomSearching=false;
+
+if(randomPoll){
+clearInterval(randomPoll);
+randomPoll=null;
+}
+
+randomPartner=data.matched_user_id;
+$('randomStatus').textContent='Znaleziono rozmówcę!';
+await openDM(randomPartner);
+}
+}
+
+async function stopRandomChat(){
+randomSearching=false;
+
+if(randomPoll){
+clearInterval(randomPoll);
+randomPoll=null;
+}
+
+if(sessionUser){
+await db.from('random_queue').delete().eq('user_id',sessionUser.id);
+}
+
+const s=$('randomStatus');
+if(s)s.textContent='Wyszukiwanie zatrzymane.';
+}
+
+async function renderAdmin(){
+if(!requireLogin())return;
+
+const {data:admin,error:adminError}=await db.from('admin_users')
+.select('user_id')
+.eq('user_id',sessionUser.id)
+.maybeSingle();
+
+if(adminError){
+$('viewContent').innerHTML='<div class="notice">'+esc(adminError.message)+'</div>';
+return;
+}
+
+if(!admin){
+$('viewContent').innerHTML='<div class="notice">Brak uprawnień administratora.</div>';
+return;
+}
+
+$('viewContent').innerHTML=`
+<h3>Statystyki serwisu</h3>
+<div id="adminStats" class="notice">Ładowanie…</div>
+<h3>Ostatnie zgłoszenia</h3>
+<div id="adminReports">Ładowanie…</div>`;
+
+const {count}=await db.from('profiles')
+.select('id',{count:'exact',head:true});
+
+$('adminStats').textContent='Liczba zarejestrowanych użytkowników: '+(count??0);
+
+const {data:reports,error}=await db.from('user_reports')
+.select('id,reason,created_at,status,reported_id,reporter_id')
+.order('created_at',{ascending:false})
+.limit(50);
+
+if(error){
+$('adminReports').textContent=error.message;
+return;
+}
+
+$('adminReports').innerHTML=(reports||[]).map(r=>`
+<div class="person">
+<div style="flex:1">
+<strong>${esc(r.reason)}</strong>
+<small>Status: ${esc(r.status||'nowe')} · ${new Date(r.created_at).toLocaleString('pl-PL')}</small>
+</div>
+<button class="ghost" onclick="resolveReport('${r.id}')">Zamknij</button>
+</div>`).join('')||'Brak zgłoszeń.';
+}
+
+async function resolveReport(id){
+const {error}=await db.from('user_reports')
+.update({status:'resolved'})
+.eq('id',id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+renderAdmin();
+}
+
+async function refreshAuth(){
+const {data}=await db.auth.getSession();
+sessionUser=data.session?.user||null;
+
+$('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
+
+if(sessionUser){
+await loadBlockedIds();
+await updateAdminNav();
+updateFriendBadge();
+updateNotificationBadge();
+startBadges();
+}else{
+blockedIds=[];
+stopBadges();
+await updateAdminNav();
+}
+}
+
+function startBadges(){
+stopBadges();
+badgeTimer=setInterval(()=>{
+updateFriendBadge();
+updateNotificationBadge();
+},15000);
+}
+
+function stopBadges(){
+if(badgeTimer){
+clearInterval(badgeTimer);
+badgeTimer=null;
+}
+}
+
+$('loginBtn').onclick=async()=>{
+if(sessionUser){
+await stopRandomChat();
+await db.auth.signOut();
+sessionUser=null;
+stopBadges();
+blockedIds=[];
+$('loginBtn').textContent='Zaloguj';
+setView('rooms');
+}else{
+openAuth('login');
+}
+};
+
+$('closeModal').onclick=()=>$('authModal').classList.remove('show');
+
+$('authModal').addEventListener('click',e=>{
+if(e.target===$('authModal'))$('authModal').classList.remove('show');
+});
+
+$('switchAuth').onclick=e=>{
+e.preventDefault();
+showAuthMode(registering?'login':'register');
+};
+
+$('forgotPassword').onclick=async e=>{
+e.preventDefault();
+const email=$('email').value.trim();
+
+if(!email){
+alert('Wpisz najpierw adres e-mail.');
+return;
+}
+
+const {error}=await db.auth.resetPasswordForEmail(email,{
+redirectTo:location.origin+location.pathname
+});
+
+if(error)alert(error.message);
+else alert('Wysłano link do zmiany hasła.');
+};
+
+$('authSubmit').onclick=async()=>{
+const email=$('email').value.trim();
+const password=$('password').value;
+
+$('authSubmit').disabled=true;
+
+try{
+if(recoveryMode){
+if(password.length<8)throw Error('Hasło musi mieć co najmniej 8 znaków.');
+
+const {error}=await db.auth.updateUser({password});
+if(error)throw error;
+
+alert('Hasło zmienione.');
+$('authModal').classList.remove('show');
+showAuthMode('login');
+return;
+}
+
+if(!email)throw Error('Wpisz adres e-mail.');
+if(password.length<8)throw Error('Hasło musi mieć co najmniej 8 znaków.');
+
+if(registering){
+if(!$('ageCheck').checked)throw Error('Potwierdź ukończenie 18 lat.');
+
+const nickname=$('nick').value.trim();
+if(nickname.length<3||nickname.length>24)throw Error('Nick musi mieć 3–24 znaki.');
+
+const {data,error}=await db.auth.signUp({
+email,
+password,
+options:{data:{nickname}}
+});
+
+if(error)throw error;
+
+if(data.user&&data.session){
+const {error:pe}=await db.from('profiles').upsert({
+id:data.user.id,
+nickname,
+age_confirmed:true
+},{onConflict:'id'});
+
+if(pe)throw pe;
+
+sessionUser=data.user;
+$('authModal').classList.remove('show');
+await loadBlockedIds();
+await updateAdminNav();
+startBadges();
+alert('Konto utworzone.');
+setView('rooms');
+}else{
+alert('Wysłaliśmy link potwierdzający na e-mail. Po potwierdzeniu zaloguj się.');
+}
+}else{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+
+sessionUser=data.user;
+
+const {data:p}=await db.from('profiles')
+.select('id')
+.eq('id',sessionUser.id)
+.maybeSingle();
+
+if(!p){
+const nickname=(sessionUser.user_metadata?.nickname||email.split('@')[0]).slice(0,24);
+
+const {error:pe}=await db.from('profiles').insert({
+id:sessionUser.id,
+nickname,
+age_confirmed:true
+});
+
+if(pe)throw pe;
+}
+
+$('authModal').classList.remove('show');
+$('loginBtn').textContent='Wyloguj';
+
+await loadBlockedIds();
+await updateAdminNav();
+startBadges();
+setView('rooms');
+
+alert('Zalogowano.');
+}
+}catch(e){
+alert(e.message||'Wystąpił błąd.');
+}finally{
+$('authSubmit').disabled=false;
+}
+};
+
+db.auth.onAuthStateChange((event,session)=>{
+sessionUser=session?.user||null;
+$('loginBtn').textContent=sessionUser?'Wyloguj':'Zaloguj';
+
+if(event==='PASSWORD_RECOVERY'){
+openAuth('recovery');
+}
+
+Promise.resolve().then(async()=>{
+if(sessionUser){
+await loadBlockedIds();
+startBadges();
+}else{
+blockedIds=[];
+stopBadges();
+}
+await updateAdminNav();
+});
+});
+
+document.querySelectorAll('[data-view]').forEach(b=>{
+b.addEventListener('click',()=>setView(b.dataset.view));
+});
+
+refreshAuth().then(()=>{
+setView('rooms');
+});
 </script>
-</body></html>
+</body>
+</html>
