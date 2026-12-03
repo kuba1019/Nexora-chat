@@ -84,7 +84,7 @@ textarea.field{min-height:80px;resize:vertical}
 .macts button{background:none;padding:3px 6px}
 .pic{display:block;max-width:100%;max-height:300px;border-radius:10px;margin-top:4px;cursor:zoom-in}
 
-/* POWIĘKSZONE POLE WIADOMOŚCI */
+/* DUŻE POLE WIADOMOŚCI */
 .compose{
   display:flex;
   align-items:stretch;
@@ -92,44 +92,44 @@ textarea.field{min-height:80px;resize:vertical}
   margin-top:12px;
   width:100%;
   min-width:0;
-  min-height:64px;
+  flex-shrink:0;
 }
+
 .compose #inp{
-  display:block;
-  flex:1 1 0;
-  width:0;
-  min-width:0;
-  height:64px;
-  min-height:64px;
-  margin:0;
-  padding:12px 16px;
-  box-sizing:border-box;
-  font-size:17px;
-  line-height:1.4;
-  border-radius:15px;
+  flex:1 1 0 !important;
+  width:0 !important;
+  min-width:0 !important;
+  height:72px !important;
+  min-height:72px !important;
+  padding:16px !important;
+  box-sizing:border-box !important;
+  font-size:19px !important;
+  line-height:1.4 !important;
+  border-radius:16px !important;
 }
+
 .compose #send{
-  flex:0 0 90px;
-  width:90px;
-  min-width:90px;
-  height:64px;
-  min-height:64px;
-  margin:0;
-  padding:0 10px;
-  box-sizing:border-box;
-  border-radius:15px;
-  font-size:17px;
-  font-weight:800;
-  white-space:nowrap;
+  flex:0 0 100px !important;
+  width:100px !important;
+  min-width:100px !important;
+  height:72px !important;
+  min-height:72px !important;
+  padding:0 10px !important;
+  box-sizing:border-box !important;
+  border-radius:16px !important;
+  font-size:18px !important;
+  font-weight:800 !important;
+  white-space:nowrap !important;
 }
+
 .compose #phB{
-  flex:0 0 54px;
-  width:54px;
-  height:64px;
-  min-height:64px;
-  padding:0;
-  border-radius:15px;
-  font-size:21px;
+  flex:0 0 60px !important;
+  width:60px !important;
+  min-width:60px !important;
+  height:72px !important;
+  min-height:72px !important;
+  font-size:23px !important;
+}
 }
 
 .emojis{display:flex;gap:4px;overflow:auto;margin-top:8px}
