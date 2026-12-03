@@ -2329,6 +2329,23 @@ let randomPartner = null;
 let randomPoll = null;
 
 async function stopRandomChat() {
+  async function joinRandomQueue() {
+  if (!sessionUser) return openAuth();
+
+  await stopRandomChat();
+
+  const { error } = await db.from('random_queue').insert({
+    user_id: sessionUser.id
+  });
+
+  if (error) {
+    alert('Błąd kolejki: ' + error.message);
+    return;
+  }
+
+  randomSearching = true;
+  alert('Szukam rozmówcy...');
+}
   randomSearching = false;
   randomPartner = null;
 
