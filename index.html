@@ -2131,7 +2131,195 @@ db.auth.onAuthStateChange((_event, session) => {
 document.querySelectorAll('[data-view]').forEach(b => {
   b.addEventListener('click', () => setView(b.dataset.view));
 });
+/* NEXORA — PANEL ADMINISTRACJI */
+let nexoraIsAdmin = false;
 
+async function checkNexoraAdmin() {
+  nexoraIsAdmin = false;
+
+  if (!sessionUser) {
+    updateAdminNav();
+    return false;
+  }
+
+  const { data, error } = await db
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', sessionUser.id)
+    .maybeSingle();
+
+  nexoraIsAdmin = !error && !!data;
+  updateAdminNav();
+  return nexoraIsAdmin;
+}
+
+function updateAdminNav() {
+  const side = document.querySelector('.side');
+  const bottom = document.querySelector('.bottom');
+
+  let sideButton = $('nexoraAdminNav');
+  let mobileButton = $('nexoraAdminMobile');
+
+  if (nexoraIsAdmin) {
+    if (!sideButton && side) {
+      sideButton = document.createElement('button');
+      sideButton.id = 'nexoraAdminNav';
+      sideButton.className = 'navbtn';
+      sideButton.dataset.view = 'admin';
+      sideButton.innerHTML = '<b>⚙</b> Panel administracji';
+      side.querySelector('.side-note')?.before(sideButton);
+      sideButton.onclick = () => setView('admin');
+    }
+
+    if (!mobileButton && bottom) {
+      mobileButton = document.createElement('button');
+      mobileButton.id = 'nexoraAdminMobile';
+      mobileButton.dataset.view = 'admin';
+      mobileButton.innerHTML = '<span>⚙</span>Admin';
+      bottom.appendChild(mobileButton);
+      mobileButton.onclick = () => setView('admin');
+    }
+  } else {
+    sideButton?.remove();
+    mobileButton?.remove();
+  }
+}
+
+async function renderNexoraAdmin() {
+  if (!await checkNexoraAdmin()) {
+    alert('Brak uprawnień administratora.');
+    setView('rooms');
+    return;
+  }
+
+  $('viewTitle').textContent = 'Panel administracji';
+  $('viewSub').textContent = 'Zarządzanie NEXORA CHAT';
+
+  $('viewContent').innerHTML = `
+    <h3>Statystyki serwisu</h3>
+    <div class="cards">
+      <div class="room">
+        <span class="emoji">👥</span>
+        <h3 id="adminUserCount">...</h3>
+        <p>Zarejestrowani użytkownicy</p>
+      </div>
+      <div class="room">
+        <span class="emoji">🛡️</span>
+        <h3>Administrator</h3>
+        <p>Twoje konto ma uprawnienia</p>
+      </div>
+    </div>
+
+    <div style="height:22px"></div>
+    <h3>Użytkownicy</h3>
+    <input class="field" id="adminSearch"
+      placeholder="Szukaj użytkownika po nicku...">
+    <div id="adminUsersList">
+      <div class="empty">Ładowanie użytkowników...</div>
+    </div>
+  `;
+
+  const { count, error: countError } = await db
+    .from('profiles')
+    .select('id', { count:'exact', head:true });
+
+  if (countError) {
+    $('adminUserCount').textContent = 'Błąd';
+  } else {
+    $('adminUserCount').textContent = count ?? 0;
+  }
+
+  const { data, error } = await db
+    .from('profiles')
+    .select('id,nickname,avatar_url,status,joined_at,last_seen,created_at')
+    .order('created_at', { ascending:false })
+    .limit(200);
+
+  if (error) {
+    $('adminUsersList').innerHTML =
+      '<div class="notice">Błąd pobierania: ' +
+      escapeHtml(error.message) + '</div>';
+    return;
+  }
+
+  const users = data || [];
+
+  function showAdminUsers(search = '') {
+    const filtered = users.filter(user =>
+      (user.nickname || '').toLowerCase().includes(search.toLowerCase())
+    );
+
+    if (!filtered.length) {
+      $('adminUsersList').innerHTML =
+        '<div class="empty">Nie znaleziono użytkowników.</div>';
+      return;
+    }
+
+    $('adminUsersList').innerHTML = filtered.map(user => {
+      const avatar = user.avatar_url
+        ? `<img src="${escapeHtml(user.avatar_url)}"
+             alt="" style="width:100%;height:100%;object-fit:cover">`
+        : escapeHtml((user.nickname || 'U').slice(0,1).toUpperCase());
+
+      return `
+        <div class="person" style="cursor:default">
+          <div class="avatar">${avatar}</div>
+          <div style="flex:1;min-width:0">
+            <strong>${escapeHtml(user.nickname || 'Bez nicku')}</strong>
+            <small>${escapeHtml(user.status || 'Brak statusu')}</small>
+            <small>Rejestracja: ${profileDate(user.joined_at || user.created_at)}</small>
+            <small>${statusMarkup(user.last_seen)}</small>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  showAdminUsers();
+
+  $('adminSearch').addEventListener('input', event => {
+    showAdminUsers(event.target.value.trim());
+  });
+}
+
+/* Obsługa widoku administratora */
+const nexoraOriginalSetView = setView;
+
+setView = function(view) {
+  if (view === 'admin') {
+    currentView = 'admin';
+
+    document.querySelectorAll('[data-view]').forEach(button => {
+      button.classList.toggle('active', button.dataset.view === 'admin');
+    });
+
+    stopPolling();
+
+    if (friendsPoll) {
+      clearInterval(friendsPoll);
+      friendsPoll = null;
+    }
+
+    currentConversation = '';
+    currentPeer = '';
+    renderNexoraAdmin();
+    return;
+  }
+
+  nexoraOriginalSetView(view);
+};
+
+/* Odświeżanie uprawnień po zmianie logowania */
+const nexoraOriginalRefreshAuth = refreshAuth;
+
+refreshAuth = async function() {
+  await nexoraOriginalRefreshAuth();
+  await checkNexoraAdmin();
+};
+
+db.auth.onAuthStateChange(() => {
+  Promise.resolve().then(() => checkNexoraAdmin());
+});
 startProfileObserver();
 refreshAuth().then(() => renderRooms());
 
