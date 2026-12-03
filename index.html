@@ -81,6 +81,21 @@ button.room:hover{transform:translateY(-2px);border-color:#9368ec}
 .mainhead{padding:14px}.content{padding:12px}.online{display:none}.brand{font-size:18px}
 .chatbox{height:52vh}.person{flex-wrap:wrap}.person-actions{margin-left:55px}}
 @media(max-width:370px){.cards{grid-template-columns:1fr}.hero h1{font-size:33px}}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 20%,#9b6cff22,transparent 40%),radial-gradient(circle at 85% 70%,#e16cff1c,transparent 40%);animation:glow 14s ease-in-out infinite alternate;pointer-events:none;z-index:-1}
+@keyframes glow{to{transform:scale(1.15) translate(2%,-2%)}}
+.hero{position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#e16cff55,transparent 70%);pointer-events:none}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;position:relative}
+.hero-stats span{background:#ffffff12;border:1px solid #ffffff1c;padding:7px 12px;border-radius:30px;font-size:12px;color:#e6defa}
+.room:nth-child(4n+1){--ac:#9b6cff}.room:nth-child(4n+2){--ac:#e16cff}.room:nth-child(4n+3){--ac:#57e6b1}.room:nth-child(4n){--ac:#ffb86c}
+button.room{border-top:2px solid var(--ac,#9b6cff)}button.room:hover{box-shadow:0 12px 30px #0006}
+.room .emoji{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#ffffff0d;font-size:26px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2a2150;border:1px solid #6a4fb3;color:#fff;padding:11px 18px;border-radius:30px;z-index:50;font-size:13px;box-shadow:0 10px 40px #000a;max-width:90vw;animation:up .25s}
+@keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
+.emojis{display:flex;gap:4px;overflow:auto;margin-top:8px}.emojis button{background:#1c1c33;border-radius:9px;padding:6px 8px;font-size:17px}
+.bubble .del{background:none;padding:0;opacity:.6;font-size:11px}
+.search{display:flex;gap:8px;margin-bottom:14px}.search .field{flex:1}
+select.field{appearance:auto}.dmB .badge,i.dmB .badge{margin-left:4px}i.dmB{font-style:normal}
 </style>
 </head>
 <body>
@@ -93,12 +108,13 @@ button.room:hover{transform:translateY(-2px);border-color:#9368ec}
 <div class="eyebrow">Twoja przestrzeń rozmów</div>
 <h1>Poznaj ludzi.<br><span class="grad">Rozmawiaj bez granic.</span></h1>
 <p>Dołącz do rozmów, poznawaj nowe osoby i wybieraj pokoje dopasowane do zainteresowań. Serwis przeznaczony wyłącznie dla osób pełnoletnich.</p>
+<div class="hero-stats"><span id="stOnline">● społeczność online</span><span id="stUsers">Dołącz za darmo</span><span>🔒 Tylko 18+</span></div>
 </section>
 <div class="layout">
 <aside class="side">
 <div class="section-label">Menu</div>
 <button class="navbtn active" data-view="rooms"><b>▦</b>Pokoje czatu</button>
-<button class="navbtn" data-view="private"><b>✉</b>Wiadomości prywatne</button>
+<button class="navbtn" data-view="private"><b>✉</b>Wiadomości prywatne <span class="dmB"></span></button>
 <button class="navbtn" data-view="random"><b>⤨</b>Losowe rozmowy</button>
 <button class="navbtn" data-view="friends"><b>♧</b>Znajomi <span id="friendBadge"></span></button>
 <button class="navbtn" data-view="notifications"><b>♢</b>Powiadomienia <span id="notificationBadge"></span></button>
@@ -116,7 +132,7 @@ button.room:hover{transform:translateY(-2px);border-color:#9368ec}
 
 <nav class="bottom">
 <button class="active" data-view="rooms"><span>▦</span>Pokoje</button>
-<button data-view="private"><span>✉</span>Prywatne</button>
+<button data-view="private"><span>✉</span>Prywatne<i class="dmB"></i></button>
 <button data-view="random"><span>⤨</span>Losuj</button>
 <button data-view="friends"><span>♧</span>Znajomi</button>
 <button data-view="profile"><span>◉</span>Profil</button>
@@ -148,6 +164,9 @@ button.room:hover{transform:translateY(-2px);border-color:#9368ec}
 </ol>
 </div></div>
 
+<div class="modal" id="repModal"><div class="dialog"><button class="close" onclick="$('repModal').classList.remove('show')">✕</button><h2>Zgłoś użytkownika</h2><p>Zgłoszenie trafi do administracji.</p>
+<select class="field" id="repReason"><option>Spam / reklama</option><option>Nękanie lub groźby</option><option>Treści nieodpowiednie</option><option>Podszywanie się</option><option>Podejrzenie osoby niepełnoletniej</option><option>Inne</option></select>
+<textarea class="field" id="repText" maxlength="300" placeholder="Dodatkowy opis (opcjonalnie)" style="margin-top:9px"></textarea><button class="action" id="repSend">Wyślij zgłoszenie</button></div></div>
 <div class="modal show" id="gate"><div class="dialog" style="text-align:center">
 <div class="logo" style="margin:0 auto 12px">N</div>
 <h2>Strona tylko dla osób 18+</h2>
@@ -161,7 +180,9 @@ const $=id=>document.getElementById(id);
 const db=window.supabase.createClient('https://cyajhoqsjiqbwpdycdtj.supabase.co','sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu');
 let me=null,view='rooms',roomId='',peer='',registering=false,recovery=false;
 let roomPoll,dmPoll,randomPoll,badgeTimer,beat,blocked=[],randomSearching=false;
-const cache={};
+const cache={};let isAdm=false;
+const EMO=['😀','😂','😍','😎','🥰','😉','🔥','👍','❤️','🎉','😮','😢'];
+function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
 const titles={rooms:['Odkrywaj pokoje','Wybierz temat i dołącz do rozmowy'],private:['Wiadomości prywatne','Twoje prywatne rozmowy'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność Twojego konta'],profile:['Mój profil','Ustawienia i informacje o koncie'],admin:['Panel administracji','Zarządzanie NEXORA']};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hm=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
@@ -175,7 +196,7 @@ const clear=()=>{clearInterval(roomPoll);clearInterval(dmPoll);roomPoll=dmPoll=n
 async function prefetch(ids){
  const need=[...new Set(ids)].filter(i=>i&&!(cache[i]&&Date.now()-cache[i].t<60000));
  if(!need.length)return;
- const {data}=await db.from('profiles').select('id,nickname,bio,avatar_url,status,location,joined_at,last_seen').in('id',need);
+ const {data}=await db.from('profiles').select('id,nickname,bio,avatar_url,status,location,joined_at,last_seen,banned').in('id',need);
  (data||[]).forEach(p=>cache[p.id]={p,t:Date.now()});
 }
 async function getProfile(id,force){
@@ -200,21 +221,24 @@ function showAuthMode(mode){
 }
 function requireLogin(){if(!me){openAuth();return false}return true}
 async function updateAdminNav(){
- const nav=$('adminNav');nav.classList.add('hidden');
+ const nav=$('adminNav');nav.classList.add('hidden');isAdm=false;
  if(!me)return;
  const {data}=await db.from('admin_users').select('user_id').eq('user_id',me.id).maybeSingle();
- if(data)nav.classList.remove('hidden');
+ isAdm=!!data;if(data)nav.classList.remove('hidden');
 }
 function startTimers(){
  stopTimers();
- badgeTimer=setInterval(()=>{updateBadges()},15000);
+ badgeTimer=setInterval(()=>{updateBadges();updateOnline()},15000);
  const ping=()=>db.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id).then(()=>{});
  ping();beat=setInterval(ping,60000);
 }
 function stopTimers(){clearInterval(badgeTimer);clearInterval(beat);}
 async function afterLogin(){
  $('loginBtn').textContent='Wyloguj';
- await loadBlocked();await updateAdminNav();startTimers();updateBadges();
+ await loadBlocked();
+ const mp=await getProfile(me.id,true);
+ if(mp?.banned){toast('To konto zostało zablokowane przez administrację.');await db.auth.signOut();me=null;$('loginBtn').textContent='Zaloguj';return}
+ await updateAdminNav();startTimers();updateBadges();updateOnline();
 }
 
 /* ---------- rooms ---------- */
@@ -227,14 +251,14 @@ async function renderRooms(){
  document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>openRoom(b.dataset.room));
 }
 function chatShell(back,id,ph,send){
- html(`<button class="ghost" id="back">← ${back}</button><div class="chatbox" id="${id}" style="margin-top:12px">Ładowanie…</div><div class="compose"><input class="field" id="inp" maxlength="1500" placeholder="${ph}" autocomplete="off"><button class="action" id="send">Wyślij</button></div>`);
- $('send').onclick=send;$('inp').onkeydown=e=>{if(e.key==='Enter')send()};
+ html(`<button class="ghost" id="back">← ${back}</button><div class="chatbox" id="${id}" style="margin-top:12px">Ładowanie…</div><div class="compose"><input class="field" id="inp" maxlength="1500" placeholder="${ph}" autocomplete="off"><button class="action" id="send">Wyślij</button></div><div class="emojis">${EMO.map(e=>`<button type="button">${e}</button>`).join('')}</div>`);
+ document.querySelectorAll('.emojis button').forEach(b=>b.onclick=()=>{$('inp').value+=b.textContent;$('inp').focus()});$('send').onclick=send;$('inp').onkeydown=e=>{if(e.key==='Enter')send()};
 }
 async function openRoom(id){
  if(!requireLogin())return;
  roomId=id;
  const {data:r,error}=await db.from('rooms').select('name').eq('id',id).single();
- if(error)return alert(error.message);
+ if(error)return toast(error.message);
  await db.from('room_members').upsert({room_id:id,user_id:me.id},{onConflict:'room_id,user_id'});
  clear();
  $('viewTitle').textContent=r.name;$('viewSub').textContent='Pokój publiczny • rozmowa na żywo';
@@ -251,7 +275,7 @@ async function loadRoom(){
  const stick=box.scrollHeight-box.scrollTop-box.clientHeight<80;
  box.innerHTML=list.map(m=>{
   const mine=m.user_id===me.id;
-  return `<div class="bubble ${mine?'mine':''}"><small>${mine?'Ty':`<button onclick="openPublicProfile('${m.user_id}')">${esc(nick(m.user_id))}</button>`}<span>${hm(m.created_at)}</span>${mine?'':`<button class="rep" title="Zgłoś" onclick="reportUser('${m.user_id}')">⚑</button>`}</small>${esc(m.content)}</div>`;
+  return `<div class="bubble ${mine?'mine':''}"><small>${mine?'Ty':`<button onclick="openPublicProfile('${m.user_id}')">${esc(nick(m.user_id))}</button>`}<span>${hm(m.created_at)}</span>${mine?'':`<button class="rep" title="Zgłoś" onclick="reportUser('${m.user_id}')">⚑</button>`}${mine||isAdm?`<button class="del" title="Usuń" onclick="delMsg('${m.id}')">🗑</button>`:''}</small>${esc(m.content)}</div>`;
  }).join('')||'<div class="empty">To początek rozmowy. Napisz pierwszą wiadomość.</div>';
  if(stick)box.scrollTop=box.scrollHeight;
 }
@@ -263,14 +287,14 @@ async function sendRoom(){
  if(Date.now()-lastSend<800)return;lastSend=Date.now();
  inp.value='';
  const {error}=await db.from('messages').insert({room_id:roomId,user_id:me.id,content});
- if(error){inp.value=content;return alert(error.message)}
+ if(error){inp.value=content;return toast(error.message)}
  loadRoom();
 }
 
 /* ---------- profiles ---------- */
 async function openPublicProfile(id){
  const p=await getProfile(id,true);
- if(!p)return alert('Nie znaleziono profilu.');
+ if(!p)return toast('Nie znaleziono profilu.');
  const mine=id===me?.id;
  $('viewTitle').textContent='Profil użytkownika';$('viewSub').textContent='Informacje o użytkowniku';
  clear();
@@ -278,7 +302,7 @@ async function openPublicProfile(id){
 <div class="profile-hero" style="margin-top:12px"><div class="profile-photo">${p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:esc((p.nickname||'U')[0].toUpperCase())}</div>
 <div><h2 style="margin:0 0 6px">${esc(p.nickname||'Użytkownik')}</h2><div class="status">${isOnline(p)?'● Online':'Ostatnio widziany: '+(p.last_seen?new Date(p.last_seen).toLocaleString('pl-PL'):'brak danych')}</div><div class="muted">${esc(p.status||'')}</div></div></div>
 <div class="room" style="margin-top:12px"><h3>O mnie</h3><p style="white-space:pre-wrap">${esc(p.bio||'Użytkownik nie dodał opisu.')}</p><p>${p.location?'📍 '+esc(p.location):''}</p><small class="muted">Dołączył: ${p.joined_at?new Date(p.joined_at).toLocaleDateString('pl-PL'):'—'}</small></div>
-${mine?'':`<div class="profile-actions"><button class="action" onclick="openDM('${p.id}')">✉ Napisz</button><button class="ghost" onclick="sendFriendRequest('${p.id}')">＋ Dodaj do znajomych</button><button class="danger" onclick="blockUser('${p.id}')">Zablokuj</button><button class="ghost" onclick="reportUser('${p.id}')">Zgłoś</button></div>`}`);
+${mine?'':`<div class="profile-actions"><button class="action" onclick="openDM('${p.id}')">✉ Napisz</button><button class="ghost" onclick="sendFriendRequest('${p.id}')">＋ Dodaj do znajomych</button><button class="danger" onclick="blockUser('${p.id}')">Zablokuj</button><button class="ghost" onclick="reportUser('${p.id}')">Zgłoś</button>${isAdm?`<button class="danger" onclick="banUser('${p.id}',${!p.banned})">${p.banned?'Odbanuj':'Zbanuj'}</button>`:''}</div>`}`);
 }
 async function renderMyProfile(){
  if(!requireLogin())return;
@@ -295,11 +319,11 @@ async function renderMyProfile(){
 <button class="ghost" style="margin:10px 0 0 8px" id="blockedBtn">Zablokowani (${blocked.length})</button></div>`);
  $('saveProfile').onclick=async()=>{
   const v={nickname:$('pNick').value.trim(),status:$('pStatus').value.trim(),bio:$('pBio').value.trim(),location:$('pLoc').value.trim(),avatar_url:$('pAva').value.trim()||null};
-  if(v.nickname.length<3||v.nickname.length>24)return alert('Nick musi mieć 3–24 znaki.');
-  if(v.avatar_url&&!/^https?:\/\//i.test(v.avatar_url))return alert('Adres zdjęcia musi zaczynać się od https://');
+  if(v.nickname.length<3||v.nickname.length>24)return toast('Nick musi mieć 3–24 znaki.');
+  if(v.avatar_url&&!/^https?:\/\//i.test(v.avatar_url))return toast('Adres zdjęcia musi zaczynać się od https://');
   const {error}=await db.from('profiles').update(v).eq('id',me.id);
-  if(error)return alert(error.code==='23505'?'Ten nick jest zajęty.':error.message);
-  alert('Profil zapisany.');renderMyProfile();
+  if(error)return toast(error.code==='23505'?'Ten nick jest zajęty.':error.message);
+  toast('Profil zapisany.');renderMyProfile();
  };
  $('blockedBtn').onclick=renderBlocked;
 }
@@ -323,9 +347,9 @@ async function renderPrivateInbox(){
 }
 async function openDM(id){
  if(!requireLogin())return;
- if(blocked.includes(id))return alert('Ta osoba jest zablokowana.');
+ if(blocked.includes(id))return toast('Ta osoba jest zablokowana.');
  const p=await getProfile(id);
- if(!p)return alert('Nie znaleziono użytkownika.');
+ if(!p)return toast('Nie znaleziono użytkownika.');
  peer=id;clear();
  $('viewTitle').textContent='Rozmowa z '+p.nickname;$('viewSub').textContent='Wiadomość prywatna';
  chatShell('Skrzynka','dmMessages','Napisz prywatną wiadomość…',sendDM);
@@ -337,6 +361,7 @@ async function loadDM(){
  const {data,error}=await db.from('direct_messages').select('id,sender_id,content,created_at').or(`and(sender_id.eq.${me.id},receiver_id.eq.${peer}),and(sender_id.eq.${peer},receiver_id.eq.${me.id})`).order('created_at',{ascending:false}).limit(100);
  if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
  const stick=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+ db.from('direct_messages').update({read_at:new Date().toISOString()}).eq('receiver_id',me.id).eq('sender_id',peer).is('read_at',null).then(updateBadges);
  box.innerHTML=(data||[]).reverse().map(m=>`<div class="bubble ${m.sender_id===me.id?'mine':''}"><small>${m.sender_id===me.id?'Ty':esc(nick(peer))} · ${hm(m.created_at)}</small>${esc(m.content)}</div>`).join('')||'<div class="empty">Napisz pierwszą wiadomość.</div>';
  if(stick)box.scrollTop=box.scrollHeight;
 }
@@ -347,7 +372,7 @@ async function sendDM(){
  if(Date.now()-lastSend<800)return;lastSend=Date.now();
  inp.value='';
  const {error}=await db.from('direct_messages').insert({sender_id:me.id,receiver_id:peer,content});
- if(error){inp.value=content;return alert(error.message)}
+ if(error){inp.value=content;return toast(error.message)}
  loadDM();
 }
 
@@ -355,9 +380,9 @@ async function sendDM(){
 async function sendFriendRequest(id){
  if(!requireLogin()||id===me.id)return;
  const {error}=await db.from('friendships').insert({requester_id:me.id,addressee_id:id,status:'pending'});
- if(error)return alert(error.code==='23505'?'Zaproszenie już istnieje.':error.message);
+ if(error)return toast(error.code==='23505'?'Zaproszenie już istnieje.':error.message);
  await addNotification(id,'friend_request','Otrzymano nowe zaproszenie do znajomych.');
- alert('Wysłano zaproszenie.');
+ toast('Wysłano zaproszenie.');
 }
 async function renderFriends(){
  if(!requireLogin())return;
@@ -366,15 +391,15 @@ async function renderFriends(){
  const inc=(data||[]).filter(x=>x.addressee_id===me.id&&x.status==='pending');
  const acc=(data||[]).filter(x=>x.status==='accepted'&&!blocked.includes(x.requester_id===me.id?x.addressee_id:x.requester_id));
  await prefetch([...inc.map(f=>f.requester_id),...acc.map(f=>f.requester_id===me.id?f.addressee_id:f.requester_id)]);
- let h='<h3>Zaproszenia</h3>'+(inc.length?'':'<div class="muted">Brak nowych zaproszeń.</div>');
+ let h='<div class="search"><input class="field" id="uSearch" placeholder="Szukaj użytkownika po nicku…"><button class="action" id="uGo">Szukaj</button></div><div id="uRes"></div><h3>Zaproszenia</h3>'+(inc.length?'':'<div class="muted">Brak nowych zaproszeń.</div>');
  inc.forEach(f=>{const p=cache[f.requester_id]?.p;if(p)h+=`<div class="person">${ava(p)}<strong>${esc(p.nickname)}</strong><div class="person-actions"><button class="action" onclick="answerFriend('${f.id}','accepted','${f.requester_id}')">Akceptuj</button><button class="ghost" onclick="answerFriend('${f.id}','rejected','${f.requester_id}')">Odrzuć</button></div></div>`});
  h+='<h3 style="margin-top:22px">Znajomi</h3>'+(acc.length?'':'<div class="muted">Lista znajomych jest pusta.</div>');
  acc.forEach(f=>{const id=f.requester_id===me.id?f.addressee_id:f.requester_id,p=cache[id]?.p;if(p)h+=`<div class="person">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>${isOnline(p)?'● Online':'Offline'}</small></div><div class="person-actions"><button class="action" onclick="openDM('${id}')">Napisz</button><button class="ghost" onclick="openPublicProfile('${id}')">Profil</button></div></div>`});
- html(h);
+ html(h);bindSearch();
 }
 async function answerFriend(id,status,other){
  const {error}=await db.from('friendships').update({status}).eq('id',id);
- if(error)return alert(error.message);
+ if(error)return toast(error.message);
  if(status==='accepted')await addNotification(other,'friend_accepted','Twoje zaproszenie zostało zaakceptowane.');
  renderFriends();updateBadges();
 }
@@ -394,11 +419,13 @@ async function renderNotifications(){
 }
 async function updateBadges(){
  if(!me)return;
- const [n,f]=await Promise.all([
+ const [n,f,d]=await Promise.all([
   db.from('notifications').select('id',{count:'exact',head:true}).eq('user_id',me.id).is('read_at',null),
-  db.from('friendships').select('id',{count:'exact',head:true}).eq('addressee_id',me.id).eq('status','pending')]);
+  db.from('friendships').select('id',{count:'exact',head:true}).eq('addressee_id',me.id).eq('status','pending'),
+  db.from('direct_messages').select('id',{count:'exact',head:true}).eq('receiver_id',me.id).is('read_at',null)]);
  $('notificationBadge').innerHTML=n.count?`<span class="badge">${n.count}</span>`:'';
  $('friendBadge').innerHTML=f.count?`<span class="badge">${f.count}</span>`:'';
+ document.querySelectorAll('.dmB').forEach(e=>e.innerHTML=d.count?`<span class="badge">${d.count}</span>`:'');
 }
 
 /* ---------- block / report ---------- */
@@ -410,22 +437,21 @@ async function loadBlocked(){
 async function blockUser(id){
  if(!requireLogin()||!id||!confirm('Zablokować tego użytkownika?'))return;
  const {error}=await db.from('user_blocks').insert({blocker_id:me.id,blocked_id:id});
- if(error&&error.code!=='23505')return alert(error.message);
- await loadBlocked();alert('Użytkownik został zablokowany.');setView('rooms');
+ if(error&&error.code!=='23505')return toast(error.message);
+ await loadBlocked();toast('Użytkownik został zablokowany.');setView('rooms');
 }
 async function unblockUser(id){
  const {error}=await db.from('user_blocks').delete().eq('blocker_id',me.id).eq('blocked_id',id);
- if(error)return alert(error.message);
+ if(error)return toast(error.message);
  await loadBlocked();renderBlocked();
 }
-async function reportUser(id){
- if(!requireLogin())return;
- const reason=prompt('Podaj powód zgłoszenia:');
- if(!reason?.trim())return;
- const {error}=await db.from('user_reports').insert({reporter_id:me.id,reported_id:id,reason:reason.trim().slice(0,500),status:'new'});
- if(error)return alert(error.message);
- alert('Zgłoszenie zostało wysłane do administracji.');
-}
+let repTarget='';
+function reportUser(id){if(!requireLogin())return;repTarget=id;$('repText').value='';$('repModal').classList.add('show')}
+$('repSend').onclick=async()=>{
+ const t=$('repText').value.trim(),reason=($('repReason').value+(t?': '+t:'')).slice(0,500);
+ const {error}=await db.from('user_reports').insert({reporter_id:me.id,reported_id:repTarget,reason,status:'new'});
+ $('repModal').classList.remove('show');toast(error?error.message:'Zgłoszenie zostało wysłane do administracji.');
+};
 
 /* ---------- random ---------- */
 function renderRandom(){
@@ -436,7 +462,7 @@ function renderRandom(){
 async function joinRandom(){
  await stopRandom();
  const {error}=await db.from('random_queue').upsert({user_id:me.id,status:'waiting',matched_user_id:null,created_at:new Date().toISOString()},{onConflict:'user_id'});
- if(error)return alert('Błąd kolejki: '+error.message);
+ if(error)return toast('Błąd kolejki: '+error.message);
  randomSearching=true;$('randomStatus').textContent='Szukamy rozmówcy…';
  const {error:e2}=await db.rpc('match_random_user');
  if(e2){randomSearching=false;return $('randomStatus').textContent='Błąd dobierania: '+e2.message}
@@ -464,7 +490,7 @@ async function renderAdmin(){
  const {data:a,error:ae}=await db.from('admin_users').select('user_id').eq('user_id',me.id).maybeSingle();
  if(ae)return note(ae.message);
  if(!a)return note('Brak uprawnień administratora.');
- html('<h3>Statystyki serwisu</h3><div id="aStats" class="notice">Ładowanie…</div><h3>Zgłoszenia</h3><div id="aRep">Ładowanie…</div>');
+ html('<h3>Statystyki serwisu</h3><div id="aStats" class="notice">Ładowanie…</div><h3>Pokoje</h3><div class="search"><input class="field" id="rName" placeholder="Nazwa pokoju"><input class="field" id="rIcon" placeholder="Ikona" style="max-width:80px;flex:none"></div><input class="field" id="rDesc" placeholder="Opis"><button class="action" style="margin:10px 0" id="rAdd">Dodaj pokój</button><div id="aRooms"></div><h3>Zgłoszenia</h3><div id="aRep">Ładowanie…</div>');bindAdminRooms();
  const [u,m,r]=await Promise.all([
   db.from('profiles').select('id',{count:'exact',head:true}),
   db.from('messages').select('id',{count:'exact',head:true}),
@@ -472,12 +498,61 @@ async function renderAdmin(){
  $('aStats').textContent=`Użytkownicy: ${u.count??0} • Wiadomości w pokojach: ${m.count??0} • Nowe zgłoszenia: ${(r.data||[]).filter(x=>x.status==='new').length}`;
  if(r.error)return $('aRep').textContent=r.error.message;
  await prefetch((r.data||[]).flatMap(x=>[x.reported_id,x.reporter_id]));
- $('aRep').innerHTML=(r.data||[]).map(x=>`<div class="person"><div style="flex:1"><strong>${esc(x.reason)}</strong><small>Zgłoszony: ${esc(nick(x.reported_id))} • przez: ${esc(nick(x.reporter_id))}</small><small>${esc(x.status||'new')} • ${new Date(x.created_at).toLocaleString('pl-PL')}</small></div><div class="person-actions"><button class="ghost" onclick="openPublicProfile('${x.reported_id}')">Profil</button>${x.status==='resolved'?'':`<button class="action" onclick="resolveReport('${x.id}')">Zamknij</button>`}</div></div>`).join('')||'Brak zgłoszeń.';
+ $('aRep').innerHTML=(r.data||[]).map(x=>`<div class="person"><div style="flex:1"><strong>${esc(x.reason)}</strong><small>Zgłoszony: ${esc(nick(x.reported_id))} • przez: ${esc(nick(x.reporter_id))}</small><small>${esc(x.status||'new')} • ${new Date(x.created_at).toLocaleString('pl-PL')}</small></div><div class="person-actions"><button class="ghost" onclick="openPublicProfile('${x.reported_id}')">Profil</button><button class="danger" onclick="banUser('${x.reported_id}',true)">Ban</button>${x.status==='resolved'?'':`<button class="action" onclick="resolveReport('${x.id}')">Zamknij</button>`}</div></div>`).join('')||'Brak zgłoszeń.';
 }
 async function resolveReport(id){
  const {error}=await db.from('user_reports').update({status:'resolved'}).eq('id',id);
- if(error)return alert(error.message);
+ if(error)return toast(error.message);
  renderAdmin();
+}
+
+/* ---------- v2: dodatki ---------- */
+async function delMsg(id){
+ if(!confirm('Usunąć tę wiadomość?'))return;
+ const {error}=await db.from('messages').delete().eq('id',id);
+ if(error)return toast(error.message);
+ loadRoom();
+}
+function bindSearch(){
+ const go=async()=>{
+  const q=$('uSearch').value.trim().replace(/[%,()]/g,'');
+  if(q.length<2)return toast('Wpisz minimum 2 znaki.');
+  const {data}=await db.from('profiles').select('id,nickname,avatar_url,last_seen').ilike('nickname','%'+q+'%').neq('id',me.id).limit(10);
+  $('uRes').innerHTML=(data||[]).filter(p=>!blocked.includes(p.id)).map(p=>`<div class="person">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>${isOnline(p)?'● Online':'Offline'}</small></div><div class="person-actions"><button class="ghost" onclick="openPublicProfile('${p.id}')">Profil</button><button class="action" onclick="openDM('${p.id}')">Napisz</button></div></div>`).join('')||'<div class="muted">Brak wyników.</div>';
+ };
+ $('uGo').onclick=go;$('uSearch').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+async function updateOnline(){
+ if(!me)return;
+ const since=new Date(Date.now()-120000).toISOString();
+ const [a,b]=await Promise.all([db.from('profiles').select('id',{count:'exact',head:true}).gte('last_seen',since),db.from('profiles').select('id',{count:'exact',head:true})]);
+ $('stOnline').textContent='● '+(a.count??0)+' online';$('stUsers').textContent=(b.count??0)+' członków';
+}
+async function loadAdminRooms(){
+ const {data}=await db.from('rooms').select('id,name,icon').order('name');
+ $('aRooms').innerHTML=(data||[]).map(r=>`<div class="person"><strong>${esc(r.icon||'')} ${esc(r.name)}</strong><div class="person-actions"><button class="danger" onclick="delRoom('${r.id}')">Usuń</button></div></div>`).join('');
+}
+function bindAdminRooms(){
+ loadAdminRooms();
+ $('rAdd').onclick=async()=>{
+  const name=$('rName').value.trim();
+  if(!name)return toast('Podaj nazwę pokoju.');
+  const {error}=await db.from('rooms').insert({name,description:$('rDesc').value.trim(),icon:$('rIcon').value.trim()||'💬'});
+  if(error)return toast(error.message);
+  $('rName').value=$('rDesc').value=$('rIcon').value='';loadAdminRooms();toast('Pokój dodany.');
+ };
+}
+async function delRoom(id){
+ if(!confirm('Usunąć pokój wraz z wiadomościami?'))return;
+ const {error}=await db.from('rooms').delete().eq('id',id);
+ if(error)return toast(error.message);
+ loadAdminRooms();
+}
+async function banUser(id,b){
+ if(!confirm(b?'Zbanować użytkownika?':'Odbanować użytkownika?'))return;
+ const {error}=await db.from('profiles').update({banned:b}).eq('id',id);
+ if(error)return toast(error.message);
+ delete cache[id];toast(b?'Użytkownik zbanowany.':'Odbanowano.');
 }
 
 /* ---------- navigation ---------- */
@@ -504,9 +579,9 @@ $('switchAuth').onclick=e=>{e.preventDefault();showAuthMode(registering?'login':
 $('forgotPassword').onclick=async e=>{
  e.preventDefault();
  const email=$('email').value.trim();
- if(!email)return alert('Wpisz najpierw adres e-mail.');
+ if(!email)return toast('Wpisz najpierw adres e-mail.');
  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
- alert(error?error.message:'Wysłano link do zmiany hasła.');
+ toast(error?error.message:'Wysłano link do zmiany hasła.');
 };
 $('password').onkeydown=e=>{if(e.key==='Enter')$('authSubmit').click()};
 $('authSubmit').onclick=async()=>{
@@ -516,7 +591,7 @@ $('authSubmit').onclick=async()=>{
   if(recovery){
    if(password.length<8)throw Error('Hasło musi mieć co najmniej 8 znaków.');
    const {error}=await db.auth.updateUser({password});if(error)throw error;
-   alert('Hasło zmienione.');$('authModal').classList.remove('show');showAuthMode('login');return;
+   toast('Hasło zmienione.');$('authModal').classList.remove('show');showAuthMode('login');return;
   }
   if(!email)throw Error('Wpisz adres e-mail.');
   if(password.length<8)throw Error('Hasło musi mieć co najmniej 8 znaków.');
@@ -529,8 +604,8 @@ $('authSubmit').onclick=async()=>{
    if(data.user&&data.session){
     const {error:pe}=await db.from('profiles').upsert({id:data.user.id,nickname,age_confirmed:true},{onConflict:'id'});
     if(pe)throw pe;
-    me=data.user;$('authModal').classList.remove('show');await afterLogin();alert('Konto utworzone.');setView('rooms');
-   }else alert('Wysłaliśmy link potwierdzający na e-mail. Po potwierdzeniu zaloguj się.');
+    me=data.user;$('authModal').classList.remove('show');await afterLogin();toast('Konto utworzone.');setView('rooms');
+   }else toast('Wysłaliśmy link potwierdzający na e-mail. Po potwierdzeniu zaloguj się.');
   }else{
    const {data,error}=await db.auth.signInWithPassword({email,password});
    if(error)throw error;
@@ -543,7 +618,7 @@ $('authSubmit').onclick=async()=>{
    }
    $('authModal').classList.remove('show');await afterLogin();setView('rooms');
   }
- }catch(e){alert(e.message||'Wystąpił błąd.')}
+ }catch(e){toast(e.message||'Wystąpił błąd.')}
  finally{$('authSubmit').disabled=false}
 };
 db.auth.onAuthStateChange((event,session)=>{
