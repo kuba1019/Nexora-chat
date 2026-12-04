@@ -372,6 +372,30 @@ async function callAccept(){
 }
 
 async function callReject(){
+ async function callHangup(){
+ if(callId&&callPeerId){
+  try{
+   await callSend('hangup',{});
+  }catch(e){
+   console.error(e);
+  }
+ }
+ callReset();
+}
+
+function callToggleMic(){
+ if(!callLocalStream)return;
+ const track=callLocalStream.getAudioTracks()[0];
+ if(track)track.enabled=!track.enabled;
+ callRender();
+}
+
+function callToggleCamera(){
+ if(!callLocalStream)return;
+ const track=callLocalStream.getVideoTracks()[0];
+ if(track)track.enabled=!track.enabled;
+ callRender();
+}
  if(!callIncoming)return;
 
  try{
