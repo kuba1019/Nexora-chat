@@ -456,7 +456,12 @@ async function callHandleSignal(s){
   if(typeof callShowIncoming==='function')callShowIncoming();
   return;
  }
-
+if(s.type==='ice'&&s.payload?.candidate&&
+   callIncoming?.id===s.call_id&&
+   s.sender_id===callIncoming.peer){
+ callIncomingIce.push(s.payload.candidate);
+ return;
+}
  if(!callId||s.call_id!==callId||s.sender_id!==callPeerId)return;
 
  if(s.type==='answer'&&callPc){
