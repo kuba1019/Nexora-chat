@@ -338,7 +338,57 @@ function callCreatePeer(){
  };
 }
 let callIncoming=null;
+async function callAccept(){
+ if(!callIncoming||callState!=='incoming')return;
 
+ try{
+  callId=callIncoming.id;
+  callPeerId=callIncoming.peer;
+  callMode=callIncoming.mode;
+  callState='connecting';
+
+  callCreatePeer();
+  await callGetMedia(callMode);
+
+  await callPc.setRemoteDescription(
+   new RTCSessionDescription(callIncoming.offer)
+  );
+
+  const answer=await callPc.createAnswer();
+  await callPc.setLocalDescription(answer);
+
+  await callSend('answer',{
+   sdp:callPc.localDescription.toJSON()
+  });
+
+  callIncoming=null;
+  toast('Połączono.');
+  if(typeof callRender==='function')callRender();
+ }catch(e){
+  console.error(e);
+  toast('Nie udało się odebrać: '+e.message);
+  callReset();
+ }
+}
+
+async function callReject(){
+ if(!callIncoming)return;
+
+ try{
+  await db.from('call_signals').insert({
+   call_id:callIncoming.id,
+   sender_id:me.id,
+   receiver_id:callIncoming.peer,
+   type:'reject',
+   payload:{}
+  });
+ }catch(e){
+  console.error(e);
+ }
+
+ callIncoming=null;
+ callReset();
+}
 function initCallSignals(){
  if(!me)return;
 
