@@ -332,6 +332,81 @@ function callCreatePeer(){
   }
  };
 }
+let callIncoming=null;
+
+function initCallSignals(){
+ if(!me)return;
+
+ if(callChannel)db.removeChannel(callChannel);
+
+ callChannel=db.channel('nexora-calls-'+me.id)
+ .on('postgres_changes',{
+  event:'INSERT',
+  schema:'public',
+  table:'call_signals',
+  filter:'receiver_id=eq.'+me.id
+ },e=>callHandleSignal(e.new))
+ .subscribe();
+}
+
+async function callHandleSignal(s){
+ if(!s||s.receiver_id!==me?.id)return;
+ if(blocked.includes(s.sender_id))return;
+ if(callSeenSignals.has(s.id))return;
+ callSeenSignals.add(s.id);
+
+ if(s.type==='offer'){
+  if(callState!=='idle'){
+   callId=s.call_id;
+   callPeerId=s.sender_id;
+   await callSend('reject',{reason:'busy'}).catch(()=>{});
+   return;
+  }
+  callIncoming={
+   id:s.call_id,
+   peer:s.sender_id,
+   mode:s.payload?.mode==='video'?'video':'audio',
+   offer:s.payload?.sdp
+  };
+  callState='incoming';
+  if(typeof callShowIncoming==='function')callShowIncoming();
+  return;
+ }
+
+ if(!callId||s.call_id!==callId||s.sender_id!==callPeerId)return;
+
+ if(s.type==='answer'&&callPc){
+  await callPc.setRemoteDescription(
+   new RTCSessionDescription(s.payload.sdp)
+  );
+  for(const c of callPendingIce){
+   await callPc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+  }
+  callPendingIce=[];
+  callState='connected';
+  if(typeof callRender==='function')callRender();
+ }
+
+ if(s.type==='ice'&&s.payload?.candidate&&callPc){
+  if(callPc.remoteDescription){
+   await callPc.addIceCandidate(
+    new RTCIceCandidate(s.payload.candidate)
+   ).catch(()=>{});
+  }else{
+   callPendingIce.push(s.payload.candidate);
+  }
+ }
+
+ if(s.type==='reject'){
+  toast('Rozmówca odrzucił połączenie.');
+  callReset();
+ }
+
+ if(s.type==='hangup'){
+  toast('Rozmowa została zakończona.');
+  callReset();
+ }
+ } 
 /* START */
 async function openMain(){const {data}=await db.from('rooms').select('id').eq('name',MAIN).maybeSingle();data?openRoom(data.id):setView('rooms')}
 async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie…</div>');
