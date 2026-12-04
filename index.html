@@ -244,7 +244,12 @@ async function afterLogin(){$('loginBtn').textContent='Wyloguj';
  const [a,m]=await Promise.all([db.rpc('is_admin'),db.rpc('is_mod')]);isA=!!a.data;isM=!!m.data;
  document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('hidden',!(isA||isM)));
  clearInterval(btm);clearInterval(beat);btm=setInterval(()=>{badges();stats()},8000);
- const ping=()=>{if(cache[me.id]?.p?.show_online===false)return;db.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id).then(()=>{})};ping();beat=setInterval(ping,60000);badges();stats();if(!me.is_anonymous){checkDevice();if(cache[me.id]?.p?.is_guest)db.rpc('upgrade_guest')}}
+ const ping=()=>{if(cache[me.id]?.p?.show_online===false)return;db.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id).then(()=>{})};ping();beat=setInterval(ping,60000);badges();stats();if(!me.is_anonymous){
+ checkDevice();
+ if(cache[me.id]?.p?.is_guest)db.rpc('upgrade_guest');
+}
+initCallSignals();
+}
 $('guestBtn').onclick=async()=>{
  const b=$('guestBtn');b.disabled=true;b.textContent='Logowanie…';
  try{const {data,error}=await db.auth.signInAnonymously();if(error)throw error;me=data.user;
