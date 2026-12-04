@@ -147,6 +147,12 @@ button{transition:transform .12s,background .15s,box-shadow .15s,filter .15s}
 .hero{padding:30px 24px;min-height:240px}.hero h1{font-size:clamp(28px,6vw,44px);letter-spacing:-1px}
 .mini b{width:22px;color:#9a98b8}
 .compose textarea.field{overflow-y:auto;line-height:1.3;padding:12px 6px}.compose textarea.field::-webkit-scrollbar{display:none}.compose textarea.field::placeholder{color:#8d8ba6}
+/* v12 pole pisania na całą szerokość */
+.compose{flex-wrap:wrap;margin:0;padding:10px 12px 12px;border-radius:20px 20px 0 0;gap:4px 6px;align-items:center}
+.compose textarea.field{order:-1;flex:1 1 100%;width:100%;min-height:56px;font-size:17px;padding:12px 10px;background:#2b2c36;border-radius:14px}
+.compose .ghost{font-size:22px;padding:6px 10px}
+.compose #send{margin-left:auto;width:56px;height:46px;border-radius:23px}
+.emojis{margin:0;padding:6px 12px 8px;background:#3b3c47}
 </style></head>
 <body>
 <div class="app">
@@ -256,7 +262,7 @@ async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie�
  const [r,st,tp]=await Promise.all([db.from('rooms').select('id,name,description,icon,color').order('name'),db.rpc('room_stats'),db.rpc('top_today')]);
  if(r.error)return note('Błąd: '+r.error.message);
  const s={};(st.data||[]).forEach(x=>s[x.room_id]=x);const main=(r.data||[]).find(x=>x.name===MAIN),tot=Object.values(s).reduce((a,x)=>a+Number(x.today||0),0);
- let h=`<div class="hero"><div class="eb">NEXORA • CZAT DLA DOROSŁYCH • 18+ • v11</div><h1>Darmowy czat 18+ bez rejestracji</h1><p>Wspólny czat dla wszystkich, pokoje tematyczne, wiadomości prywatne ze zdjęciami i losowe rozmowy. Wejdź nawet jako gość — bez rejestracji.</p>
+ let h=`<div class="hero"><div class="eb">NEXORA • CZAT DLA DOROSŁYCH • 18+ • v12</div><h1>Darmowy czat 18+ bez rejestracji</h1><p>Wspólny czat dla wszystkich, pokoje tematyczne, wiadomości prywatne ze zdjęciami i losowe rozmowy. Wejdź nawet jako gość — bez rejestracji.</p>
  <button class="action" id="goMain">Czatuj teraz →</button> ${me?'':'<button class="ghost" id="goGuest">👤 Wejdź jako gość</button>'}
  <div class="chips"><span>🟢 ${$('stO').textContent.replace('● ','')}</span><span>💬 ${tot} wiad. dziś</span><span>🔒 zdjęcia prywatne</span><span>🎲 losowe rozmowy</span></div></div><div style="text-align:center;margin:26px 0 4px"><h2 style="margin:0 0 6px;font-size:24px">Wybierz pokój i dołącz do rozmowy</h2><p class="muted" style="margin:0">Wszystkie pokoje są przeznaczone wyłącznie dla osób pełnoletnich (18+).</p></div><div class="cards">`+
  (r.data||[]).map(x=>`<button class="room" data-r="${x.id}" style="--ac:${esc(x.color||'#9b6cff')}"><div class="rb">${esc(x.icon||'💬')}</div><h3>${esc(x.name)}</h3><p>${esc(x.description)}</p><span class="c">🟢 ${s[x.id]?.online||0} online · 💬 ${s[x.id]?.today||0} dziś</span></button>`).join('')+'</div>';
