@@ -357,11 +357,15 @@ async function callHandleSignal(s){
 
  if(s.type==='offer'){
   if(callState!=='idle'){
-   callId=s.call_id;
-   callPeerId=s.sender_id;
-   await callSend('reject',{reason:'busy'}).catch(()=>{});
+   await db.from('call_signals').insert({
+    call_id:s.call_id,
+    sender_id:me.id,
+    receiver_id:s.sender_id,
+    type:'reject',
+    payload:{reason:'busy'}
+   });
    return;
-  }
+}
   callIncoming={
    id:s.call_id,
    peer:s.sender_id,
