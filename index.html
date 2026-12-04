@@ -137,6 +137,15 @@ button{transition:transform .12s,background .15s,box-shadow .15s,filter .15s}
 @keyframes tin{from{opacity:0;transform:translate(-50%,12px)}}
 .badge{box-shadow:0 0 0 2px #0b0b19}.tag.on{box-shadow:0 0 12px #57e6b133}
 .empty strong{font-size:18px}.notice{border:1px solid #3a2a50}
+/* v10 panel osób i strona startowa */
+@media(min-width:761px){.chat{grid-template-columns:minmax(0,1fr) 290px}}
+.members{background:#2b2c35;border-left:1px solid #00000050}
+.mem{padding:8px;gap:12px;font-size:16px;border-radius:12px}.mem .avatar{width:44px;height:44px;flex-basis:44px;font-size:16px}
+.dot{width:13px;height:13px;border:2px solid #2b2c35}
+#memQ{background:#3b3c47;border:0;border-radius:12px;margin-bottom:10px}
+#goMain{background:linear-gradient(100deg,#10a98d,#0b7f6c);box-shadow:0 6px 20px #10a98d44}
+.hero{padding:30px 24px;min-height:240px}.hero h1{font-size:clamp(28px,6vw,44px);letter-spacing:-1px}
+.mini b{width:22px;color:#9a98b8}
 </style></head>
 <body>
 <div class="app">
@@ -186,7 +195,8 @@ let me=null,view='rooms',roomId='',peer='',reg=false,rec=false,poll,mpoll,rpoll,
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const html=h=>$('vc').innerHTML=h,note=m=>html('<div class="notice">'+esc(m)+'</div>'),hm=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
 const toast=m=>{document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
-const ava=p=>`<div class="avatar">${p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:esc((p.nickname||'U')[0].toUpperCase())}</div>`;
+const AC=['#3b5bdb','#e03e00','#0ca678','#7048e8','#c2255c','#e8590c','#1098ad','#5c940d'];
+const ava=p=>{const n=String(p.nickname||'U'),c=p.is_guest?'#17b3a3':AC[[...n].reduce((a,ch)=>a+ch.charCodeAt(0),0)%AC.length];return `<div class="avatar" style="${p.avatar_url?'':'background:'+c}">${p.avatar_url?`<img src="${esc(p.avatar_url)}" alt="">`:p.is_guest?'👤':esc(n[0].toUpperCase())}</div>`};
 const online=p=>p.last_seen&&Date.now()-new Date(p.last_seen)<120000,nick=id=>cache[id]?.p?.nickname||'Użytkownik';
 const gc=p=>p?.gender==='k'?'f':'',gs=p=>p?.gender==='k'?'<span style="color:#ff7ac6">♀</span>':p?.gender==='m'?'<span style="color:#5bb8ff">♂</span>':'';
 const bdg=p=>p?.badge==='admin'?'<span class="pill r">ADMIN</span>':p?.badge==='mod'?'<span class="pill m">MOD</span>':p?.is_guest?'<span class="pill">GOŚĆ</span>':'';
@@ -245,9 +255,9 @@ async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie�
  const [r,st,tp]=await Promise.all([db.from('rooms').select('id,name,description,icon,color').order('name'),db.rpc('room_stats'),db.rpc('top_today')]);
  if(r.error)return note('Błąd: '+r.error.message);
  const s={};(st.data||[]).forEach(x=>s[x.room_id]=x);const main=(r.data||[]).find(x=>x.name===MAIN),tot=Object.values(s).reduce((a,x)=>a+Number(x.today||0),0);
- let h=`<div class="hero"><div class="eb">NEXORA • społeczność 18+ • wersja v9</div><h1>Rozmawiaj, poznawaj, baw się.</h1><p>Wspólny czat dla wszystkich, pokoje tematyczne, wiadomości prywatne ze zdjęciami i losowe rozmowy. Wejdź nawet jako gość — bez rejestracji.</p>
- <button class="action" id="goMain">🌍 Wejdź na Główny czat</button> ${me?'':'<button class="ghost" id="goGuest">👤 Wejdź jako gość</button>'}
- <div class="chips"><span>🟢 ${$('stO').textContent.replace('● ','')}</span><span>💬 ${tot} wiad. dziś</span><span>🔒 zdjęcia prywatne</span><span>🎲 losowe rozmowy</span></div></div><div class="cards">`+
+ let h=`<div class="hero"><div class="eb">NEXORA • CZAT DLA DOROSŁYCH • 18+ • v10</div><h1>Darmowy czat 18+ bez rejestracji</h1><p>Wspólny czat dla wszystkich, pokoje tematyczne, wiadomości prywatne ze zdjęciami i losowe rozmowy. Wejdź nawet jako gość — bez rejestracji.</p>
+ <button class="action" id="goMain">Czatuj teraz →</button> ${me?'':'<button class="ghost" id="goGuest">👤 Wejdź jako gość</button>'}
+ <div class="chips"><span>🟢 ${$('stO').textContent.replace('● ','')}</span><span>💬 ${tot} wiad. dziś</span><span>🔒 zdjęcia prywatne</span><span>🎲 losowe rozmowy</span></div></div><div style="text-align:center;margin:26px 0 4px"><h2 style="margin:0 0 6px;font-size:24px">Wybierz pokój i dołącz do rozmowy</h2><p class="muted" style="margin:0">Wszystkie pokoje są przeznaczone wyłącznie dla osób pełnoletnich (18+).</p></div><div class="cards">`+
  (r.data||[]).map(x=>`<button class="room" data-r="${x.id}" style="--ac:${esc(x.color||'#9b6cff')}"><div class="rb">${esc(x.icon||'💬')}</div><h3>${esc(x.name)}</h3><p>${esc(x.description)}</p><span class="c">🟢 ${s[x.id]?.online||0} online · 💬 ${s[x.id]?.today||0} dziś</span></button>`).join('')+'</div>';
  const mini=(u,i,v)=>`<div class="mini" onclick="openProfile('${u.id||u.user_id}')"><b>${i}</b>${ava(u)}<span>${esc(u.nickname)}</span><em>${v}</em></div>`;
  const {data:nw}=me?await db.from('profiles').select('id,nickname,avatar_url,joined_at').order('joined_at',{ascending:false}).limit(6):{data:[]};
@@ -259,7 +269,7 @@ async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie�
 function shell(back,id,ph,send,o={}){
  html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back" title="${back}">←</button><span class="pin">${o.pin||''}</span><button class="ghost" id="qsB">🔍</button>${o.side?'<button class="ghost" id="memB">👥</button>':''}</div><input class="field hidden" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
  <div class="compose"><button class="ghost" id="vcB" title="Nagraj głos">🎙️</button><textarea class="field" id="inp" rows="2" maxlength="1500" placeholder="${ph}"></textarea><button class="ghost" id="camB" title="Aparat">📷</button><button class="ghost" id="phB" title="Galeria">🖼️</button><input type="file" id="phF" accept="image/jpeg,image/png,image/webp,image/gif" hidden><button class="ghost" id="emB" title="Emoji">😊</button><button class="action" id="send" title="Wyślij">➤</button></div>
- <div class="emojis hidden">${EMO.map(e=>`<button type="button">${e}</button>`).join('')}</div></div>${o.side?'<aside class="members" id="members"></aside>':''}</div>`);
+ <div class="emojis hidden">${EMO.map(e=>`<button type="button">${e}</button>`).join('')}</div></div>${o.side?'<aside class="members" id="members"><input class="field" id="memQ" placeholder="Szukaj użytkowników…"><div id="memL"></div></aside>':''}</div>`);
  document.querySelectorAll('.emojis button').forEach(b=>b.onclick=()=>{$('inp').value+=b.textContent;$('inp').focus()});
  const go=async()=>{await send();const t=$('inp');if(t)t.style.height=''};$('send').onclick=go;$('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};$('inp').addEventListener('input',()=>{const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,170)+'px'});
  $('phB').onclick=()=>$('phF').click();$('phF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await sendMedia(f)};$('camB').onclick=openCam;$('vcB').onclick=toggleVoice;$('qsB').onclick=()=>{$('qs').classList.toggle('hidden');$('qs').focus()};$('emB').onclick=()=>document.querySelector('.emojis').classList.toggle('hidden');$('inp').addEventListener('input',sendTyping);$('qs').oninput=()=>{const q=$('qs').value.toLowerCase();document.querySelectorAll('.box .msg').forEach(el=>el.classList.toggle('hidden',!!q&&!el.textContent.toLowerCase().includes(q)))}}
@@ -268,13 +278,13 @@ async function openRoom(id){if(!needLogin())return;roomId=id;peer='';lastSig='';
  await db.from('room_members').upsert({room_id:id,user_id:me.id},{onConflict:'room_id,user_id'});clear();setChat(true);
  $('vt').textContent=(r.icon||'')+' '+r.name;$('vs').textContent=r.name===MAIN?'Wspólny czat wszystkich użytkowników • na żywo':'Pokój publiczny • na żywo';
  shell('Start','rm','Napisz wiadomość… (@nick oznacza osobę)',sendRoom,{side:1,pin:'📌 Kulturalnie i 18+. Nie podawaj danych osobowych.'});
- $('back').onclick=()=>setView('rooms');$('memB').onclick=()=>$('members').classList.toggle('show');
+ $('back').onclick=()=>setView('rooms');$('memB').onclick=()=>$('members').classList.toggle('show');$('memQ').oninput=loadMembers;
  openTyp('r'+id);await loadRoom();loadMembers();rpoll=setInterval(loadRoom,3000);mpoll=setInterval(loadMembers,20000)}
 async function loadMembers(){const el=$('members');if(!el||!roomId)return;
  const {data}=await db.from('room_members').select('user_id').eq('room_id',roomId).limit(200);const ids=(data||[]).map(x=>x.user_id).filter(i=>!blocked.includes(i));
  ids.forEach(i=>{if(cache[i])cache[i].t=0});await prefetch(ids);
- const ps=ids.map(i=>cache[i]?.p).filter(Boolean).sort((a,b)=>online(b)-online(a)||(a.nickname||'').localeCompare(b.nickname||''));
- el.innerHTML=`<h3>Osoby <span class="pill">${ps.filter(online).length} online / ${ps.length}</span></h3>`+ps.map(p=>`<div class="mem" onclick="openProfile('${p.id}')"><div class="av2">${ava(p)}<i class="dot ${online(p)?'on':''}"></i></div><span style="${p.gender==='k'?'color:#ff7ac6':''}">${esc(p.nickname)}</span>${gs(p)}${bdg(p)}</div>`).join('')}
+ const ps=ids.map(i=>cache[i]?.p).filter(Boolean).filter(p=>!$('memQ').value||(p.nickname||'').toLowerCase().includes($('memQ').value.trim().toLowerCase())).sort((a,b)=>online(b)-online(a)||(a.nickname||'').localeCompare(b.nickname||''));
+ $('memL').innerHTML=`<h3>Osoby <span class="pill">${ps.filter(online).length} online / ${ps.length}</span></h3>`+ps.map(p=>`<div class="mem" onclick="openProfile('${p.id}')"><div class="av2">${ava(p)}<i class="dot ${online(p)?'on':''}"></i></div><span style="${p.gender==='k'?'color:#ff7ac6':''}">${esc(p.nickname)}</span>${gs(p)}${bdg(p)}</div>`).join('')}
 async function loadRoom(){const box=$('rm');if(!roomId||!me||!box)return;
  const {data,error}=await db.from('messages').select('id,user_id,content,created_at,reply_to,message_type,media_path,reply:reply_to(content,user_id)').eq('room_id',roomId).order('created_at',{ascending:false}).limit(100);
  if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
