@@ -390,12 +390,9 @@ callIncomingIce=[];
   });
 
   callIncoming=null;
-  toast('Połączono.');
-  if(typeof callRender==='function')callRender();
- }catch(e){
-  console.error(e);
-  toast('Nie udało się odebrać: '+e.message);
-  callReset();
+callState='connected';
+toast('Połączono.');
+if(typeof callRender==='function')callRender();
  }
 }
 
