@@ -524,7 +524,7 @@ async function exportData(){toast('Przygotowuję dane…');const q=async(t,f)=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));a.download='nexora-moje-dane.json';document.body.append(a);a.click();a.remove();toast('Pobrano plik z Twoimi danymi.')}
 
 /* v22: edycja, GIF, rozmowy, push, weryfikacja */
-const GIPHY_KEY='';
+const GIPHY_KEY='UVbV1VwKrM9lgsXEUuHBsfOIXzBxgdBa';
 const VAPID_PUBLIC='';
 const bdg=p=>(p?.verified?'<span class="pill" style="background:#164e6b;color:#aee6ff">✔</span>':'')+bdg0(p);
 function mbody(c,f){const g=/^\[gif\](https:\/\/media\d*\.giphy\.com\/[^\s"'<>]+)$/.exec(c);return g?`<img class="pic" src="${esc(g[1])}" alt="GIF">`:(f?fmt(c):lj(esc(c)))}
