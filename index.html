@@ -815,4 +815,8 @@ let aged=false;try{aged=localStorage.getItem('nx_age')==='1'}catch(e){}if(aged)$
 $('gateY').onclick=()=>{try{localStorage.setItem('nx_age','1')}catch(e){}$('gate').classList.remove('show')};
 (async()=>{const {data}=await db.auth.getSession();me=data.session?.user||null;if(me){try{await ensureProfile()}catch(e){}await afterLogin()}else $('loginBtn').textContent='Zaloguj';
  setView('rooms')})();
-</script></body></html>
+</script> </script>
+
+<!-- TUTAJ WKLEJ KOD OKNA ROZMOWY -->
+
+</body></html> </body></html>
