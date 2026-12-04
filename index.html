@@ -292,9 +292,27 @@ const CALL_ICE=[
 ];
 
 function callReset(){
- if(callPc){callPc.ontrack=null;callPc.onicecandidate=null;callPc.onconnectionstatechange=null;callPc.close()}
- if(callLocalStream)callLocalStream.getTracks().forEach(t=>t.stop());
- if(callRemoteStream)callRemoteStream.getTracks().forEach(t=>t.stop());
+ if(callPc){
+  callPc.ontrack=null;
+  callPc.onicecandidate=null;
+  callPc.onconnectionstatechange=null;
+  callPc.close();
+ }
+
+ if(callLocalStream){
+  callLocalStream.getTracks().forEach(t=>t.stop());
+ }
+
+ if(callRemoteStream){
+  callRemoteStream.getTracks().forEach(t=>t.stop());
+ }
+
+ const local=document.getElementById('callLocalVideo');
+ const remote=document.getElementById('callRemoteVideo');
+
+ if(local)local.srcObject=null;
+ if(remote)remote.srcObject=null;
+
  callPc=null;
  callLocalStream=null;
  callRemoteStream=null;
@@ -302,6 +320,10 @@ function callReset(){
  callPeerId=null;
  callState='idle';
  callPendingIce=[];
+ callIncoming=null;
+ callIncomingIce=[];
+
+ if(typeof callRender==='function')callRender();
 }
 
 async function callSend(type,payload={}){
