@@ -354,7 +354,12 @@ async function callAccept(){
   await callPc.setRemoteDescription(
    new RTCSessionDescription(callIncoming.offer)
   );
-
+for(const candidate of callIncomingIce){
+ await callPc.addIceCandidate(
+  new RTCIceCandidate(candidate)
+ ).catch(()=>{});
+}
+callIncomingIce=[];
   const answer=await callPc.createAnswer();
   await callPc.setLocalDescription(answer);
 
