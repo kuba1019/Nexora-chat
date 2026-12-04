@@ -834,5 +834,90 @@ $('gateY').onclick=()=>{try{localStorage.setItem('nx_age','1')}catch(e){}$('gate
   <button id="callHangupBtn" style="background:#d22;color:white">Zakończ</button>
  </div>
 </div>
+ 
+/* NAWIGACJA */
+const T={rooms:['Start','Główny czat, pokoje i społeczność'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta']};
+function setView(v){if(!T[v])v='rooms';view=v;roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
+ document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
+ ({rooms:renderRooms,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy})[v]()}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+try{if(localStorage.getItem('nx_light')==='1')document.documentElement.classList.add('light')}catch(e){}
+let aged=false;try{aged=localStorage.getItem('nx_age')==='1'}catch(e){}if(aged)$('gate').classList.remove('show');
+$('gateY').onclick=()=>{try{localStorage.setItem('nx_age','1')}catch(e){}$('gate').classList.remove('show')};
+(async()=>{const {data}=await db.auth.getSession();me=data.session?.user||null;if(me){try{await ensureProfile()}catch(e){}await afterLogin()}else $('loginBtn').textContent='Zaloguj';
+ setView('rooms')})();
+</script> 
+
+<!-- TUTAJ WKLEJ KOD OKNA ROZMOWY -->
+
+
+<div id="callScreen" style="display:none;position:fixed;inset:0;z-index:99999;background:#080808;color:white;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center">
+ <div id="callTitle" style="font-size:24px;margin-bottom:20px">Rozmowa</div>
+ <div id="callAvatar" style="font-size:80px;margin-bottom:20px">👤</div>
+ <video id="callRemoteVideo" autoplay playsinline style="display:none;width:100%;max-height:60vh;object-fit:contain;border-radius:16px"></video>
+ <video id="callLocalVideo" autoplay muted playsinline style="display:none;position:absolute;right:15px;top:15px;width:110px;border-radius:12px;border:2px solid white"></video>
+ <div id="callStatus" style="margin:15px">Łączenie…</div>
+ <div id="callButtons" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+  <button id="callAcceptBtn">Odbierz</button>
+  <button id="callRejectBtn">Odrzuć</button>
+  <button id="callMicBtn">🎤 Wycisz</button>
+  <button id="callCameraBtn">📷 Kamera</button>
+  <button id="callHangupBtn" style="background:#d22;color:white">Zakończ</button>
+ </div>
+</div>
+ <script>
+function callShowIncoming(){
+ const screen=document.getElementById('callScreen');
+ if(!screen)return;
+ screen.style.display='flex';
+ document.getElementById('callTitle').textContent='Połączenie przychodzące';
+ document.getElementById('callStatus').textContent=
+  callIncoming?.mode==='video'?'Połączenie wideo':'Połączenie głosowe';
+ callRender();
+}
+
+function callRender(){
+ const screen=document.getElementById('callScreen');
+ if(!screen)return;
+
+ const incoming=callState==='incoming';
+ const active=['calling','connecting','connected'].includes(callState);
+
+ screen.style.display=(incoming||active)?'flex':'none';
+
+ document.getElementById('callAcceptBtn').style.display=incoming?'inline-block':'none';
+ document.getElementById('callRejectBtn').style.display=incoming?'inline-block':'none';
+ document.getElementById('callHangupBtn').style.display=active?'inline-block':'none';
+ document.getElementById('callMicBtn').style.display=callState==='connected'?'inline-block':'none';
+ document.getElementById('callCameraBtn').style.display=
+  callState==='connected'&&callMode==='video'?'inline-block':'none';
+
+ const local=document.getElementById('callLocalVideo');
+ const remote=document.getElementById('callRemoteVideo');
+ const avatar=document.getElementById('callAvatar');
+
+ local.srcObject=callLocalStream;
+ remote.srcObject=callRemoteStream;
+
+ const video=callMode==='video';
+ local.style.display=video&&callLocalStream?'block':'none';
+ remote.style.display=video&&callRemoteStream?.getVideoTracks().length?'block':'none';
+ avatar.style.display=remote.style.display==='block'?'none':'block';
+
+ document.getElementById('callTitle').textContent=
+  incoming?'Połączenie przychodzące':'Rozmowa';
+ document.getElementById('callStatus').textContent=
+  callState==='incoming'?'Ktoś do Ciebie dzwoni':
+  callState==='calling'?'Dzwonienie…':
+  callState==='connected'?'Połączono':
+  'Łączenie…';
+}
+
+document.getElementById('callAcceptBtn').onclick=callAccept;
+document.getElementById('callRejectBtn').onclick=callReject;
+document.getElementById('callHangupBtn').onclick=callHangup;
+document.getElementById('callMicBtn').onclick=callToggleMic;
+document.getElementById('callCameraBtn').onclick=callToggleCamera;
+</script>
 </body>
 </html>
