@@ -416,6 +416,46 @@ async function callHandleSignal(s){
   callReset();
  }
  } 
+ async function callGetMedia(mode){
+ callLocalStream=await navigator.mediaDevices.getUserMedia({
+  audio:true,
+  video:mode==='video'
+ });
+ callLocalStream.getTracks().forEach(track=>{
+  callPc.addTrack(track,callLocalStream);
+ });
+}
+
+async function startCall(mode='audio'){
+ if(!needLogin())return;
+ if(!peer||roomId)return toast('Połączenia są dostępne tylko w prywatnym czacie.');
+ if(callState!=='idle')return toast('Masz już aktywne połączenie.');
+
+ try{
+  callId=crypto.randomUUID();
+  callPeerId=peer;
+  callMode=mode;
+  callState='calling';
+  callPendingIce=[];
+
+  callCreatePeer();
+  await callGetMedia(mode);
+
+  const offer=await callPc.createOffer();
+  await callPc.setLocalDescription(offer);
+
+  await callSend('offer',{
+   sdp:callPc.localDescription.toJSON(),
+   mode
+  });
+
+    toast('Dzwonienie…');
+ }catch(e){
+  console.error(e);
+  toast('Nie udało się rozpocząć połączenia: '+e.message);
+  callReset();
+ }
+}
 /* START */
 async function openMain(){const {data}=await db.from('rooms').select('id').eq('name',MAIN).maybeSingle();data?openRoom(data.id):setView('rooms')}
 async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie…</div>');
