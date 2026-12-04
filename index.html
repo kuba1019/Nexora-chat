@@ -269,7 +269,69 @@ $('authX').onclick=()=>$('authM').classList.remove('show');
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('show'));
 $('rulesL').onclick=e=>{e.preventDefault();$('rulesM').classList.add('show')};$('privL').onclick=e=>{e.preventDefault();$('privM').classList.add('show')};
 db.auth.onAuthStateChange((ev,s)=>{me=s?.user||null;$('loginBtn').textContent=me?'Wyloguj':'Zaloguj';if(ev==='PASSWORD_RECOVERY')openAuth('recovery')});
+/* NEXORA WEBRTC */
+let callPc=null,
+    callLocalStream=null,
+    callRemoteStream=null,
+    callId=null,
+    callPeerId=null,
+    callMode='audio',
+    callState='idle',
+    callChannel=null,
+    callPendingIce=[],
+    callSeenSignals=new Set();
 
+const CALL_ICE=[
+ {urls:'stun:stun.l.google.com:19302'},
+ {urls:'stun:stun1.l.google.com:19302'}
+];
+
+function callReset(){
+ if(callPc){callPc.ontrack=null;callPc.onicecandidate=null;callPc.onconnectionstatechange=null;callPc.close()}
+ if(callLocalStream)callLocalStream.getTracks().forEach(t=>t.stop());
+ if(callRemoteStream)callRemoteStream.getTracks().forEach(t=>t.stop());
+ callPc=null;
+ callLocalStream=null;
+ callRemoteStream=null;
+ callId=null;
+ callPeerId=null;
+ callState='idle';
+ callPendingIce=[];
+}
+
+async function callSend(type,payload={}){
+ if(!me||!callPeerId||!callId)throw Error('Brak danych połączenia.');
+ const {error}=await db.from('call_signals').insert({
+  call_id:callId,
+  sender_id:me.id,
+  receiver_id:callPeerId,
+  type,
+  payload
+ });
+ if(error)throw error;
+}
+
+function callCreatePeer(){
+ callPc=new RTCPeerConnection({iceServers:CALL_ICE});
+ callRemoteStream=new MediaStream();
+
+ callPc.ontrack=e=>{
+  e.streams[0]?.getTracks().forEach(t=>callRemoteStream.addTrack(t));
+  if(typeof callRender==='function')callRender();
+ };
+
+ callPc.onicecandidate=e=>{
+  if(e.candidate&&callState!=='idle'){
+   callSend('ice',{candidate:e.candidate.toJSON()}).catch(console.error);
+  }
+ };
+
+ callPc.onconnectionstatechange=()=>{
+  if(callPc&&['failed','disconnected'].includes(callPc.connectionState)){
+   toast('Utracono połączenie.');
+  }
+ };
+}
 /* START */
 async function openMain(){const {data}=await db.from('rooms').select('id').eq('name',MAIN).maybeSingle();data?openRoom(data.id):setView('rooms')}
 async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie…</div>');
