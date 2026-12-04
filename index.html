@@ -109,6 +109,34 @@ textarea.field{min-height:80px;resize:vertical}
 .room .rb{grid-row:1/4;width:54px;height:54px;margin:0;padding:0;border-radius:50%;justify-content:center;font-size:26px}
 .room h3,.room p,.room .c{grid-column:2;margin:0}.room h3{font-size:16px}.room .c{margin-top:3px}
 .strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}.st{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;min-width:54px;cursor:pointer}.st .avatar{width:48px;height:48px}.st span{max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* v9 szlif wyglądu */
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 85% -10%,#3a2470,transparent 42%),radial-gradient(ellipse at 0% 100%,#12354a,transparent 40%),#090914}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#3a3560;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+.head{position:sticky;top:0;z-index:5;background:#0d0d1bd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.head h2{font-size:20px;font-weight:800;letter-spacing:-.3px}
+button{transition:transform .12s,background .15s,box-shadow .15s,filter .15s}
+.action{box-shadow:0 6px 20px #9b6cff44}.action:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.action:active,.ghost:active,.danger:active{transform:scale(.96)}
+.ghost:hover{background:#2c2c4d}.danger:hover{background:#6b2f46}
+.field{background:#0c0c1a;border-color:#363660;transition:border-color .15s,box-shadow .15s}.field:focus{border-color:var(--p);box-shadow:0 0 0 3px #9b6cff33}
+.rail{background:linear-gradient(180deg,#0e0e1f,#0a0a16)}
+.nav{transition:background .15s,color .15s}.nav:hover{background:#ffffff0d;color:#fff}.nav.on{box-shadow:inset 0 0 0 1px #9b6cff66,0 0 18px #9b6cff33}
+.bottom{background:#0e0e1ef2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}.bottom .nav.on{background:#9b6cff33}
+.hero{background:linear-gradient(120deg,#2a1850,#1f1b48 55%,#0f3d4a);box-shadow:0 18px 50px #0006;border-color:#5a3f8a}
+.chips span{backdrop-filter:blur(6px);font-weight:600}
+.room{background:linear-gradient(145deg,#1c1c3a,#121226);border:1px solid #2f2f55;border-left:3px solid var(--ac,#9b6cff);transition:transform .15s,border-color .15s,box-shadow .15s}
+.room:hover{border-color:var(--ac,#9b6cff);box-shadow:0 10px 28px #0007}.room .c{color:#8ff0cf}
+.panel{background:linear-gradient(145deg,#171730,#121226);box-shadow:0 8px 24px #0004}
+.person{background:linear-gradient(145deg,#181832,#131327);transition:border-color .15s}.person:hover{border-color:#4a4580}
+.avatar{box-shadow:0 0 0 2px #0d0d1b,0 0 0 3px #7c56ce88}
+.dialog{background:linear-gradient(160deg,#18183a,#12122a);box-shadow:0 30px 80px #000a;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.modal{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.toast{background:linear-gradient(135deg,#3a2a70,#2a2150);box-shadow:0 12px 40px #000a;animation:tin .25s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,12px)}}
+.badge{box-shadow:0 0 0 2px #0b0b19}.tag.on{box-shadow:0 0 12px #57e6b133}
+.empty strong{font-size:18px}.notice{border:1px solid #3a2a50}
 </style></head>
 <body>
 <div class="app">
@@ -217,7 +245,7 @@ async function renderRooms(){setChat(false);html('<div class="empty">Ładowanie�
  const [r,st,tp]=await Promise.all([db.from('rooms').select('id,name,description,icon,color').order('name'),db.rpc('room_stats'),db.rpc('top_today')]);
  if(r.error)return note('Błąd: '+r.error.message);
  const s={};(st.data||[]).forEach(x=>s[x.room_id]=x);const main=(r.data||[]).find(x=>x.name===MAIN),tot=Object.values(s).reduce((a,x)=>a+Number(x.today||0),0);
- let h=`<div class="hero"><div class="eb">NEXORA • społeczność 18+ • wersja v8</div><h1>Rozmawiaj, poznawaj, baw się.</h1><p>Wspólny czat dla wszystkich, pokoje tematyczne, wiadomości prywatne ze zdjęciami i losowe rozmowy. Wejdź nawet jako gość — bez rejestracji.</p>
+ let h=`<div class="hero"><div class="eb">NEXORA • społeczność 18+ • wersja v9</div><h1>Rozmawiaj, poznawaj, baw się.</h1><p>Wspólny czat dla wszystkich, pokoje tematyczne, wiadomości prywatne ze zdjęciami i losowe rozmowy. Wejdź nawet jako gość — bez rejestracji.</p>
  <button class="action" id="goMain">🌍 Wejdź na Główny czat</button> ${me?'':'<button class="ghost" id="goGuest">👤 Wejdź jako gość</button>'}
  <div class="chips"><span>🟢 ${$('stO').textContent.replace('● ','')}</span><span>💬 ${tot} wiad. dziś</span><span>🔒 zdjęcia prywatne</span><span>🎲 losowe rozmowy</span></div></div><div class="cards">`+
  (r.data||[]).map(x=>`<button class="room" data-r="${x.id}" style="--ac:${esc(x.color||'#9b6cff')}"><div class="rb">${esc(x.icon||'💬')}</div><h3>${esc(x.name)}</h3><p>${esc(x.description)}</p><span class="c">🟢 ${s[x.id]?.online||0} online · 💬 ${s[x.id]?.today||0} dziś</span></button>`).join('')+'</div>';
