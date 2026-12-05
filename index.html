@@ -813,6 +813,8 @@ async function callHandleSignal(s){
  if(s.type==='hangup'){toast('Rozmówca zakończył połączenie.');callReset();}
 }
 async function enablePush(){
+ console.log('NEXORA USER ID:', me?.id);
+toast('ID użytkownika: '+(me?.id||'BRAK'));
  if(!me)return toast('Najpierw zaloguj się do NEXORA.');
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return toast('Ta przeglądarka nie obsługuje powiadomień push.');
  if(!VAPID_PUBLIC||VAPID_PUBLIC.length<80)return toast('Brakuje publicznego klucza VAPID w index.html. Bez niego przeglądarka nie może utworzyć subskrypcji.');
