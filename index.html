@@ -7,7 +7,7 @@
 <meta property="og:type" content="website"><meta property="og:title" content="NEXORA — darmowy czat 18+"><meta property="og:description" content="Wejdź jako gość, bez rejestracji. Główny czat, pokoje, prywatne wiadomości ze zdjęciami i losowe rozmowy."><meta property="og:image" content="https://nexora-chat-wous.onrender.com/og.png"><meta property="og:url" content="https://nexora-chat-wous.onrender.com/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="manifest" href="/manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="NEXORA"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>NEXORA — czat 18+</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -873,4 +873,17 @@ document.getElementById('callRejectBtn').onclick=callReject;
 document.getElementById('callHangupBtn').onclick=callHangup;
 document.getElementById('callMicBtn').onclick=callToggleMic;
 document.getElementById('callCameraBtn').onclick=callToggleCamera;
-</script></body></html>
+</script><script>
+/* NEXORA: instalacja jako aplikacja (PWA) */
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+(()=>{let dp=null;const std=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(std)return;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const b=document.createElement('button');b.textContent='📲 Zainstaluj aplikację';
+b.style.cssText='position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;display:none;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#9b6cff,#e16cff);color:#fff;font-weight:700;box-shadow:0 6px 20px #0008';
+document.body.appendChild(b);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.style.display='block'});
+window.addEventListener('appinstalled',()=>{b.style.display='none';dp=null});
+if(ios)setTimeout(()=>{b.style.display='block'},2500);
+b.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;b.style.display='none'}else alert('Na iPhonie: Udostępnij ⬆️ → „Dodaj do ekranu początkowego".')};})();
+</script>
+</body></html>
