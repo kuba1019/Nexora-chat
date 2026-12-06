@@ -441,7 +441,263 @@ body.nx-menu-open{overflow:hidden}
 
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tag{border:1px solid #ffffff26;background:#2a2c3e;color:#cfd2e6;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}.tag.on{background:#4f6bff;border-color:#4f6bff;color:#fff}
 .loadold{display:block;margin:6px auto 12px}
-</style></head>
+</style>
+ 
+<style id="nx-redesign">
+:root {
+  --bg:#101116;
+  --panel:#191b23;
+  --panel2:#20232d;
+  --line:#303440;
+  --accent:#7667ed;
+  --accent2:#a18aff;
+  --muted:#999eae;
+  --green:#42d6a0;
+}
+
+html,body {
+  background:var(--bg);
+  color:#f3f4f8;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -20%,#29234b 0,transparent 55%),
+    var(--bg);
+}
+
+.app {
+  background:transparent;
+}
+
+.rail {
+  width:76px;
+  background:#14151b;
+  border-right:1px solid var(--line);
+}
+
+.logo {
+  border-radius:15px;
+  background:linear-gradient(135deg,#7161e8,#a15eea);
+}
+
+.nav {
+  border-radius:13px;
+  color:#aeb2c0;
+  padding:11px 3px;
+}
+
+.nav.on {
+  color:white;
+  background:#29263f;
+  box-shadow:inset 3px 0 var(--accent);
+}
+
+.main {
+  background:transparent;
+}
+
+.head {
+  background:#15161df2;
+  border-bottom:1px solid var(--line);
+  padding:14px 20px;
+}
+
+.head h2 {
+  font-size:19px;
+  font-weight:750;
+}
+
+.content {
+  padding:20px;
+}
+
+.panel,.person,.dialog {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:15px;
+  box-shadow:none;
+}
+
+.hero {
+  border:1px solid #46406c;
+  border-radius:18px;
+  background:
+    linear-gradient(110deg,#292345,#24243a 60%,#19343b);
+  box-shadow:none;
+}
+
+.hero h1 {
+  background:linear-gradient(90deg,#fff,#b7aaff);
+  -webkit-background-clip:text;
+  background-clip:text;
+}
+
+.cards {
+  gap:10px;
+}
+
+.room {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--accent);
+  border-radius:14px;
+}
+
+.room:hover {
+  background:#242633;
+  transform:none;
+  box-shadow:none;
+}
+
+.chat {
+  background:#171920;
+}
+
+.col {
+  background:#171920;
+}
+
+.ch {
+  background:#1b1d26;
+  border-bottom:1px solid var(--line);
+  padding:12px;
+}
+
+.box {
+  background:#171920;
+  background-image:none;
+  border:0;
+  padding:14px;
+}
+
+.msg .bubble {
+  background:#292d39;
+  border:1px solid #363b49;
+  border-radius:5px 15px 15px 15px;
+  font-size:15px;
+}
+
+.msg.mine .bubble {
+  background:#39345e;
+  border-color:#514984;
+  border-radius:15px 5px 15px 15px;
+}
+
+.mh {
+  color:#a9adbb;
+}
+
+.nk {
+  color:#9d91ff;
+}
+
+.members {
+  background:#191b23;
+  border-left:1px solid var(--line);
+}
+
+.mem:hover {
+  background:#292c38;
+}
+
+.compose {
+  background:#20232d;
+  border:1px solid #353a48;
+  border-radius:15px;
+  margin:10px;
+  padding:8px;
+}
+
+.compose textarea.field {
+  background:#171920;
+  border:1px solid #343946;
+  border-radius:11px;
+  color:white;
+}
+
+.compose #send {
+  background:linear-gradient(135deg,#7161e8,#9274f0);
+}
+
+.field {
+  background:#171920;
+  border:1px solid #363b49;
+}
+
+.action {
+  background:linear-gradient(110deg,#7161e8,#9870e9);
+  box-shadow:none;
+}
+
+.ghost {
+  background:#292d39;
+}
+
+.bottom {
+  background:#15161df5;
+  border-top:1px solid var(--line);
+}
+
+.toast {
+  background:#29263f;
+  border:1px solid #514984;
+}
+
+@media(max-width:760px) {
+  .main {
+    height:calc(100dvh - 65px);
+  }
+
+  .head {
+    padding:11px 13px;
+  }
+
+  .content {
+    padding:12px;
+  }
+
+  .chat {
+    grid-template-columns:1fr;
+  }
+
+  .members {
+    width:85%;
+    background:#191b23;
+  }
+
+  .compose {
+    margin:6px;
+    border-radius:14px;
+  }
+
+  .compose textarea.field {
+    min-height:48px;
+    font-size:16px;
+  }
+
+  .bottom {
+    padding-bottom:calc(8px + env(safe-area-inset-bottom));
+  }
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline:2px solid var(--accent2);
+  outline-offset:2px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto!important;
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
+
+</head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
