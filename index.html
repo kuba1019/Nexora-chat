@@ -1280,5 +1280,110 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
  const original=window.setView;
  if(typeof original==='function')window.setView=function(v){const out=original(v);hide();drawer.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));return out};
 })();
+<script>
+/* NEXORA: bezpieczne dopiski v23 (bez zmiany istniejącej logiki) */
+(function(){
+  const style = document.createElement('style');
+  style.textContent = `
+    .nx-date-sep{text-align:center;color:#9ea2b8;font-size:12px;font-weight:600;margin:10px 0 8px;user-select:none}
+    .msg.open .rx button{display:inline-flex;align-items:center;gap:3px;font-size:14px;padding:3px 8px}
+    .nx-room-channel{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c1d31;border:1px solid #353554;border-radius:13px;padding:11px 14px;margin:12px 0;cursor:pointer;font-weight:700}
+    .nx-room-channel:hover{border-color:#8b6cff;background:#23243d}
+    .nx-room-badge{background:#3b6fb6;color:#fff;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:auto}
+    .nx-dock-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-top:14px;background:#16162b;border:1px solid #30304f;border-radius:16px;flex-wrap:wrap}
+    .nx-dock-toggle{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#d8d5ec;cursor:pointer}
+    .nx-dock-toggle input{accent-color:#2ea043;width:36px;height:20px;cursor:pointer}
+    .nx-push-card{border:1px solid #383858;border-radius:14px;padding:12px 14px;background:#1d1e33;margin-top:10px}
+    .nx-push-btn{width:100%;margin-top:12px;background:#2ea043;color:#fff;font-weight:800;padding:12px 16px;border-radius:11px}
+    .nx-push-mode{display:block;border:1px solid #39395b;border-radius:13px;padding:12px 14px;margin-top:9px;background:#1c1d32;cursor:pointer}
+    .nx-push-mode.on{border-color:#7888ff;background:#262947}
+    .nx-push-mode input{width:auto;margin-right:8px;accent-color:#6f86ff}
+  `;
+  document.head.appendChild(style);
+
+  window.openPushModal = function(){
+    document.getElementById('nxPushM')?.remove();
+    const mode = localStorage.getItem('nx_push_style') || 'discreet';
+    const perm = (typeof Notification !== 'undefined' && Notification.permission) || 'default';
+    const statusText = perm === 'granted'
+      ? 'Powiadomienia są włączone w tej przeglądarce.'
+      : perm === 'denied'
+      ? 'Powiadomienia zablokowane w ustawieniach urządzenia.'
+      : 'Otrzymuj powiadomienia, gdy nie korzystasz z NEXORA.';
+    const m = document.createElement('div');
+    m.className = 'modal show';
+    m.id = 'nxPushM';
+    m.innerHTML = `<div class="dialog" style="max-width:460px">
+      <button class="close" type="button" id="nxPushX">✕</button>
+      <h2 style="margin-bottom:4px">🔔 Powiadomienia push</h2>
+      <div style="font-weight:700;font-size:14px;margin-top:8px">Nowe wiadomości PW</div>
+      <p style="margin:2px 0 0">${esc(statusText)}</p>
+      <div class="nx-push-card">
+        <strong>📱 To urządzenie</strong>
+        <small>${perm === 'denied' ? 'Powiadomienia zablokowane w ustawieniach urządzenia.' : 'Status powiadomień: ' + esc(perm)}</small>
+      </div>
+      <button class="nx-push-btn" type="button" id="nxPushEnableNow">Włącz powiadomienia</button>
+      <div style="font-weight:700;font-size:14px;margin:16px 0 4px">Sposób wyświetlania</div>
+      <label class="nx-push-mode ${mode==='discreet'?'on':''}" data-m="discreet">
+        <input type="radio" name="nxPushStyle" value="discreet" ${mode==='discreet'?'checked':''}>
+        <strong>Dyskretne</strong><br>
+        <small>Masz nową prywatną wiadomość. Bez nicku i treści · domyślne</small>
+      </label>
+      <label class="nx-push-mode ${mode==='preview'?'on':''}" data-m="preview">
+        <input type="radio" name="nxPushStyle" value="preview" ${mode==='preview'?'checked':''}>
+        <strong>Z podglądem</strong><br>
+        <small>Kasia · Hej, jesteś? Nick, avatar i treść widoczne na ekranie</small>
+      </label>
+    </div>`;
+    document.body.appendChild(m);
+    const close = () => m.remove();
+    document.getElementById('nxPushX').onclick = close;
+    m.addEventListener('click', e => { if (e.target === m) close(); });
+    m.querySelectorAll('input[name="nxPushStyle"]').forEach(r => {
+      r.onchange = () => {
+        localStorage.setItem('nx_push_style', r.value);
+        m.querySelectorAll('.nx-push-mode').forEach(x => x.classList.toggle('on', x.dataset.m === r.value));
+        toast(r.value === 'preview' ? 'Wybrano: Z podglądem.' : 'Wybrano: Dyskretne.');
+      };
+    });
+    document.getElementById('nxPushEnableNow').onclick = async () => {
+      if (typeof enablePush === 'function') await enablePush();
+      window.openPushModal();
+    };
+  };
+
+  if (typeof renderRooms === 'function') {
+    const _renderRooms = renderRooms;
+    renderRooms = async function(){
+      await _renderRooms.apply(this, arguments);
+      const vc = document.getElementById('vc');
+      if (!vc || document.getElementById('nxDockBar')) return;
+      const callsOn = localStorage.getItem('nx_calls_enabled') !== '0';
+      const dock = document.createElement('div');
+      dock.className = 'nx-dock-bar';
+      dock.id = 'nxDockBar';
+      dock.innerHTML = `<label class="nx-dock-toggle">
+          <input type="checkbox" id="nxCallsToggle" ${callsOn ? 'checked' : ''}>
+          <span>Połączenia głosowe / wideo są ${callsOn ? 'włączone' : 'wyłączone'}</span>
+        </label>
+        <div class="row" style="gap:6px">
+          <button class="ghost" style="padding:6px 10px;font-size:12px" id="nxQuickTheme">🌓 Motyw</button>
+          <button class="ghost" style="padding:6px 10px;font-size:12px" id="nxQuickPush">🔔 Push</button>
+        </div>`;
+      vc.appendChild(dock);
+      document.getElementById('nxCallsToggle').onchange = e => {
+        localStorage.setItem('nx_calls_enabled', e.target.checked ? '1' : '0');
+        toast(e.target.checked ? 'Połączenia głosowe / wideo włączone.' : 'Połączenia głosowe / wideo wyłączone.');
+        renderRooms();
+      };
+      document.getElementById('nxQuickTheme').onclick = () => {
+        const on = document.documentElement.classList.toggle('light');
+        localStorage.setItem('nx_light', on ? '1' : '0');
+        toast(on ? 'Włączono jasny motyw.' : 'Włączono ciemny motyw.');
+      };
+      document.getElementById('nxQuickPush').onclick = window.openPushModal;
+    };
+  }
+})();
 </script>
 </body></html>
