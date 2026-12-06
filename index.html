@@ -438,9 +438,29 @@ body.nx-menu-open{overflow:hidden}
 .nxl{display:grid;gap:6px;margin:10px 0;font-weight:700;font-size:14px;color:#cfd2e6}.nxl .field{font-weight:400}
 .nxopts{display:grid;gap:8px;margin-top:12px}.nxo{text-align:left;padding:14px 16px!important;border-radius:14px!important;font-size:16px}
 .nxbar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;margin:7px 0;border-radius:12px;background:#2a2c3e;overflow:hidden}.nxbar-f{position:absolute;inset:0 auto 0 0;background:#4f6bff55}.nxbar span,.nxbar b{position:relative}
+
+/* Dodatkowe style dopasowane do zrzutów ekranu (bez naruszania istniejących reguł) */
+.nx-date-sep{text-align:center;color:#9ea2b8;font-size:12px;font-weight:600;margin:10px 0 8px;user-select:none}
+.msg.open .rx button{display:inline-flex;align-items:center;gap:3px;font-size:14px;padding:3px 8px}
+.nx-room-banner{position:relative;border-radius:18px;overflow:hidden;border:1px solid #39395a;background:linear-gradient(125deg,#2a194b,#191b36 58%,#133744);margin-bottom:14px}
+.nx-room-banner-media{width:100%;height:175px;object-fit:cover;display:block;opacity:.85}
+.nx-room-banner-overlay{position:absolute;inset:0;background:linear-gradient(180deg,#09091422 0%,#090914d9 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px}
+.nx-room-pill{display:inline-flex;align-items:center;gap:6px;background:#141428d9;border:1px solid #ffffff29;color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 10px;border-radius:999px;width:max-content;margin-bottom:6px}
+.nx-room-channel{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c1d31;border:1px solid #353554;border-radius:13px;padding:11px 14px;margin-bottom:14px;cursor:pointer;font-weight:700}
+.nx-room-channel:hover{border-color:#8b6cff;background:#23243d}
+.nx-room-badge{background:#3b6fb6;color:#fff;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:auto}
+.nx-dock-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-top:14px;background:#16162b;border:1px solid #30304f;border-radius:16px;flex-wrap:wrap}
+.nx-dock-toggle{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#d8d5ec;cursor:pointer}
+.nx-dock-toggle input{accent-color:#2ea043;width:36px;height:20px;cursor:pointer}
+.nx-push-card{border:1px solid #383858;border-radius:14px;padding:12px 14px;background:#1d1e33;margin-top:10px}
+.nx-push-btn{width:100%;margin-top:12px;background:#2ea043;color:#fff;font-weight:800;padding:12px 16px;border-radius:11px}
+.nx-push-btn:hover{filter:brightness(1.08)}
+.nx-push-mode{display:block;border:1px solid #39395b;border-radius:13px;padding:12px 14px;margin-top:9px;background:#1c1d32;cursor:pointer}
+.nx-push-mode.on{border-color:#7888ff;background:#262947}
+.nx-push-mode input{width:auto;margin-right:8px;accent-color:#6f86ff}
 </style></head>
 <body>
-<noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
+<noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje, prywatne wiadomości ze zdjęciami i losowe rozmowy. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
 <nav class="rail"><div class="logo">N</div>
 <button class="nav on" data-v="rooms"><b>🏠</b>Start</button>
@@ -532,7 +552,7 @@ function authMode(m){reg=m==='register';rec=m==='recovery';
  $('sw').textContent=reg?'Masz konto? Zaloguj się':'Nie masz konta? Zarejestruj się';$('aI').textContent=rec?'Wpisz nowe hasło.':'Zaloguj się, utwórz konto albo wejdź jako gość (18+).'}
 const needLogin=()=>{if(!me){openAuth();return false}return true};
 async function ensureProfile(extra={}){const {data:p}=await db.from('profiles').select('id').eq('id',me.id).maybeSingle();
- if(!p){const n=(extra.nickname||me.user_metadata?.nickname||(me.email||'user'+Math.floor(Math.random()*9999)).split('@')[0]).slice(0,24);
+ if(!p){const n=(extra.nickname||me.user_metadata?.nickname||(me.email||'user'+Math.floor(1000+Math.random()*9999)).split('@')[0]).slice(0,24);
   const {error}=await db.from('profiles').insert({id:me.id,nickname:n,age_confirmed:true,...extra});if(error)throw error;await notify(me.id,'welcome','👋 Witaj w NEXORA! Zajrzyj na Główny czat. W zakładce 18+ znajdziesz dopasowanie i wyznania, a w Prywatności ustawisz, kto może do Ciebie pisać i wysyłać Ci zdjęcia.')}}
 async function postSystemNotice(targetRoomId, message){
  if(!me||!targetRoomId||!message)return;
@@ -597,6 +617,8 @@ async function renderRooms(){
  const stats={};(st.data||[]).forEach(x=>stats[x.room_id]=x);
  const rooms=r.data||[];
  const main=rooms.find(x=>x.name===MAIN);
+ const featuredRoom=rooms.find(x=>x.name!==MAIN)||main||rooms[0];
+ const totalJoins=Object.values(stats).reduce((a,x)=>a+Number(x.members||x.today||0),0);
  const online=Number(ps.data?.online||0);
  const members=Number(ps.data?.members||0);
  const today=Object.values(stats).reduce((a,x)=>a+Number(x.today||0),0);
@@ -612,6 +634,7 @@ async function renderRooms(){
    <div class="portal-hero-side"><div class="portal-orbit portal-orbit-one"></div><div class="portal-orbit portal-orbit-two"></div><div class="portal-chat-bubble bubble-a">Cześć! 👋</div><div class="portal-chat-bubble bubble-b">Kto pogada? 💬</div><div class="portal-chat-center">N<span>✦</span></div><div class="portal-hero-caption">Twoje miejsce do rozmów</div></div>
  </section>
  <section class="portal-stats"><div><strong>🟢 ${online}</strong><span>online teraz</span></div><div><strong>👥 ${members}</strong><span>użytkowników</span></div><div><strong>💬 ${today}</strong><span>wiadomości dzisiaj</span></div><div><strong>🔞 18+</strong><span>strefa dorosłych</span></div></section>
+ ${featuredRoom?`<div class="nx-room-banner"><div class="nx-room-banner-media" style="background:linear-gradient(125deg,${esc(featuredRoom.color||'#9b6cff')}66,#1e1b3c 60%,#113a45)"></div><div class="nx-room-banner-overlay"><span class="nx-room-pill">🔥 POLECANY POKÓJ</span><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><strong style="font-size:20px">${esc((featuredRoom.icon||'🔥')+' '+featuredRoom.name)}</strong><div class="muted" style="font-size:12px;margin-top:2px">${esc(featuredRoom.description||'Rozmowy na żywo i nowe znajomości')}</div></div><span style="font-size:12px;color:#d6cdf2">▶ POKÓJ · ${totalJoins||today} aktywności</span></div></div></div><div class="nx-room-channel" id="nxFeaturedChannel"><span># ${esc(featuredRoom.name)}</span><span class="nx-room-badge">${Math.max(1,Number(stats[featuredRoom.id]?.online||1))}</span><span>›</span></div>`:''}
  <section class="portal-rooms-section"><div class="portal-section-head"><div><div class="portal-kicker">ZNAJDŹ SWOJĄ ROZMOWĘ</div><h2>Wybierz pokój</h2><p>Dołącz do rozmowy, która najbardziej Ci odpowiada.</p></div><span class="portal-room-total">${rooms.length} ${rooms.length===1?'pokój':'pokojów'}</span></div>
  <div class="portal-room-grid">`+
  rooms.map((x,i)=>`<button class="portal-room" data-r="${x.id}" style="--room-accent:${esc(x.color||'#9b6cff')}"><span class="portal-room-icon">${esc(x.icon||'💬')}</span><span class="portal-room-copy"><strong>${esc(x.name)}</strong><small>${esc(x.description||'Dołącz do rozmowy')}</small><span class="portal-room-online"><i></i>${Number(stats[x.id]?.online||0)} online <b>·</b> ${Number(stats[x.id]?.today||0)} dziś</span></span><span class="portal-room-enter">Wchodzę <b>→</b></span></button>`).join('')+
@@ -621,22 +644,29 @@ async function renderRooms(){
  const {data:nw}=me?await db.from('profiles').select('id,nickname,avatar_url,joined_at').order('joined_at',{ascending:false}).limit(6):{data:[]};
  const {data:on}=me?await db.from('profiles').select('id,nickname,avatar_url,gender,last_seen').gte('last_seen',new Date(Date.now()-120000).toISOString()).limit(20):{data:[]};
  const onl=me?`<div class="panel portal-panel" style="margin-top:16px"><h3>🟢 Użytkownicy online (${(on||[]).length})</h3><div class="strip">${(on||[]).map(u=>`<div class="st" onclick="openProfile('${u.id}')">${ava(u)}<span>${esc(u.nickname)}</span></div>`).join('')||'<span class="muted">Nikogo teraz nie ma — bądź pierwszy!</span>'}</div></div>`:'';
- h+=onl+`<div class="duo portal-lower"><div class="panel"><h3>🏆 Najaktywniejsi dzisiaj</h3>${((tp.data||[]).map((u,i)=>mini(u,i+1+'.',u.cnt)).join(''))||'<div class="muted">Jeszcze nikt dziś nie pisał.</div>'}</div><div class="panel"><h3>🆕 Ostatnio dołączyli</h3>${((nw||[]).map(u=>mini(u,'',new Date(u.joined_at).toLocaleDateString('pl-PL'))).join(''))||'<div class="muted">Zaloguj się, aby zobaczyć.</div>'}</div></div><footer class="portal-footer">NEXORA · Czat dla osób pełnoletnich · <a href="#" id="portalRules">Regulamin</a> · <a href="#" id="portalPrivacy">Prywatność</a></footer>`;
+ const callsEnabled=localStorage.getItem('nx_calls_enabled')!=='0';
+ h+=onl+`<div class="duo portal-lower"><div class="panel"><h3>🏆 Najaktywniejsi dzisiaj</h3>${((tp.data||[]).map((u,i)=>mini(u,i+1+'.',u.cnt)).join(''))||'<div class="muted">Jeszcze nikt dziś nie pisał.</div>'}</div><div class="panel"><h3>🆕 Ostatnio dołączyli</h3>${((nw||[]).map(u=>mini(u,'',new Date(u.joined_at).toLocaleDateString('pl-PL'))).join(''))||'<div class="muted">Zaloguj się, aby zobaczyć.</div>'}</div></div>
+ <div class="nx-dock-bar"><label class="nx-dock-toggle"><input type="checkbox" id="nxCallsToggle" ${callsEnabled?'checked':''}> <span>Połączenia głosowe / wideo są ${callsEnabled?'włączone':'wyłączone'}</span></label><div class="row" style="gap:6px"><button class="ghost" style="padding:6px 10px;font-size:12px" id="nxQuickTheme">🌓 Motyw</button><button class="ghost" style="padding:6px 10px;font-size:12px" id="nxQuickPush">🔔 Push</button></div></div>
+ <footer class="portal-footer">NEXORA · Czat dla osób pełnoletnich · <a href="#" id="portalRules">Regulamin</a> · <a href="#" id="portalPrivacy">Prywatność</a></footer>`;
  html(h);
  $('goMain').onclick=()=>main&&needLogin()&&openRoom(main.id);
  if($('goGuest'))$('goGuest').onclick=()=>$('guestBtn').click();
  $('goShare').onclick=shareSite;
+ if(featuredRoom&&$('nxFeaturedChannel'))$('nxFeaturedChannel').onclick=()=>needLogin()&&openRoom(featuredRoom.id);
+ if($('nxCallsToggle'))$('nxCallsToggle').onchange=e=>{localStorage.setItem('nx_calls_enabled',e.target.checked?'1':'0');toast(e.target.checked?'Połączenia głosowe / wideo włączone.':'Połączenia głosowe / wideo wyłączone.');renderRooms()};
+ if($('nxQuickTheme'))$('nxQuickTheme').onclick=()=>{const on=document.documentElement.classList.toggle('light');localStorage.setItem('nx_light',on?'1':'0');toast(on?'Włączono jasny motyw.':'Włączono ciemny motyw.')};
+ if($('nxQuickPush'))$('nxQuickPush').onclick=openPushModal;
  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>needLogin()&&openRoom(b.dataset.r));
  $('portalRules').onclick=e=>{e.preventDefault();$('rulesM').classList.add('show')};
  $('portalPrivacy').onclick=e=>{e.preventDefault();$('privM').classList.add('show')};
 }
 function shell(back,id,ph,send,o={}){
- html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back" title="${back}">←</button><b class="ct">${esc($('vt').textContent)}</b><span class="pin">${o.pin||''}</span><button class="ghost" id="cl" title="Rozmowa głosowa">📞</button><button class="ghost" id="cv" title="Rozmowa wideo">📹</button><button class="ghost" id="fsB" title="Pełny ekran">⛶</button><button class="ghost" id="qsB">🔍</button>${o.side?'<button class="ghost" id="memB">👥</button>':''}</div>${o.pinned?`<div class="pinbar">📌 ${esc(o.pinned)}</div>`:''}<input class="field hidden" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
+ html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back" title="${back}">←</button><b class="ct">${esc($('vt').textContent)}</b><span class="pin">${o.pin||''}</span><button class="ghost" id="cl" title="Rozmowa głosowa">📞</button><button class="ghost" id="cv" title="Rozmowa wideo">📹</button><button class="ghost" id="fsB" title="Pełny ekran">⛶</button><button class="ghost" id="qsB">🔍</button><button class="ghost" id="nxPushTopB" title="Powiadomienia push">🔔</button>${o.side?'<button class="ghost" id="memB">👥</button>':''}</div>${o.pinned?`<div class="pinbar">📌 ${esc(o.pinned)}</div>`:''}<input class="field hidden" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
  <div class="compose"><button class="ghost" id="vcB" title="Nagraj głos">🎙️</button><textarea class="field" id="inp" rows="1" maxlength="1500" placeholder="${ph}"></textarea><button class="ghost" id="camB" title="Aparat">📷</button><button class="ghost" id="phB" title="Galeria">🖼️</button><input type="file" id="phF" accept="image/jpeg,image/png,image/webp,image/gif" hidden><button class="ghost" id="gfB" title="GIF" style="font-size:13px;font-weight:800">GIF</button><button class="ghost" id="qB" title="Losowe pytanie">🎲</button><button class="ghost" id="emB" title="Emoji">😊</button><button class="action" id="send" title="Wyślij">➤</button></div>
  <div class="emojis hidden">${EMO.map(e=>`<button type="button">${e}</button>`).join('')}</div></div>${o.side?'<aside class="members" id="members"><input class="field" id="memQ" placeholder="Szukaj użytkowników…"><div class="tabs2"><button id="tabOn" class="on" onclick="memTab=\'on\';loadMembers()">● Online</button><button id="tabRec" onclick="memTab=\'rec\';loadMembers()">🕒 Ostatnio aktywni</button></div><div id="memL"></div></aside>':''}</div>`);
  document.querySelectorAll('.emojis button').forEach(b=>b.onclick=()=>{$('inp').value+=b.textContent;$('inp').focus()});
  const go=async()=>{await send();const t=$('inp');if(t)t.style.height=''};$('send').onclick=go;$('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};$('inp').addEventListener('input',()=>{const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,170)+'px'});
- $('phB').onclick=()=>$('phF').click();$('phF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await sendMedia(f)};$('camB').onclick=openCam;$('vcB').onclick=toggleVoice;$('qsB').onclick=()=>{$('qs').classList.toggle('hidden');$('qs').focus()};$('fsB').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>toast('Ta przeglądarka nie pozwala na pełny ekran. Dodaj stronę do ekranu głównego.'));else toast('Ta przeglądarka nie obsługuje pełnego ekranu. Dodaj stronę do ekranu głównego.')};$('emB').onclick=()=>document.querySelector('.emojis').classList.toggle('hidden');$('qB').onclick=()=>{$('inp').value=rq();$('inp').focus()};$('gfB').onclick=openGif;$('cl').onclick=()=>startCall('audio');$('cv').onclick=()=>startCall('video');$('inp').addEventListener('input',sendTyping);$('qs').oninput=()=>{const q=$('qs').value.toLowerCase();document.querySelectorAll('.box .msg').forEach(el=>el.classList.toggle('hidden',!!q&&!el.textContent.toLowerCase().includes(q)))}}
+ $('phB').onclick=()=>$('phF').click();$('phF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await sendMedia(f)};$('camB').onclick=openCam;$('vcB').onclick=toggleVoice;$('qsB').onclick=()=>{$('qs').classList.toggle('hidden');$('qs').focus()};$('nxPushTopB').onclick=openPushModal;$('fsB').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>toast('Ta przeglądarka nie pozwala na pełny ekran. Dodaj stronę do ekranu głównego.'));else toast('Ta przeglądarka nie obsługuje pełnego ekranu. Dodaj stronę do ekranu głównego.')};$('emB').onclick=()=>document.querySelector('.emojis').classList.toggle('hidden');$('qB').onclick=()=>{$('inp').value=rq();$('inp').focus()};$('gfB').onclick=openGif;$('cl').onclick=()=>startCall('audio');$('cv').onclick=()=>startCall('video');$('inp').addEventListener('input',sendTyping);$('qs').oninput=()=>{const q=$('qs').value.toLowerCase();document.querySelectorAll('.box .msg').forEach(el=>el.classList.toggle('hidden',!!q&&!el.textContent.toLowerCase().includes(q)))}}
 async function openRoom(id){if(!needLogin())return;roomId=id;peer='';lastSig='';replyTo=null;
  const {data:r,error}=await db.from('rooms').select('*').eq('id',id).single();if(error)return toast(error.message);
  if(!r.is_private)await db.from('room_members').upsert({room_id:id,user_id:me.id},{onConflict:'room_id,user_id'});clear();setChat(true);
@@ -658,10 +688,14 @@ async function loadRoom(){
  if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
  const uniqueRows=[...new Map((data||[]).map(m=>[m.id,m])).values()];const list=uniqueRows.filter(m=>{if(blocked.includes(m.user_id))return false;if(m.message_type==='system'){const c=(m.content||'').toLowerCase();if(/dołączył\(a\) do (nexora|pokoju)|opuścił\(a\) pokój|zmienił\(a\) nick|zalogował\(a\)/.test(c))return false;}return true;}).reverse(),rmap=await reactions(list.map(m=>m.id),'room'),sig=list.length+':'+(list.at(-1)?.id||'')+isA+':'+Object.values(rmap).flat().length;if(sig===lastSig)return;lastSig=sig;const urls=await sign(list.map(m=>m.media_path));
  await prefetch(list.flatMap(m=>[m.user_id,m.reply?.user_id]));const stick=box.scrollHeight-box.scrollTop-box.clientHeight<120;idx={};
+ let lastDay='';
  box.innerHTML=list.map(m=>{idx[m.id]=m;const mine=m.user_id===me.id,p=cache[m.user_id]?.p||{};
+  const dayStr=m.created_at?new Date(m.created_at).toLocaleDateString('pl-PL',{weekday:'long',month:'short',day:'numeric',year:'numeric'}):'';
+  const sep=(dayStr&&dayStr!==lastDay)?`<div class="nx-date-sep">${esc(dayStr)}</div>`:'';
+  if(dayStr)lastDay=dayStr;
   const q=m.reply?`<div class="quote"><b>${esc(nick(m.reply.user_id))}</b><br>${prevH(m.reply.content,90)}</div>`:'';
-  if(m.message_type==='system'){const welcome=(m.content||'').includes('Witamy nowego użytkownika');return `<div class="msg system"><div class="system-welcome"><div class="system-tag">✦ NEXORA • SYSTEM</div><div class="system-title">${welcome?'👋 Nowa osoba w NEXORA!':'📢 Komunikat społeczności'}</div><div class="system-copy">${esc(m.content||'Komunikat NEXORA')}</div><div class="system-foot">POZNAWAJ • ROZMAWIAJ • ODKRYWAJ　 ·　 ${hm(m.created_at)}</div></div></div>`;}
-  return `<div class="msg ${mine?'mine':''} ${m.content===DEL?'deleted':''}"><span onclick="openProfile('${m.user_id}')">${ava(p)}</span><div class="bubble"><div class="mh"><button class="nk ${gc(p)}" onclick="openProfile('${m.user_id}')">${mine?'Ty':esc(p.nickname||'Użytkownik')}</button>${bdg(p)}<span>${hm(m.created_at)}</span></div>${q}${mbody(m.content||'',1)}${m.edited?' <span class="muted" style="font-size:10px">(edytowano)</span>':''}${m.content===DEL?'':media(m,urls)+rx(m.id,'room',rmap)}<div class="macts"><button title="Odpowiedz" onclick="setReply('${m.id}')">↩</button>${mine?'':`<button title="Zgłoś" onclick="reportMsg('${m.id}')">⚑</button>`}${mine&&!m.media_path?`<button title="Edytuj" onclick="editMsg('${m.id}')">✏</button>`:''}${mine||isA||isM?`<button title="Usuń" onclick="delMsg('${m.id}')">🗑</button>`:''}</div></div></div>`}).join('')||'<div class="empty"><strong>Cisza w eterze</strong>Napisz pierwszą wiadomość!</div>';
+  if(m.message_type==='system'){const welcome=(m.content||'').includes('Witamy nowego użytkownika');return sep+`<div class="msg system"><div class="system-welcome"><div class="system-tag">✦ NEXORA • SYSTEM</div><div class="system-title">${welcome?'👋 Nowa osoba w NEXORA!':'📢 Komunikat społeczności'}</div><div class="system-copy">${esc(m.content||'Komunikat NEXORA')}</div><div class="system-foot">POZNAWAJ • ROZMAWIAJ • ODKRYWAJ　 ·　 ${hm(m.created_at)}</div></div></div>`;}
+  return sep+`<div class="msg ${mine?'mine':''} ${m.content===DEL?'deleted':''}"><span onclick="openProfile('${m.user_id}')">${ava(p)}</span><div class="bubble"><div class="mh"><button class="nk ${gc(p)}" onclick="openProfile('${m.user_id}')">${mine?'Ty':esc(p.nickname||'Użytkownik')}</button>${bdg(p)}<span>${hm(m.created_at)}</span></div>${q}${mbody(m.content||'',1)}${m.edited?' <span class="muted" style="font-size:10px">(edytowano)</span>':''}${m.content===DEL?'':media(m,urls)+rx(m.id,'room',rmap)}<div class="macts"><button title="Odpowiedz" onclick="setReply('${m.id}')">↩</button>${mine?'':`<button title="Zgłoś" onclick="reportMsg('${m.id}')">⚑</button>`}${mine&&!m.media_path?`<button title="Edytuj" onclick="editMsg('${m.id}')">✏</button>`:''}${mine||isA||isM?`<button title="Usuń" onclick="delMsg('${m.id}')">🗑</button>`:''}</div></div></div>`}).join('')||'<div class="empty"><strong>Cisza w eterze</strong>Napisz pierwszą wiadomość!</div>';
  if(stick)box.scrollTop=box.scrollHeight
  }finally{roomLoading=false}
 }
@@ -707,7 +741,7 @@ async function renderMy(){if(!needLogin())return;const p=await getProfile(me.id,
  <label class="muted">Status</label><input class="field" id="pS" maxlength="80" value="${esc(p.status||'')}"><label class="muted">O mnie</label><textarea class="field" id="pB" maxlength="300">${esc(p.bio||'')}</textarea><label class="muted">Zainteresowania</label><input class="field" id="pI" maxlength="180" value="${esc(p.interests||'')}" placeholder="Np. muzyka, podróże, motoryzacja"><label class="muted">Zdjęcie w tle</label><input type="file" id="pCover" accept="image/*" class="field">
  <label class="muted">Lokalizacja</label><input class="field" id="pL" maxlength="80" value="${esc(p.location||'')}"><label class="muted">Zdjęcie profilowe</label><input type="file" id="pF" accept="image/*" class="field">
  <div class="row" style="margin-top:13px;flex-wrap:wrap"><button class="action" id="pSave">Zapisz profil</button><button class="ghost" id="blkB">Zablokowani (${blocked.length})</button><button class="ghost" id="sndB"></button><button class="ghost" id="ntfB">🔔 Powiadomienia</button>${window.__nxStd?'':'<button class="ghost" id="instB">📲 Zainstaluj aplikację</button>'}${isA||isM?'<button class="ghost" onclick="setView(\'admin\')">🛡️ Panel</button>':''}<button class="ghost" onclick="setView('privacy')">🔐 Prywatność</button><button class="danger" id="delA">Usuń konto</button></div></div>`);
- $('pG').value=p.gender||'';$('saveGalleryPrivacy').onclick=async()=>{const {error}=await db.from('profiles').update({gallery_privacy:$('galleryPrivacy').value}).eq('id',me.id);if(error)return toast(error.message);delete cache[me.id];toast('Widoczność galerii została zapisana.');};$('pF').onchange=uploadAvatar;$('pCover').onchange=uploadCover;$('blkB').onclick=renderBlocked;const sn=()=>$('sndB').textContent='🔊 Dźwięk: '+(localStorage.getItem('nx_snd')==='0'?'wył.':'wł.');sn();$('sndB').onclick=()=>{localStorage.setItem('nx_snd',localStorage.getItem('nx_snd')==='0'?'1':'0');sn()};$('ntfB').onclick=enablePush;$('delA').onclick=delAccount;
+ $('pG').value=p.gender||'';$('saveGalleryPrivacy').onclick=async()=>{const {error}=await db.from('profiles').update({gallery_privacy:$('galleryPrivacy').value}).eq('id',me.id);if(error)return toast(error.message);delete cache[me.id];toast('Widoczność galerii została zapisana.');};$('pF').onchange=uploadAvatar;$('pCover').onchange=uploadCover;$('blkB').onclick=renderBlocked;const sn=()=>$('sndB').textContent='🔊 Dźwięk: '+(localStorage.getItem('nx_snd')==='0'?'wył.':'wł.');sn();$('sndB').onclick=()=>{localStorage.setItem('nx_snd',localStorage.getItem('nx_snd')==='0'?'1':'0');sn()};$('ntfB').onclick=openPushModal;$('delA').onclick=delAccount;
  if($('upg'))$('upg').onclick=async()=>{const e=prompt('E-mail:'),pw=e&&prompt('Hasło (min. 8 znaków):');if(!e||!pw)return;const {error}=await db.auth.updateUser({email:e,password:pw});toast(error?error.message:'Sprawdź e-mail i potwierdź — konto zapisane.')};
  $('pSave').onclick=async()=>{const v={nickname:$('pN').value.trim(),gender:$('pG').value||null,status:$('pS').value.trim(),bio:$('pB').value.trim(),interests:$('pI').value.trim(),location:$('pL').value.trim()};
   if(v.nickname.length<3||v.nickname.length>24)return toast('Nick 3–24 znaki.');const {error}=await db.from('profiles').update(v).eq('id',me.id);
@@ -747,7 +781,12 @@ async function loadDM(){const box=$('dm');if(!peer||!me||!box)return;
  const list=(data||[]).reverse(),rmap=await reactions(list.map(m=>m.id),'dm'),sig=list.length+':'+(list.at(-1)?.id||'')+':'+Object.values(rmap).flat().length+':'+list.filter(x=>x.read_at).length;if(box.dataset.sig===sig)return;box.dataset.sig=sig;
  const urls=await sign(list.map(m=>m.media_path))
  const stick=box.scrollHeight-box.scrollTop-box.clientHeight<100;
- box.innerHTML=list.map(m=>{const mine=m.sender_id===me.id;return `<div class="msg ${mine?'mine':''} ${m.content===DEL?'deleted':''}"><div class="bubble"><div class="mh"><b>${mine?'Ty':esc(nick(peer))}</b><span>${hm(m.created_at)}${mine?` <span class="tk ${m.read_at?'r':''}">${m.read_at?'✓✓':'✓'}</span>`:''}</span></div>${media(m,urls)}${m.media_path&&!mine?`<a href="#" style="font-size:11px;color:#ff9aa8" onclick="event.preventDefault();reportUser('${m.sender_id}')">⚑ zgłoś zdjęcie</a>`:''}${m.content?mbody(m.content,0):''}${m.content===DEL?'':rx(m.id,'dm',rmap)}${mine&&m.content!==DEL?`<div class="macts"><button title="Usuń" onclick="delDM('${m.id}')">🗑</button></div>`:''}</div></div>`}).join('')||'<div class="empty">Napisz pierwszą wiadomość lub wyślij zdjęcie 📷</div>';
+ let lastDay='';
+ box.innerHTML=list.map(m=>{const mine=m.sender_id===me.id;
+  const dayStr=m.created_at?new Date(m.created_at).toLocaleDateString('pl-PL',{weekday:'long',month:'short',day:'numeric',year:'numeric'}):'';
+  const sep=(dayStr&&dayStr!==lastDay)?`<div class="nx-date-sep">${esc(dayStr)}</div>`:'';
+  if(dayStr)lastDay=dayStr;
+  return sep+`<div class="msg ${mine?'mine':''} ${m.content===DEL?'deleted':''}"><div class="bubble"><div class="mh"><b>${mine?'Ty':esc(nick(peer))}</b><span>${hm(m.created_at)}${mine?` <span class="tk ${m.read_at?'r':''}">${m.read_at?'✓✓':'✓'}</span>`:''}</span></div>${media(m,urls)}${m.media_path&&!mine?`<a href="#" style="font-size:11px;color:#ff9aa8" onclick="event.preventDefault();reportUser('${m.sender_id}')">⚑ zgłoś zdjęcie</a>`:''}${m.content?mbody(m.content,0):''}${m.content===DEL?'':rx(m.id,'dm',rmap)}${mine&&m.content!==DEL?`<div class="macts"><button title="Usuń" onclick="delDM('${m.id}')">🗑</button></div>`:''}</div></div>`}).join('')||'<div class="empty">Napisz pierwszą wiadomość lub wyślij zdjęcie 📷</div>';
  if(stick)box.scrollTop=box.scrollHeight}
 async function sendDM(){if(!needLogin())return;const inp=$('inp'),c=inp.value.trim();if(!c||!peer||Date.now()-lastSend<800)return;lastSend=Date.now();inp.value='';
  if(me.is_anonymous){const gr=await db.from('profiles').select('allow_guest_msgs').eq('id',peer).maybeSingle();if(gr.data&&gr.data.allow_guest_msgs===false){inp.value=c;return toast('Ta osoba nie przyjmuje wiadomości od gości.')}}
@@ -756,7 +795,7 @@ const BK='chat-media';
 async function sign(p){p=[...new Set((p||[]).filter(Boolean))];if(!p.length)return{};const {data}=await db.storage.from(BK).createSignedUrls(p,3600);const o={};(data||[]).forEach(x=>{if(x.signedUrl)o[x.path]=x.signedUrl});return o}
 const media=(m,u)=>!m.media_path?'':!u[m.media_path]?'<div class="muted">Plik niedostępny</div>':m.message_type==='audio'?`<audio controls preload="none" src="${esc(u[m.media_path])}"></audio>`:`<img class="pic${(m.sender_id||m.user_id)!==me.id&&cache[me.id]?.p?.blur_photos!==false?' bl':''}" src="${esc(u[m.media_path])}" onclick="if(this.classList.contains('bl'))this.classList.remove('bl');else window.open(this.src)" alt="zdjęcie">`;
 async function reactions(ids,t){if(!ids.length)return{};const {data,error}=await db.from('message_reactions').select('message_id,user_id,emoji').in('message_id',ids).eq('conversation_type',t);if(error)return{};const o={};(data||[]).forEach(r=>(o[r.message_id]=o[r.message_id]||[]).push(r));return o}
-const rx=(id,t,map)=>{const g={};(map[id]||[]).forEach(x=>{const e=g[x.emoji]||(g[x.emoji]={n:0,me:false});e.n++;if(x.user_id===me.id)e.me=true});const all=['👍','❤️','😂','🔥','😈','💋'];Object.keys(g).forEach(e=>{if(!all.includes(e))all.push(e)});
+const rx=(id,t,map)=>{const g={};(map[id]||[]).forEach(x=>{const e=g[x.emoji]||(g[x.emoji]={n:0,me:false});e.n++;if(x.user_id===me.id)e.me=true});const all=['👍','❤️','😂','😮','😢','😡','👏','🔥','😈','💋'];Object.keys(g).forEach(e=>{if(!all.includes(e))all.push(e)});
  return '<div class="rx">'+all.map(e=>`<button class="${g[e]?'has':''} ${g[e]?.me?'me':''}" onclick="react('${id}','${t}','${e}')">${e}${g[e]?' '+g[e].n:''}</button>`).join('')+'</div>'};
 async function react(id,t,e){const {data}=await db.from('message_reactions').select('id').eq('message_id',id).eq('user_id',me.id).eq('emoji',e).eq('conversation_type',t).maybeSingle();
  const {error}=data?await db.from('message_reactions').delete().eq('id',data.id):await db.from('message_reactions').insert({message_id:id,user_id:me.id,emoji:e,conversation_type:t});
@@ -811,7 +850,7 @@ async function badges(){if(!me)return;const q=(t,f)=>f(db.from(t).select('id',{c
  const set=(el,c)=>{el.textContent=c||'';el.classList.toggle('hidden',!c)};set($('nB'),n.count);set($('nB2'),n.count);set($('fB'),f.count);document.querySelectorAll('.dmB').forEach(e=>set(e,d.count));alertNew((d.count||0)+(n.count||0))}
 let lastUnread=null;
 function beep(){try{if(localStorage.getItem('nx_snd')==='0')return;const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();o.stop(a.currentTime+.18)}catch(e){}}
-function alertNew(t){document.title=(t?'('+t+') ':'')+'NEXORA — czat 18+';if(lastUnread!==null&&t>lastUnread){beep();if(document.hidden&&window.Notification&&Notification.permission==='granted')try{new Notification('NEXORA',{body:'Masz nowe wiadomości lub powiadomienia'})}catch(e){}}lastUnread=t}
+function alertNew(t){document.title=(t?'('+t+') ':'')+'NEXORA — czat 18+';if(lastUnread!==null&&t>lastUnread){beep();if(document.hidden&&window.Notification&&Notification.permission==='granted'){const mode=localStorage.getItem('nx_push_style')||'discreet';try{new Notification('NEXORA',{body:mode==='preview'?'Masz nową wiadomość lub aktywność w NEXORA.':'Masz nową prywatną wiadomość.'})}catch(e){}}}lastUnread=t}
 async function stats(){const since=new Date(Date.now()-120000).toISOString(),[a,b]=await Promise.all([db.from('profiles').select('id',{count:'exact',head:true}).gte('last_seen',since),db.from('profiles').select('id',{count:'exact',head:true})]);$('stO').textContent='● '+(a.count??0)+' online';$('stU').textContent=(b.count??0)+' członków'}
 
 /* LOSOWE */
@@ -889,7 +928,7 @@ async function renderPrivacy(){if(!needLogin())return;const p=await getProfile(m
  $('sSave').onclick=async()=>{const v={photo_privacy:$('sPh').value,dm_privacy:$('sDm').value,blur_photos:$('sBl').checked,show_online:$('sOn').checked,in_match:$('sMa').checked};const {error}=await db.from('profiles').update(v).eq('id',me.id);if(error)return toast(error.message.includes('column')?'Najpierw uruchom nowy fragment SQL (v11).':error.message);delete cache[me.id];await getProfile(me.id,true);toast('Ustawienia zapisane.')};
  $('sPw').onclick=async()=>{if(me.is_anonymous)return toast('Najpierw zapisz konto (e-mail + hasło) w Profilu.');const pw=prompt('Nowe hasło (min. 8 znaków):');if(!pw)return;if(pw.length<8)return toast('Hasło min. 8 znaków.');const {error}=await db.auth.updateUser({password:pw});toast(error?error.message:'Hasło zmienione.')};
  $('sOut').onclick=async()=>{if(!confirm('Wylogować ze wszystkich urządzeń, także z tego?'))return;await db.auth.signOut({scope:'global'});location.reload()};
- $('sLt').onchange=()=>{const on=$('sLt').checked;document.documentElement.classList.toggle('light',on);localStorage.setItem('nx_light',on?'1':'0')};$('sBk').onclick=renderBlocked;$('sDel').onclick=delAccount;$('sExp').onclick=exportData;$('sPush').onclick=enablePush;$('sVer').onclick=reqVerify}
+ $('sLt').onchange=()=>{const on=$('sLt').checked;document.documentElement.classList.toggle('light',on);localStorage.setItem('nx_light',on?'1':'0')};$('sBk').onclick=renderBlocked;$('sDel').onclick=delAccount;$('sExp').onclick=exportData;$('sPush').onclick=openPushModal;$('sVer').onclick=reqVerify}
 
 /* v21: realtime, moderacja, udostępnianie, eksport danych */
 function rtOn(table,filter,fn){try{if(rtCh)db.removeChannel(rtCh);rtCh=db.channel('rt-'+table+'-'+Date.now()).on('postgres_changes',{event:'*',schema:'public',table,filter},()=>fn()).subscribe()}catch(e){}}
@@ -1003,6 +1042,7 @@ async function callGetMedia(mode){
 }
 async function startCall(mode='audio'){
  if(!needLogin())return;if(!peer||roomId)return toast('Połączenia są dostępne tylko w prywatnej rozmowie.');
+ if(localStorage.getItem('nx_calls_enabled')==='0')return toast('Połączenia głosowe / wideo są wyłączone w ustawieniach.');
  if(callState!=='idle')return toast('Masz już aktywne połączenie.');
  try{callId=crypto.randomUUID();callPeerId=peer;callMode=mode;callState='calling';callPendingIce=[];callRender();callCreatePeer();await callGetMedia(mode);const offer=await callPc.createOffer();await callPc.setLocalDescription(offer);await callSend('offer',{sdp:callPc.localDescription.toJSON(),mode});callRender();}
  catch(e){console.error(e);toast('Nie udało się rozpocząć połączenia: '+(e?.message||e));callReset();}
@@ -1020,7 +1060,7 @@ function initCallSignals(){if(!me)return;if(callChannel)db.removeChannel(callCha
 async function callHandleSignal(s){
  if(!s||s.receiver_id!==me?.id||blocked.includes(s.sender_id)||callSeenSignals.has(s.id))return;callSeenSignals.add(s.id);
  if(s.type==='offer'){
-  if(callState!=='idle'){await db.from('call_signals').insert({call_id:s.call_id,sender_id:me.id,receiver_id:s.sender_id,type:'reject',payload:{reason:'busy'}});return;}
+  if(callState!=='idle'||localStorage.getItem('nx_calls_enabled')==='0'){await db.from('call_signals').insert({call_id:s.call_id,sender_id:me.id,receiver_id:s.sender_id,type:'reject',payload:{reason:'busy'}});return;}
   callIncoming={id:s.call_id,peer:s.sender_id,mode:s.payload?.mode==='video'?'video':'audio',offer:s.payload?.sdp};callState='incoming';callShowIncoming();return;
  }
  if(s.type==='ice'&&s.payload?.candidate&&callIncoming?.id===s.call_id&&s.sender_id===callIncoming.peer){callIncomingIce.push(s.payload.candidate);return;}
@@ -1029,6 +1069,20 @@ async function callHandleSignal(s){
  if(s.type==='ice'&&s.payload?.candidate&&callPc){if(callPc.remoteDescription)await callPc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch(()=>{});else callPendingIce.push(s.payload.candidate);}
  if(s.type==='reject'){toast('Rozmówca odrzucił połączenie.');callReset();}
  if(s.type==='hangup'){toast('Rozmówca zakończył połączenie.');callReset();}
+}
+function openPushModal(){
+ const old=document.getElementById('nxPushM');if(old)old.remove();
+ const mode=localStorage.getItem('nx_push_style')||'discreet';
+ const perm=(typeof Notification!=='undefined'&&Notification.permission)||'default';
+ const statusText=perm==='granted'?'Powiadomienia są włączone w tej przeglądarce.':perm==='denied'?'Powiadomienia zablokowane w ustawieniach urządzenia.':'Otrzymuj powiadomienia, gdy nie korzystasz z NEXORA.';
+ const m=document.createElement('div');m.className='modal show';m.id='nxPushM';
+ m.innerHTML=`<div class="dialog" style="max-width:460px"><button class="close" type="button" id="nxPushX">✕</button><h2 style="margin-bottom:4px">🔔 Powiadomienia push</h2><div style="font-weight:700;font-size:14px;margin-top:8px">Nowe wiadomości PW</div><p style="margin:2px 0 0">${esc(statusText)}</p><div class="nx-push-card"><strong>📱 To urządzenie</strong><small>${perm==='denied'?'Powiadomienia zablokowane w ustawieniach urządzenia.':'Status powiadomień: '+esc(perm)}</small></div><button class="nx-push-btn" type="button" id="nxPushEnableNow">Włącz powiadomienia</button><div style="font-weight:700;font-size:14px;margin:16px 0 4px">Sposób wyświetlania</div><label class="nx-push-mode ${mode==='discreet'?'on':''}" data-m="discreet"><input type="radio" name="nxPushStyle" value="discreet" ${mode==='discreet'?'checked':''}> <strong>Dyskretne</strong><br><small>Masz nową prywatną wiadomość. Bez nicku i treści · domyślne</small></label><label class="nx-push-mode ${mode==='preview'?'on':''}" data-m="preview"><input type="radio" name="nxPushStyle" value="preview" ${mode==='preview'?'checked':''}> <strong>Z podglądem</strong><br><small>Kasia · Hej, jesteś? Nick, avatar i treść widoczne na ekranie</small></label></div>`;
+ document.body.appendChild(m);
+ const close=()=>m.remove();
+ $('nxPushX').onclick=close;
+ m.addEventListener('click',e=>{if(e.target===m)close()});
+ m.querySelectorAll('input[name="nxPushStyle"]').forEach(r=>r.onchange=()=>{localStorage.setItem('nx_push_style',r.value);m.querySelectorAll('.nx-push-mode').forEach(x=>x.classList.toggle('on',x.dataset.m===r.value));toast(r.value==='preview'?'Wybrano: Z podglądem.':'Wybrano: Dyskretne.')});
+ $('nxPushEnableNow').onclick=async()=>{await enablePush();openPushModal()};
 }
 async function enablePush(){
  if(!me)return toast('Najpierw zaloguj się do NEXORA.');
@@ -1069,216 +1123,196 @@ async function renderFeed(){setChat(false);html('<div class="empty">Ładowanie t
  if(error){html('<div class="notice">Nie udało się pobrać tablicy: '+esc(error.message)+'<br>Sprawdź SQL tablicy aktywności.</div>');return}
  const ids=(data||[]).map(x=>x.user_id);await prefetch(ids);
  const postIds=(data||[]).map(x=>x.id);let likes=[],comments=[];
- if(postIds.length){const [l,c]=await Promise.all([db.from('feed_post_likes').select('post_id,user_id').in('post_id',postIds),db.from('feed_comments').select('id,post_id,user_id,content,created_at').in('post_id',postIds).order('created_at',{ascending:true})]);
-  if(l.error||c.error){html('<div class="notice">Nie udało się pobrać polubień lub komentarzy: '+esc((l.error||c.error).message)+'</div>');return}likes=l.data||[];comments=c.data||[];await prefetch([...new Set(comments.map(x=>x.user_id))]);}
- const tabs=`<div class="feed-tabs"><button class="${feedMode==='all'?'on':''}" id="feedAll">🌐 Wszystkie wpisy</button><button class="${feedMode==='following'?'on':''}" id="feedFollowing">⭐ Obserwowani (${following.length})</button></div>`;
- const form=me?`<div class="feed-compose"><div class="eb">NEXORA • SPOŁECZNOŚĆ</div><h3 style="margin:7px 0 10px">Co u Ciebie?</h3><textarea class="field" id="feedText" maxlength="500" placeholder="Napisz coś do społeczności…"></textarea><div class="feed-tools"><input id="feedImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small class="muted">Zdjęcie: maks. 8 MB</small><button class="action" id="feedSend">Opublikuj wpis</button></div><small class="muted">Maksymalnie 500 znaków</small></div>`:`<div class="notice">Zaloguj się, aby publikować wpisy, polubienia i obserwować użytkowników.</div>`;
- const posts=(data||[]).map(x=>{const p=cache[x.user_id]?.p||{nickname:'Użytkownik'};const pl=likes.filter(z=>z.post_id===x.id),mine=!!me&&pl.some(z=>z.user_id===me.id),pc=comments.filter(z=>z.post_id===x.id),isFollowing=following.includes(x.user_id);
-  const image=x.image_url?`<img class="feed-post-media" src="${esc(x.image_url)}" alt="Zdjęcie we wpisie" onclick="window.open(this.src,'_blank')">`:'';
-  const commentHtml=pc.map(c=>{const cp=cache[c.user_id]?.p||{nickname:'Użytkownik'};return `<div class="feed-comment">${ava(cp)}<div class="feed-comment-body"><small><strong>${esc(cp.nickname||'Użytkownik')}</strong> · ${new Date(c.created_at).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})}</small>${fmt(c.content)}${me&&c.user_id===me.id?`<button class="ghost" style="padding:3px 7px;margin-top:5px;font-size:11px" onclick="deleteFeedComment('${c.id}')">Usuń</button>`:''}</div></div>`}).join('');
-  const follow=me&&x.user_id!==me.id?`<button class="feed-follow ${isFollowing?'on':''}" onclick="toggleFeedFollow('${x.user_id}')">${isFollowing?'✓ Obserwujesz':'＋ Obserwuj'}</button>`:'';
-  return `<article class="feed-post"><div class="feed-post-head">${ava(p)}<div class="meta"><strong>${esc(p.nickname||'Użytkownik')}</strong> ${bdg0(p)}<small>${new Date(x.created_at).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})}</small></div>${follow}${me&&x.user_id===me.id?`<button class="ghost" onclick="deleteFeedPost('${x.id}')">Usuń</button>`:''}</div><div class="feed-post-body">${fmt(x.content)}</div>${image}<div class="feed-post-actions"><div class="feed-actions-left"><button class="feed-like ${mine?'on':''}" onclick="toggleFeedLike('${x.id}')">${mine?'❤️':'🤍'} ${pl.length}</button><span class="muted">💬 ${pc.length} komentarzy</span></div><button onclick="reportFeedPost('${x.user_id}','${x.id}')">⚑ Zgłoś</button></div><div class="feed-comments">${commentHtml}${me?`<div class="feed-comment-form"><input class="field" id="fc-${x.id}" maxlength="500" placeholder="Dodaj komentarz…"><button class="ghost" onclick="addFeedComment('${x.id}')">Wyślij</button></div>`:''}</div></article>`}).join('');
- const empty=feedMode==='following'?'Nie ma jeszcze wpisów od obserwowanych osób. Obserwuj użytkowników, aby zobaczyć ich publikacje tutaj.':'Tablica jest jeszcze pusta. Opublikuj pierwszy wpis społeczności NEXORA.';
- html(`<div class="feed-wrap">${tabs}${form}${posts||`<div class="empty"><strong>Brak wpisów</strong>${empty}</div>`}</div>`);
- $('feedAll').onclick=()=>{feedMode='all';renderFeed()};$('feedFollowing').onclick=()=>{if(!needLogin())return;feedMode='following';renderFeed()};
- if(me){$('feedSend').onclick=publishFeedPost;$('feedText').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')publishFeedPost()})}
-}
-async function toggleFeedFollow(uid){if(!needLogin()||uid===me.id)return;const {data,error}=await db.from('feed_follows').select('follower_id').eq('follower_id',me.id).eq('following_id',uid).maybeSingle();if(error)return toast(error.message);const r=data?await db.from('feed_follows').delete().eq('follower_id',me.id).eq('following_id',uid):await db.from('feed_follows').insert({follower_id:me.id,following_id:uid});if(r.error)return toast(r.error.message);toast(data?'Przestajesz obserwować użytkownika.':'Dodano do obserwowanych.');renderFeed()}
-async function publishFeedPost(){if(!needLogin())return;const el=$('feedText'),file=$('feedImage')?.files?.[0],content=el?.value.trim()||'';if(!content&&!file)return toast('Dodaj tekst lub zdjęcie.');if(content.length>500)return toast('Maksymalnie 500 znaków.');if(file&&(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>8*1048576))return toast('Wybierz JPG, PNG, WebP lub GIF do 8 MB.');const b=$('feedSend');b.disabled=true;let image_url=null;
- try{if(file){const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type],path=me.id+'/'+crypto.randomUUID()+'.'+ext;const {error:u}=await db.storage.from('feed-media').upload(path,file,{upsert:false,contentType:file.type});if(u)throw u;image_url=db.storage.from('feed-media').getPublicUrl(path).data.publicUrl;}
-  const {error}=await db.from('feed_posts').insert({user_id:me.id,content:content||' ',image_url});if(error)throw error;toast('Wpis opublikowany.');renderFeed();
- }catch(e){toast('Nie udało się opublikować: '+e.message);if(file)b.disabled=false}}
-async function toggleFeedLike(id){if(!needLogin())return;const {data,error}=await db.from('feed_post_likes').select('id').eq('post_id',id).eq('user_id',me.id).maybeSingle();if(error)return toast(error.message);if(data){const r=await db.from('feed_post_likes').delete().eq('id',data.id);if(r.error)return toast(r.error.message)}else{const r=await db.from('feed_post_likes').insert({post_id:id,user_id:me.id});if(r.error)return toast(r.error.message);const {data:post}=await db.from('feed_posts').select('user_id').eq('id',id).maybeSingle();if(post?.user_id&&post.user_id!==me.id)await notify(post.user_id,'like',nick(me.id)+' polubił(a) Twój wpis.')}renderFeed()}
-async function addFeedComment(id){if(!needLogin())return;const el=$('fc-'+id),content=el?.value.trim();if(!content)return toast('Wpisz komentarz.');if(content.length>500)return toast('Maksymalnie 500 znaków.');const {error}=await db.from('feed_comments').insert({post_id:id,user_id:me.id,content});if(error)return toast(error.message);const {data:post}=await db.from('feed_posts').select('user_id').eq('id',id).maybeSingle();if(post?.user_id&&post.user_id!==me.id)await notify(post.user_id,'comment',nick(me.id)+' skomentował(a) Twój wpis.');renderFeed()}
-async function deleteFeedComment(id){if(!me||!confirm('Usunąć komentarz?'))return;const {error}=await db.from('feed_comments').delete().eq('id',id).eq('user_id',me.id);if(error)return toast(error.message);renderFeed()}
-async function deleteFeedPost(id){if(!me||!confirm('Usunąć ten wpis?'))return;const {error}=await db.from('feed_posts').delete().eq('id',id).eq('user_id',me.id);if(error)return toast(error.message);toast('Wpis usunięty.');renderFeed()}
-function reportFeedPost(uid,id){reportUser(uid,'Wpis na tablicy: '+id)}
+ if(postIds.length){const [lRes,cRes]=await Promise.all([db.from('feed_post_likes').select('post_id,user_id').in('post_id',postIds),db.from('feed_post_comments').select('id,post_id,user_id,content,created_at').in('post_id',postIds).order('created_at',{ascending:true}).limit(500)]);likes=lRes.data||[];comments=cRes.data||[];await prefetch(comments.map(c=>c.user_id))}
+ const likeMap={};likes.forEach(l=>{likeMap[l.post_id]=likeMap[l.post_id]||[];likeMap[l.post_id].push(l.user_id)});
+ const commMap={};comments.forEach(c=>{commMap[c.post_id]=commMap[c.post_id]||[];commMap[c.post_id].push(c)});
+ let h=`<div class="feed-wrap"><div class="feed-tabs"><button class="${feedMode==='all'?'on':''}" onclick="setFeedMode('all')">Wszystkie wpisy</button><button class="${feedMode==='following'?'on':''}" onclick="setFeedMode('following')">Obserwowani (${following.length})</button></div>`;
+ h+=`<div class="feed-compose"><h3>Nowy wpis</h3><textarea class="field" id="fpT" maxlength="1000" placeholder="Podziel się tym, co słychać…"></textarea><div class="feed-tools"><input class="field" id="fpI" type="url" placeholder="Link do zdjęcia (opcjonalnie)" style="min-width:160px"><input type="file" id="fpF" accept="image/*"><button class="action" id="fpB">Opublikuj</button></div></div>`;
+ if(!data?.length)h+=feedMode==='following'?'<div class="empty"><strong>Brak wpisów obserwowanych osób</strong>Obserwuj innych użytkowników na tablicy lub w profilach.</div>':'<div class="empty"><strong>Brak wpisów na tablicy</strong>Dodaj pierwszy wpis powyżej.</div>';
+ (data||[]).forEach(x=>{const p=cache[x.user_id]?.p||{};const mine=me&&x.user_id===me.id;const canDel=mine||isA||isM;const pLikes=likeMap[x.id]||[];const liked=me&&pLikes.includes(me.id);const pComms=commMap[x.id]||[];const isF=!mine&&following.includes(x.user_id);
+  h+=`<article class="feed-post"><div class="feed-post-head"><span onclick="openProfile('${x.user_id}')" style="cursor:pointer">${ava(p)}</span><div class="meta"><strong onclick="openProfile('${x.user_id}')" style="cursor:pointer">${esc(p.nickname||'Użytkownik')}</strong> ${gs(p)} ${bdg(p)}<small>${new Date(x.created_at).toLocaleString('pl-PL')}</small></div>${me&&!mine?`<button class="feed-follow ${isF?'on':''}" onclick="toggleFeedFollow('${x.user_id}')">${isF?'✓ Obserwujesz':'＋ Obserwuj'}</button>`:''}</div><div class="feed-post-body">${fmt(x.content||'')}</div>${x.image_url?`<img class="feed-post-media" src="${esc(x.image_url)}" alt="Zdjęcie we wpisie" onclick="window.open(this.src,'_blank','noopener')">`:''}<div class="feed-post-actions"><div class="feed-actions-left"><button class="feed-like ${liked?'on':''}" onclick="toggleFeedLike('${x.id}')">♥ ${pLikes.length}</button><button onclick="toggleFeedComments('${x.id}')">💬 ${pComms.length}</button></div>${canDel?`<button class="del" onclick="delFeedPost('${x.id}')">Usuń</button>`:''}</div><div class="feed-comments" id="fc-${x.id}">`+
+  pComms.map(c=>{const cp=cache[c.user_id]?.p||{};return `<div class="feed-comment"><span onclick="openProfile('${c.user_id}')" style="cursor:pointer">${ava(cp)}</span><div class="feed-comment-body"><small><strong onclick="openProfile('${c.user_id}')" style="cursor:pointer">${esc(cp.nickname||'Użytkownik')}</strong> · ${new Date(c.created_at).toLocaleString('pl-PL')}</small>${fmt(c.content||'')}</div></div>`).join('')+
+  `<div class="feed-comment-form"><input class="field" id="fci-${x.id}" maxlength="400" placeholder="Napisz komentarz…" onkeydown="if(event.key==='Enter')addFeedComment('${x.id}')"><button class="ghost" onclick="addFeedComment('${x.id}')">Wyślij</button></div></div></article>`});
+ h+='</div>';html(h);
+ $('fpB').onclick=createFeedPost;$('fpF').onchange=uploadFeedImage}
+function setFeedMode(m){feedMode=m;renderFeed()}
+async function toggleFeedFollow(targetId){if(!needLogin()||targetId===me.id)return;const {data:ex}=await db.from('feed_follows').select('follower_id').eq('follower_id',me.id).eq('following_id',targetId).maybeSingle();if(ex){const {error}=await db.from('feed_follows').delete().eq('follower_id',me.id).eq('following_id',targetId);if(error)return toast(error.message);toast('Przestałeś obserwować.')}else{const {error}=await db.from('feed_follows').insert({follower_id:me.id,following_id:targetId});if(error)return toast(error.message);toast('Obserwujesz użytkownika.')}renderFeed()}
+async function uploadFeedImage(e){const f=e.target.files[0];if(!f||!f.type.startsWith('image/'))return toast('Wybierz plik graficzny.');if(!needLogin())return;const path='feed/'+me.id+'/'+Date.now()+'.'+(f.type==='image/png'?'png':f.type==='image/webp'?'webp':'jpg');toast('Przesyłanie zdjęcia…');const {error}=await db.storage.from('avatars').upload(path,f,{upsert:false,contentType:f.type});if(error)return toast('Błąd przesyłania: '+error.message);$('fpI').value=db.storage.from('avatars').getPublicUrl(path).data.publicUrl;toast('Zdjęcie gotowe do wpisu.')}
+async function createFeedPost(){if(!needLogin())return;const c=$('fpT').value.trim();const img=$('fpI').value.trim();if(!c&&!img)return toast('Napisz tekst lub dodaj zdjęcie.');if(img&&!/^https:\/\//i.test(img))return toast('Link do zdjęcia musi zaczynać się od https://');const {error}=await db.from('feed_posts').insert({user_id:me.id,content:c,image_url:img||null});if(error)return toast(error.message);toast('Wpis opublikowany.');renderFeed()}
+async function delFeedPost(id){if(!confirm('Usunąć wpis?'))return;const {error}=await db.from('feed_posts').delete().eq('id',id);if(error)return toast(error.message);toast('Wpis usunięty.');renderFeed()}
+async function toggleFeedLike(postId){if(!needLogin())return;const {data:ex}=await db.from('feed_post_likes').select('post_id').eq('post_id',postId).eq('user_id',me.id).maybeSingle();if(ex){const {error}=await db.from('feed_post_likes').delete().eq('post_id',postId).eq('user_id',me.id);if(error)return toast(error.message)}else{const {error}=await db.from('feed_post_likes').insert({post_id:postId,user_id:me.id});if(error)return toast(error.message)}renderFeed()}
+function toggleFeedComments(postId){const el=$('fc-'+postId);if(!el)return;el.querySelector('input')?.focus()}
+async function addFeedComment(postId){if(!needLogin())return;const inp=$('fci-'+postId);const c=(inp?.value||'').trim();if(!c)return;const {error}=await db.from('feed_post_comments').insert({post_id:postId,user_id:me.id,content:c});if(error)return toast(error.message);renderFeed()}
 
-
-/* NEXORA — dodatkowe moduły społeczności */
-function extraShell(title, intro, inner){
- html(`<div class="panel"><div class="eb">NEXORA • SPOŁECZNOŚĆ</div><h2 style="margin:5px 0">${title}</h2><p class="muted">${intro}</p></div>${inner}`);
-}
+/* WIĘCEJ FUNKCJI: pytania/odpowiedzi, pojedynki na wiedzę, ankiety, wydarzenia */
+let extTab='qa',extInFlight=false,extReloadQueued=false;
+async function reExtras(){if(extInFlight){extReloadQueued=true;return}extInFlight=true;try{await renderExtras()}finally{extInFlight=false;if(extReloadQueued){extReloadQueued=false;reExtras()}}}
 async function renderExtras(){
  if(!needLogin())return;
- const [av,topic,events,polls,anns,qs,duels]=await Promise.all([
-  db.from('nexora_user_availability').select('is_available,status_text').eq('user_id',me.id).maybeSingle(),
-  db.from('nexora_daily_topics').select('topic,topic_date').eq('topic_date',new Date().toISOString().slice(0,10)).maybeSingle(),
-  db.from('nexora_events').select('id,title,description,starts_at,user_id').gte('starts_at',new Date().toISOString()).order('starts_at').limit(8),
-  db.from('nexora_polls').select('id,question,created_at,user_id').eq('is_active',true).order('created_at',{ascending:false}).limit(8),
-  db.from('nexora_announcements').select('id,title,body,created_at,user_id').order('created_at',{ascending:false}).limit(8),
-  db.from('nexora_anon_questions').select('id,question,answer,created_at').order('created_at',{ascending:false}).limit(8),
-  db.from('nexora_quiz_duels').select('id,question,options,status,created_at,challenger_id,opponent_id,winner_id').in('status',['open','active']).order('created_at',{ascending:false}).limit(12)
+ setChat(false);
+ html('<div class="empty">Ładowanie…</div>');
+ const [qaRes,duelsRes,pollsRes,evRes]=await Promise.all([
+  db.from('nexora_questions').select('*').order('created_at',{ascending:false}).limit(40),
+  db.from('nexora_quiz_duels').select('*').order('created_at',{ascending:false}).limit(40),
+  db.from('nexora_polls').select('*').order('created_at',{ascending:false}).limit(40),
+  db.from('nexora_events').select('*').order('starts_at',{ascending:true}).limit(40)
  ]);
- let dl=duels.data;if(duels.error){const r2=await db.from('nexora_quiz_duels').select('id,question,options,status,created_at,challenger_id,opponent_id').in('status',['open','active']).order('created_at',{ascending:false}).limit(12);dl=r2.data}
- dl=(dl||[]).filter(d=>!d.winner_id||d.challenger_id===me.id||d.opponent_id===me.id);
- const avQ=await db.from('nexora_user_availability').select('user_id,status_text,updated_at').eq('is_available',true).gte('updated_at',new Date(Date.now()-6*3600e3).toISOString()).neq('user_id',me.id).order('updated_at',{ascending:false}).limit(12);
- const avList=(avQ.data||[]).filter(x=>!blocked.includes(x.user_id));
- await prefetch([...new Set([...avList.map(x=>x.user_id),...dl.flatMap(d=>[d.challenger_id,d.opponent_id,d.winner_id]).filter(Boolean)])]);
- const nm=id=>esc(cache[id]?.p?.nickname||'ktoś');
- const duelRow=d=>{const mc=d.challenger_id===me.id,mo=d.opponent_id===me.id,q=`<strong>${esc(d.question)}</strong>`;
-  if(d.winner_id)return `<div class="person"><div style="flex:1">${q}<small>🏁 Wygrywa: ${d.winner_id===me.id?'Ty':nm(d.winner_id)}</small></div></div>`;
-  if(d.status==='open')return `<div class="person"><div style="flex:1">${q}<small>Czeka na przeciwnika (${mc?'Twoje wyzwanie':nm(d.challenger_id)})</small></div>${mc?'':`<button class="action" onclick="joinNxDuel('${d.id}')">Dołącz</button>`}</div>`;
-  if(mo)return `<div class="person"><div style="flex:1">${q}<small>Twoja kolej!</small></div><button class="action" onclick="answerNxDuel('${d.id}')">Odpowiedz</button></div>`;
-  return `<div class="person"><div style="flex:1">${q}<small>${mc?'Przeciwnik odpowiada…':'Pojedynek w toku'}</small></div></div>`};
- const stR=await db.rpc('nexora_touch_streak'),streak=stR.error?null:stR.data,rfR=await db.rpc('nexora_my_referrals'),refN=rfR.error?null:(rfR.data||0);
- const wkQ=await db.from('nexora_quiz_duels').select('winner_id').not('winner_id','is',null).gte('created_at',new Date(Date.now()-7*864e5).toISOString()).limit(500),wins={};(wkQ.data||[]).forEach(x=>wins[x.winner_id]=(wins[x.winner_id]||0)+1);
- const top=Object.entries(wins).sort((a,b)=>b[1]-a[1]).slice(0,5);await prefetch(top.map(x=>x[0]));
- const statR=isA?await db.rpc('nexora_stats'):null,stat=statR&&!statR.error?statR.data:null;
- const qIds=(qs.data||[]).map(q=>q.id),ansQ=qIds.length?await db.from('nexora_anon_answers_v').select('id,question_id,content,signed_nick,created_at,mine').in('question_id',qIds).order('created_at',{ascending:true}):{data:[],error:null},ansOk=!ansQ.error;
- const ansBy={};(ansQ.data||[]).forEach(a=>{(ansBy[a.question_id]||(ansBy[a.question_id]=[])).push(a)});
- const cards=[
-  ['📢','Ogłoszenia','Publikuj krótkie informacje','announcements'],
-  ['🗳️','Ankiety','Twórz głosowania i oddawaj głosy','polls'],
-  ['📅','Wydarzenia','Zaplanuj spotkanie społeczności','events'],
-  ['❔','Pytania anonimowe','Zadaj pytanie bez nicku w widoku','questions'],
-  ['⚔️','Pojedynki quizowe','Wyzwij użytkownika na quiz','duels'],
-  ['💬','Szukam rozmowy','Pokaż, że chcesz porozmawiać','availability'],
-  ['🌙','Wygląd','Przełącz jasny i ciemny motyw','theme'],
-  ['🎯','Temat dnia','Wspólny temat do rozmowy','topic']
- ];
- extraShell('✨ Więcej w NEXORA','Dodatkowe funkcje społecznościowe.',`
- <div class="cards">${cards.map(c=>`<button class="room" data-extra="${c[3]}"><div class="rb">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p></button>`).join('')}</div>
- <div class="panel" style="margin-top:12px"><h3>🔥 Twoja seria i zaproszenia</h3>${streak?`<p>🔥 <b>${streak.streak}</b> ${streak.streak===1?'dzień':'dni'} z rzędu · rekord: ${streak.best}</p>`:'<p class="muted">Wchodź codziennie, żeby budować serię.</p>'}${refN!=null?`<p>👥 Zaproszone osoby: <b>${refN}</b></p>`:''}<button class="action" onclick="invite()">🔗 Zaproś znajomych</button></div>
- <div class="panel" style="margin-top:12px"><h3>🏆 Ranking tygodnia</h3>${top.map(([id,n],i)=>`<div class="person"><strong>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</strong><div style="flex:1">${nm(id)}</div><b>${n} wygr.</b></div>`).join('')||'<p class="muted">Wygraj pojedynek quizowy, żeby trafić do rankingu.</p>'}</div>
- ${stat?`<div class="panel" style="margin-top:12px"><h3>📊 Statystyki (admin)</h3><p>Użytkownicy: <b>${stat.users}</b> · nowi (7 dni): <b>${stat.new_7d}</b></p><p>Aktywni (24 h): <b>${stat.active_24h}</b></p><p>Wiadomości (24 h): <b>${stat.msgs_24h}</b> · prywatne: <b>${stat.dms_24h}</b></p></div>`:''}
- <div class="panel" style="margin-top:12px"><h3>💬 Chętni do rozmowy teraz</h3>${avList.map(x=>{const p=cache[x.user_id]?.p;if(!p)return'';return `<div class="person"><div class="av2">${ava(p)}<i class="dot ${online(p)?'on':''}"></i></div><div style="flex:1;min-width:0"><strong>${esc(p.nickname)}</strong> ${gs(p)}<small style="display:block">${esc(x.status_text||'Szukam rozmowy')}</small></div><button class="action" onclick="openDM('${x.user_id}')">Napisz</button></div>`}).join('')||'<p class="muted">Nikt nie ma teraz włączonego statusu. Włącz swój poniżej i zacznij pierwszy!</p>'}</div>
- <div class="panel" style="margin-top:12px"><h3>📣 Twoja dostępność</h3><label class="gtoggle"><span>Jestem otwarty/a na rozmowę</span><input id="nxAvailable" type="checkbox" ${av.data?.is_available?'checked':''}></label><input id="nxAvailableText" class="field" maxlength="80" value="${esc(av.data?.status_text||'Szukam rozmowy')}" placeholder="Krótki status"><button class="action" id="nxSaveAvailable">Zapisz status</button></div>
- <div class="panel" style="margin-top:12px"><h3>🎯 Temat dnia</h3><p>${topic.data?esc(topic.data.topic):'Temat na dziś nie został jeszcze dodany.'}</p><button class="ghost" id="nxSetTopic">Dodaj temat dnia</button></div>
- <div class="panel" style="margin-top:12px"><h3>📅 Najbliższe wydarzenia</h3>${(events.data||[]).map(e=>`<div class="person"><div style="flex:1"><strong>${esc(e.title)}</strong><small>${new Date(e.starts_at).toLocaleString('pl-PL')}</small><span>${esc(e.description||'')}</span></div>${e.user_id===me.id||isA?`<button class="ghost" onclick="delNx('nexora_events','${e.id}','wydarzenie')">🗑</button>`:''}</div>`).join('')||'<p class="muted">Brak zaplanowanych wydarzeń.</p>'}</div>
- <div class="panel" style="margin-top:12px"><h3>🗳️ Aktywne ankiety</h3>${(polls.data||[]).map(p=>`<div class="person"><strong>${esc(p.question)}</strong><button class="action" onclick="openNxPoll('${p.id}')">Głosuj / wyniki</button></div>`).join('')||'<p class="muted">Brak aktywnych ankiet.</p>'}</div>
- <div class="panel" style="margin-top:12px"><h3>📢 Ostatnie ogłoszenia</h3>${(anns.data||[]).map(a=>`<div class="person"><div style="flex:1"><strong>${esc(a.title)}</strong><p>${esc(a.body)}</p><small>${new Date(a.created_at).toLocaleString('pl-PL')}</small></div>${a.user_id===me.id||isA?`<button class="ghost" onclick="delNx('nexora_announcements','${a.id}','ogłoszenie')">🗑</button>`:''}</div>`).join('')||'<p class="muted">Brak ogłoszeń.</p>'}</div>
- <div class="panel" style="margin-top:12px"><h3>❔ Pytania anonimowe</h3>${(qs.data||[]).map(q=>{const al=ansBy[q.id]||[];return `<div class="qa"><strong>${esc(q.question)}</strong>${q.answer?`<p>${esc(q.answer)}</p>`:''}<div class="qans">${al.map(a=>`<div class="qa-a"><b class="${a.signed_nick?'':'anon'}">${a.signed_nick?esc(a.signed_nick):'Anonim'}</b><span>${esc(a.content)}</span><small>${new Date(a.created_at).toLocaleString('pl-PL')}</small>${a.mine||isA?`<button class="qdel" title="Usuń odpowiedź" onclick="delQA('${a.id}')">🗑</button>`:''}</div>`).join('')}</div>${!al.length&&!q.answer?'<small class="muted">Nikt jeszcze nie odpowiedział.</small>':''}${ansOk?`<div><button class="ghost" onclick="openQA('${q.id}')">💬 Odpowiedz</button></div><div class="qform" id="qf-${q.id}" hidden><textarea class="field" id="qt-${q.id}" maxlength="500" placeholder="Twoja odpowiedź (widoczna dla wszystkich)…"></textarea><label><input type="checkbox" id="qn-${q.id}"> Podpisz moim nickiem</label><button class="action" onclick="sendQA('${q.id}')">Opublikuj odpowiedź</button></div>`:''}</div>`}).join('')||'<p class="muted">Brak pytań.</p>'}</div>
- <div class="panel" style="margin-top:12px"><h3>⚔️ Pojedynki quizowe</h3><button class="ghost" onclick="quickDuel()" style="margin-bottom:8px">🎲 Losowe pytanie z banku</button>${dl.map(duelRow).join('')||'<p class="muted">Brak otwartych pojedynków. Wyzwij kogoś!</p>'}</div>`);
- $('nxAvailable').onchange=()=>{};
- $('nxSaveAvailable').onclick=saveNxAvailability;
- $('nxSetTopic').onclick=addNxTopic;
- document.querySelectorAll('[data-extra]').forEach(b=>b.onclick=()=>openNxExtra(b.dataset.extra));
+ const qa=(qaRes.data||[]).filter(x=>!blocked.includes(x.user_id));
+ const duels=(duelsRes.data||[]).filter(x=>!blocked.includes(x.challenger_id)&&(!x.opponent_id||!blocked.includes(x.opponent_id)));
+ const polls=(pollsRes.data||[]).filter(x=>!blocked.includes(x.user_id));
+ const events=(evRes.data||[]).filter(x=>!blocked.includes(x.user_id));
+ const qIds=qa.map(x=>x.id);
+ let answers=[];
+ if(qIds.length){const aRes=await db.from('nexora_answers').select('*').in('question_id',qIds).order('created_at',{ascending:true}).limit(300);answers=(aRes.data||[]).filter(x=>!blocked.includes(x.user_id))}
+ const dIds=duels.map(x=>x.id);
+ let dAns=[];
+ if(dIds.length){const daRes=await db.from('nexora_quiz_answers').select('*').in('duel_id',dIds).limit(300);dAns=daRes.data||[]}
+ const pIds=polls.map(x=>x.id);
+ let pVotes=[];
+ if(pIds.length){const pvRes=await db.from('nexora_poll_votes').select('*').in('poll_id',pIds).limit(500);pVotes=pvRes.data||[]}
+ const eIds=events.map(x=>x.id);
+ let eRsvp=[];
+ if(eIds.length){const erRes=await db.from('nexora_event_rsvp').select('*').in('event_id',eIds).limit(500);eRsvp=erRes.data||[]}
+ await prefetch([
+  ...qa.map(x=>x.user_id),...answers.map(x=>x.user_id),
+  ...duels.flatMap(x=>[x.challenger_id,x.opponent_id]),
+  ...polls.map(x=>x.user_id),...events.map(x=>x.user_id)
+ ]);
+ let h=`<div class="tabs2" style="margin-bottom:14px">
+  <button class="${extTab==='qa'?'on':''}" onclick="extTab='qa';reExtras()">❓ Pytania (${qa.length})</button>
+  <button class="${extTab==='duels'?'on':''}" onclick="extTab='duels';reExtras()">⚔️ Pojedynki (${duels.length})</button>
+  <button class="${extTab==='polls'?'on':''}" onclick="extTab='polls';reExtras()">📊 Ankiety (${polls.length})</button>
+  <button class="${extTab==='events'?'on':''}" onclick="extTab='events';reExtras()">📅 Wydarzenia (${events.length})</button>
+ </div>`;
+
+ if(extTab==='qa'){
+  h+=`<div class="panel"><h3>Zadaj pytanie społeczności</h3><textarea class="field" id="nxQText" maxlength="400" placeholder="Np. Jaki jest Twój ulubiony sposób na spędzenie wieczoru?"></textarea><div class="row" style="margin-top:8px"><button class="action" id="nxQAdd">Opublikuj pytanie</button></div></div>`;
+  if(!qa.length)h+='<div class="empty">Brak pytań. Zadaj pierwsze!</div>';
+  qa.forEach(q=>{
+   const qA=answers.filter(a=>String(a.question_id)===String(q.id));
+   const p=cache[q.user_id]?.p||{};
+   const canDelQ=me&&(q.user_id===me.id||isA||isM);
+   h+=`<div class="panel qa" style="margin-top:10px"><strong>${esc(q.question||q.content||'')}</strong><small class="muted">${esc(p.nickname||'Użytkownik')} · ${new Date(q.created_at).toLocaleString('pl-PL')}${canDelQ?` · <button class="danger" style="padding:2px 7px;font-size:11px" onclick="delQuestion('${q.id}')">Usuń</button>`:''}</small>`;
+   h+=`<div class="qans">`+qA.map(a=>{
+    const ap=cache[a.user_id]?.p||{};
+    const isAnon=!a.user_id||a.is_anonymous||a.signed===false;
+    const canDelA=me&&(a.user_id===me.id||isA||isM);
+    return `<div class="qa-a"><b class="${isAnon?'anon':''}">${isAnon?'Anonim':esc(ap.nickname||'Użytkownik')}</b><span>${esc(a.content||a.answer||'')}</span><small>${new Date(a.created_at).toLocaleString('pl-PL')}</small>${canDelA?`<button class="qdel" title="Usuń" onclick="delQA('${a.id}')">🗑</button>`:''}</div>`;
+   }).join('')+`</div>`;
+   h+=`<div class="row" style="margin-top:6px"><button class="ghost" onclick="openQA('${q.id}')">Odpowiedz</button></div>`;
+   h+=`<div class="qform" id="qf-${q.id}" hidden><textarea class="field" id="qt-${q.id}" maxlength="500" placeholder="Twoja odpowiedź…"></textarea><label><input type="checkbox" id="qn-${q.id}"> Podpisz moim nickiem</label><div class="row"><button class="action" onclick="sendQA('${q.id}')">Wyślij odpowiedź</button><button class="ghost" onclick="openQA('${q.id}')">Anuluj</button></div></div></div>`;
+  });
+ } else if(extTab==='duels'){
+  h+=`<div class="panel"><h3>Utwórz pojedynek na wiedzę</h3>
+   <label class="nxl">Pytanie<input class="field" id="nxDQ" maxlength="200" placeholder="Np. Ile wynosi pierwiastek ze 144?"></label>
+   <label class="nxl">Opcja A<input class="field" id="nxDA0" maxlength="100" placeholder="Odpowiedź 1"></label>
+   <label class="nxl">Opcja B<input class="field" id="nxDA1" maxlength="100" placeholder="Odpowiedź 2"></label>
+   <label class="nxl">Opcja C<input class="field" id="nxDA2" maxlength="100" placeholder="Odpowiedź 3"></label>
+   <label class="nxl">Poprawna odpowiedź<select class="field" id="nxDC"><option value="0">Opcja A</option><option value="1">Opcja B</option><option value="2">Opcja C</option></select></label>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="action" id="nxDCreate">Utwórz pojedynek</button><button class="ghost" id="nxDQuick">🎲 Losowe z banku pytań</button></div></div>`;
+  if(!duels.length)h+='<div class="empty">Brak pojedynków. Utwórz pierwszy!</div>';
+  duels.forEach(d=>{
+   const opts=Array.isArray(d.options)?d.options:[];
+   const myAns=dAns.find(x=>x.duel_id===d.id&&x.user_id===me.id);
+   const chP=cache[d.challenger_id]?.p||{};
+   const canDelD=me&&(d.challenger_id===me.id||isA||isM);
+   h+=`<div class="panel" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>⚔️ ${esc(d.question)}</strong>${canDelD?`<button class="danger" style="padding:4px 9px;font-size:12px" onclick="delDuel('${d.id}')">Usuń</button>`:''}</div><small class="muted">Wyzwanie od: ${esc(chP.nickname||'Użytkownik')}</small>`;
+   if(myAns){
+    const ok=Number(myAns.chosen_index)===Number(d.correct_index);
+    h+=`<div class="notice" style="margin-top:10px">${ok?'✅ Dobra odpowiedź!':'❌ Zła odpowiedź.'} Poprawna: <b>${esc(opts[d.correct_index]||'')}</b></div>`;
+   }else{
+    h+=`<div class="nxopts">`+opts.map((o,idx)=>`<button class="ghost nxo" onclick="answerDuel('${d.id}',${idx})">${esc(o)}</button>`).join('')+`</div>`;
+   }
+   h+=`</div>`;
+  });
+ } else if(extTab==='polls'){
+  h+=`<div class="panel"><h3>Nowa ankieta</h3>
+   <label class="nxl">Pytanie ankiety<input class="field" id="nxPQ" maxlength="200" placeholder="Np. Jaki pokój otworzyć jako kolejny?"></label>
+   <label class="nxl">Opcja 1<input class="field" id="nxPO0" maxlength="100" placeholder="Pierwsza opcja"></label>
+   <label class="nxl">Opcja 2<input class="field" id="nxPO1" maxlength="100" placeholder="Druga opcja"></label>
+   <label class="nxl">Opcja 3 (opcjonalnie)<input class="field" id="nxPO2" maxlength="100" placeholder="Trzecia opcja"></label>
+   <div class="row" style="margin-top:10px"><button class="action" id="nxPCreate">Opublikuj ankietę</button></div></div>`;
+  if(!polls.length)h+='<div class="empty">Brak ankiet. Dodaj pierwszą!</div>';
+  polls.forEach(pl=>{
+   const opts=Array.isArray(pl.options)?pl.options:[];
+   const votes=pVotes.filter(v=>v.poll_id===pl.id);
+   const myV=votes.find(v=>v.user_id===me.id);
+   const total=votes.length||1;
+   const auP=cache[pl.user_id]?.p||{};
+   const canDelP=me&&(pl.user_id===me.id||isA||isM);
+   h+=`<div class="panel" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>📊 ${esc(pl.question)}</strong>${canDelP?`<button class="danger" style="padding:4px 9px;font-size:12px" onclick="delPoll('${pl.id}')">Usuń</button>`:''}</div><small class="muted">Autor: ${esc(auP.nickname||'Użytkownik')} · Głosów: ${votes.length}</small>`;
+   if(myV){
+    h+=opts.map((o,i)=>{const cnt=votes.filter(v=>Number(v.option_index)===i).length;const pct=Math.round(cnt/total*100);return `<div class="nxbar"><div class="nxbar-f" style="width:${pct}%"></div><span>${esc(o)}${Number(myV.option_index)===i?' ✓':''}</span><b>${cnt} (${pct}%)</b></div>`}).join('');
+   }else{
+    h+=`<div class="nxopts">`+opts.map((o,i)=>`<button class="ghost nxo" onclick="votePoll('${pl.id}',${i})">${esc(o)}</button>`).join('')+`</div>`;
+   }
+   h+=`</div>`;
+  });
+ } else if(extTab==='events'){
+  h+=`<div class="panel"><h3>Dodaj wydarzenie</h3>
+   <label class="nxl">Tytuł wydarzenia<input class="field" id="nxET" maxlength="140" placeholder="Np. Wieczór gier i luźnych rozmów"></label>
+   <label class="nxl">Data i godzina rozpoczęcia<input class="field" id="nxED" type="datetime-local"></label>
+   <label class="nxl">Opis (opcjonalnie)<textarea class="field" id="nxEB" maxlength="400" placeholder="Szczegóły wydarzenia…"></textarea></label>
+   <div class="row" style="margin-top:10px"><button class="action" id="nxECreate">Dodaj wydarzenie</button></div></div>`;
+  if(!events.length)h+='<div class="empty">Brak zaplanowanych wydarzeń.</div>';
+  events.forEach(ev=>{
+   const rsvps=eRsvp.filter(r=>r.event_id===ev.id);
+   const going=rsvps.some(r=>r.user_id===me.id);
+   const host=cache[ev.user_id]?.p||{};
+   const canDelE=me&&(ev.user_id===me.id||isA||isM);
+   h+=`<div class="panel" style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>📅 ${esc(ev.title)}</strong>${canDelE?`<button class="danger" style="padding:4px 9px;font-size:12px" onclick="delEvent('${ev.id}')">Usuń</button>`:''}</div><small class="muted">Kiedy: ${new Date(ev.starts_at).toLocaleString('pl-PL')} · Organizator: ${esc(host.nickname||'Użytkownik')} · Weźmie udział: ${rsvps.length}</small>${ev.description?`<p style="margin:8px 0 10px;white-space:pre-wrap">${esc(ev.description)}</p>`:''}<div class="row" style="margin-top:8px"><button class="${going?'ghost':'action'}" onclick="toggleRsvp('${ev.id}',${going})">${going?'✓ Wezmę udział':'Wezmę udział'}</button></div></div>`;
+  });
+ }
+ html(h);
+ if($('nxQAdd'))$('nxQAdd').onclick=async()=>{const t=$('nxQText').value.trim();if(t.length<3)return toast('Wpisz treść pytania (min. 3 znaki).');const {error}=await db.from('nexora_questions').insert({user_id:me.id,question:t,content:t});if(error)return toast(error.message);toast('Pytanie opublikowane.');reExtras()};
+ if($('nxDCreate'))$('nxDCreate').onclick=async()=>{const q=$('nxDQ').value.trim();const o=[$('nxDA0').value.trim(),$('nxDA1').value.trim(),$('nxDA2').value.trim()].filter(Boolean);const ci=parseInt($('nxDC').value,10)||0;if(!q||o.length<2)return toast('Podaj pytanie i minimum 2 opcje.');const {error}=await db.from('nexora_quiz_duels').insert({challenger_id:me.id,question:q,options:o,correct_index:Math.min(ci,o.length-1)});if(error)return toast(error.message);toast('Pojedynek utworzony.');reExtras()};
+ if($('nxDQuick'))$('nxDQuick').onclick=quickDuel;
+ if($('nxPCreate'))$('nxPCreate').onclick=async()=>{const q=$('nxPQ').value.trim();const o=[$('nxPO0').value.trim(),$('nxPO1').value.trim(),$('nxPO2').value.trim()].filter(Boolean);if(!q||o.length<2)return toast('Podaj pytanie ankiety i minimum 2 opcje.');const {error}=await db.from('nexora_polls').insert({user_id:me.id,question:q,options:o});if(error)return toast(error.message);toast('Ankieta opublikowana.');reExtras()};
+ if($('nxECreate'))$('nxECreate').onclick=async()=>{const t=$('nxET').value.trim();const d=$('nxED').value;const b=$('nxEB').value.trim();if(!t||!d)return toast('Podaj tytuł i datę wydarzenia.');const {error}=await db.from('nexora_events').insert({user_id:me.id,title:t,starts_at:new Date(d).toISOString(),description:b});if(error)return toast(error.message);toast('Wydarzenie dodane.');reExtras()};
 }
-async function saveNxAvailability(){
- const row={user_id:me.id,is_available:$('nxAvailable').checked,status_text:$('nxAvailableText').value.trim()||'Szukam rozmowy',updated_at:new Date().toISOString()};
- const {error}=await db.from('nexora_user_availability').upsert(row,{onConflict:'user_id'});
- if(error)return toast(error.message);toast('Zapisano status dostępności.');renderExtras();
-}
-/* ===== NEXORA: formularze i funkcje społecznościowe ===== */
-function nxForm(title,fields,btn,onSubmit){
- document.getElementById('nxM')?.remove();
- const m=document.createElement('div');m.className='modal show';m.id='nxM';
- m.innerHTML=`<div class="dialog"><button class="close" type="button" aria-label="Zamknij">✕</button><h2>${esc(title)}</h2>${fields.map(f=>`<label class="nxl"><span>${esc(f.label)}</span>${f.type==='textarea'?`<textarea class="field" data-k="${f.k}" maxlength="${f.max||500}" placeholder="${esc(f.ph||'')}" rows="${f.rows||4}">${esc(f.value||'')}</textarea>`:`<input class="field" data-k="${f.k}" type="${f.type||'text'}" maxlength="${f.max||200}" placeholder="${esc(f.ph||'')}" value="${esc(f.value||'')}"${f.min!=null?` min="${f.min}"`:''}${f.maxn!=null?` max="${f.maxn}"`:''}>`}</label>`).join('')}<button class="action" type="button" id="nxFs">${esc(btn)}</button></div>`;
- document.body.appendChild(m);const close=()=>m.remove();
- m.querySelector('.close').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
- $('nxFs').onclick=async()=>{const v={};m.querySelectorAll('[data-k]').forEach(i=>v[i.dataset.k]=i.value.trim());const bt=$('nxFs');bt.disabled=true;let r;try{r=await onSubmit(v)}catch(e){r=e.message||'Coś poszło nie tak.'}bt.disabled=false;if(r)return toast(r);close()};
- m.querySelector('[data-k]')?.focus()}
-function nxChoice(title,intro,opts,onPick){
- document.getElementById('nxM')?.remove();
- const m=document.createElement('div');m.className='modal show';m.id='nxM';
- m.innerHTML=`<div class="dialog"><button class="close" type="button" aria-label="Zamknij">✕</button><h2>${esc(title)}</h2>${intro?`<p class="muted">${esc(intro)}</p>`:''}<div class="nxopts">${opts.map((o,i)=>`<button class="ghost nxo" type="button" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>`;
- document.body.appendChild(m);const close=()=>m.remove();
- m.querySelector('.close').onclick=close;m.addEventListener('click',e=>{if(e.target===m)close()});
- m.querySelectorAll('.nxo').forEach(b=>b.onclick=async()=>{m.querySelectorAll('.nxo').forEach(x=>x.disabled=true);close();await onPick(Number(b.dataset.i))})}
-function nxInfo(title,html){document.getElementById('nxM')?.remove();const m=document.createElement('div');m.className='modal show';m.id='nxM';m.innerHTML=`<div class="dialog"><button class="close" type="button" aria-label="Zamknij">✕</button><h2>${esc(title)}</h2>${html}</div>`;document.body.appendChild(m);m.querySelector('.close').onclick=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)m.remove()})}
-const nxLines=t=>String(t||'').split(/\n|\|/).map(x=>x.trim()).filter(Boolean);
-async function reExtras(){const sc=document.querySelector('.content'),y=sc?sc.scrollTop:0,w=window.scrollY;await renderExtras();const c=document.querySelector('.content');if(c)c.scrollTop=y;window.scrollTo(0,w)}
-async function saveNxAvailability(){
- const row={user_id:me.id,is_available:$('nxAvailable').checked,status_text:$('nxAvailableText').value.trim().slice(0,80)||'Szukam rozmowy',updated_at:new Date().toISOString()};
- const {error}=await db.from('nexora_user_availability').upsert(row,{onConflict:'user_id'});
- if(error)return toast(error.message);toast(row.is_available?'Pokazujesz, że chcesz pogadać 💬':'Status zapisany.');reExtras()}
-function addNxTopic(){nxForm('🎯 Temat dnia',[{k:'t',label:'Temat rozmowy na dziś',max:300,ph:'np. Ulubiony film na wieczór?'}],'Zapisz temat',async v=>{
- if(v.t.length<3)return 'Temat jest za krótki.';
- const {error}=await db.from('nexora_daily_topics').upsert({topic_date:new Date().toISOString().slice(0,10),topic:v.t,created_by:me.id},{onConflict:'topic_date'});
- if(error)return error.message;toast('Zapisano temat dnia.');reExtras()})}
-async function delNx(table,id,what){if(!confirm('Usunąć '+what+'?'))return;const {error}=await db.from(table).delete().eq('id',id);if(error)return toast(error.message);toast('Usunięto.');reExtras()}
-async function openNxExtra(which){
- if(which==='theme'){const light=document.documentElement.classList.toggle('light');try{localStorage.setItem('nx_light',light?'1':'0')}catch(e){}toast(light?'Włączono jasny motyw.':'Włączono ciemny motyw.');return}
- if(which==='availability'){document.getElementById('nxAvailable')?.scrollIntoView({behavior:'smooth',block:'center'});return}
- if(which==='topic')return addNxTopic();
- if(which==='announcements')return nxForm('📢 Nowe ogłoszenie',[{k:'title',label:'Tytuł (3–100 znaków)',max:100},{k:'body',label:'Treść (3–2000 znaków)',type:'textarea',max:2000,rows:5}],'Opublikuj',async v=>{
-  if(v.title.length<3||v.body.length<3)return 'Tytuł i treść muszą mieć min. 3 znaki.';
-  const {error}=await db.from('nexora_announcements').insert({user_id:me.id,title:v.title,body:v.body});if(error)return error.message;toast('Dodano ogłoszenie.');reExtras()});
- if(which==='polls')return nxForm('🗳️ Nowa ankieta',[{k:'q',label:'Pytanie',max:200},{k:'o',label:'Odpowiedzi — każda w nowej linii (2–6)',type:'textarea',max:400,rows:5,ph:'Tak\nNie\nZależy'}],'Utwórz ankietę',async v=>{
-  const vals=nxLines(v.o).slice(0,6);if(v.q.length<3)return 'Pytanie jest za krótkie.';if(vals.length<2)return 'Potrzebne są co najmniej 2 odpowiedzi.';
-  const {data,error}=await db.from('nexora_polls').insert({user_id:me.id,question:v.q}).select('id').single();if(error)return error.message;
-  const {error:oe}=await db.from('nexora_poll_options').insert(vals.map(option_text=>({poll_id:data.id,option_text})));
-  if(oe){await db.from('nexora_polls').delete().eq('id',data.id);return oe.message}toast('Utworzono ankietę.');reExtras()});
- if(which==='events')return nxForm('📅 Nowe wydarzenie',[{k:'t',label:'Nazwa (3–100 znaków)',max:100},{k:'d',label:'Opis (opcjonalnie)',type:'textarea',max:500,rows:3},{k:'w',label:'Kiedy',type:'datetime-local'}],'Dodaj wydarzenie',async v=>{
-  if(v.t.length<3)return 'Nazwa jest za krótka.';const dt=new Date(v.w);if(!v.w||isNaN(dt))return 'Wybierz datę i godzinę.';if(dt<new Date())return 'Data musi być w przyszłości.';
-  const {error}=await db.from('nexora_events').insert({user_id:me.id,title:v.t,description:v.d,starts_at:dt.toISOString()});if(error)return error.message;toast('Dodano wydarzenie.');reExtras()});
- if(which==='questions')return nxForm('❔ Anonimowe pytanie',[{k:'q',label:'Twoje pytanie (nikt nie zobaczy, że to Ty)',type:'textarea',max:300,rows:3}],'Zadaj pytanie',async v=>{
-  if(v.q.length<3)return 'Pytanie jest za krótkie.';const {error}=await db.from('nexora_anon_questions').insert({user_id:me.id,question:v.q});if(error)return error.message;toast('Pytanie dodane.');reExtras()});
- if(which==='duels')return nxForm('⚔️ Nowy pojedynek quizowy',[{k:'q',label:'Pytanie (min. 5 znaków)',max:200},{k:'o',label:'Odpowiedzi — każda w nowej linii (2–4)',type:'textarea',max:300,rows:4,ph:'Warszawa\nKraków\nGdańsk'},{k:'c',label:'Numer poprawnej odpowiedzi (od 1)',type:'number',value:'1',min:1,maxn:4}],'Wyzwij innych',async v=>{
-  const options=nxLines(v.o).slice(0,4),c=Number(v.c)-1;if(v.q.length<5)return 'Pytanie jest za krótkie.';if(options.length<2)return 'Dodaj przynajmniej 2 odpowiedzi.';if(!Number.isInteger(c)||c<0||c>=options.length)return 'Numer poprawnej odpowiedzi jest nieprawidłowy.';
-  const {error}=await db.from('nexora_quiz_duels').insert({challenger_id:me.id,question:v.q,options,correct_index:c});if(error)return error.message;toast('Utworzono pojedynek. Czekaj na przeciwnika!');reExtras()})}
-async function openNxPoll(id){
- const {data:p,error}=await db.from('nexora_polls').select('id,question').eq('id',id).single();if(error)return toast(error.message);
- const {data:o,error:oe}=await db.from('nexora_poll_options').select('id,option_text').eq('poll_id',id);if(oe)return toast(oe.message);
- const showRes=async()=>{const vq=await db.from('nexora_poll_votes').select('option_id').eq('poll_id',id);const cnt={};(vq.data||[]).forEach(x=>cnt[x.option_id]=(cnt[x.option_id]||0)+1);const tot=(vq.data||[]).length;
-  nxInfo('📊 '+p.question,tot?(o||[]).map(x=>{const n=cnt[x.id]||0,pc=Math.round(n*100/tot);return `<div class="nxbar"><div class="nxbar-f" style="width:${pc}%"></div><span>${esc(x.option_text)}</span><b>${pc}% (${n})</b></div>`}).join('')+`<p class="muted" style="margin-top:8px">Głosów: ${tot}</p>`:'<p class="muted">Wyniki nie są jeszcze dostępne.</p>')};
- const {data:v}=await db.from('nexora_poll_votes').select('id').eq('poll_id',id).eq('user_id',me.id).maybeSingle();
- if(v)return showRes();
- nxChoice('🗳️ '+p.question,'Wybierz odpowiedź (głosować można raz).',(o||[]).map(x=>x.option_text),async i=>{const ch=(o||[])[i];const {error:ve}=await db.from('nexora_poll_votes').insert({poll_id:id,option_id:ch.id,user_id:me.id});if(ve)return toast(ve.message);toast('Głos zapisany.');await showRes();reExtras()})}
-async function joinNxDuel(id){
- const {data,error}=await db.from('nexora_quiz_duels').update({opponent_id:me.id,status:'active'}).eq('id',id).eq('status','open').neq('challenger_id',me.id).select('id');
- if(error)return toast(error.message);if(!data||!data.length)return toast('Ktoś był szybszy — pojedynek już zajęty.');toast('Dołączono! Odpowiedz na pytanie.');await reExtras();answerNxDuel(id)}
-async function answerNxDuel(id){
- const {data:d,error}=await db.from('nexora_quiz_duels').select('id,question,options,opponent_id').eq('id',id).single();if(error)return toast(error.message);if(d.opponent_id!==me.id)return toast('To nie Twój pojedynek.');
- nxChoice('⚔️ '+d.question,'Wybierz właściwą odpowiedź. Masz jedną próbę!',(d.options||[]),async i=>{
-  const {data:r,error:e}=await db.rpc('nexora_answer_duel',{p_id:id,p_answer:i});if(e)return toast(e.message);
-  const right=r&&r.correct_index!=null?(d.options||[])[r.correct_index]:'';
-  nxInfo(r&&r.correct?'✅ Dobrze! Wygrywasz':'❌ Niestety źle',`<p>${r&&r.correct?'Gratulacje, to poprawna odpowiedź!':`Poprawna odpowiedź to: <b>${esc(right)}</b>.`}</p>`);reExtras()})}
+async function delQuestion(id){if(!confirm('Usunąć pytanie?'))return;const {error}=await db.from('nexora_questions').delete().eq('id',id);if(error)return toast(error.message);toast('Usunięto.');reExtras()}
+async function answerDuel(id,idx){const {error}=await db.from('nexora_quiz_answers').upsert({duel_id:id,user_id:me.id,chosen_index:idx},{onConflict:'duel_id,user_id'});if(error)return toast(error.message);reExtras()}
+async function delDuel(id){if(!confirm('Usunąć pojedynek?'))return;const {error}=await db.from('nexora_quiz_duels').delete().eq('id',id);if(error)return toast(error.message);toast('Usunięto.');reExtras()}
+async function votePoll(id,idx){const {error}=await db.from('nexora_poll_votes').upsert({poll_id:id,user_id:me.id,option_index:idx},{onConflict:'poll_id,user_id'});if(error)return toast(error.message);reExtras()}
+async function delPoll(id){if(!confirm('Usunąć ankietę?'))return;const {error}=await db.from('nexora_polls').delete().eq('id',id);if(error)return toast(error.message);toast('Usunięto.');reExtras()}
+async function toggleRsvp(id,going){const res=going?await db.from('nexora_event_rsvp').delete().eq('event_id',id).eq('user_id',me.id):await db.from('nexora_event_rsvp').insert({event_id:id,user_id:me.id});if(res.error)return toast(res.error.message);reExtras()}
+async function delEvent(id){if(!confirm('Usunąć wydarzenie?'))return;const {error}=await db.from('nexora_events').delete().eq('id',id);if(error)return toast(error.message);toast('Usunięto.');reExtras()}
 
 /* NAWIGACJA */
-const T={rooms:['Start','Główny czat, pokoje i społeczność'],feed:['Tablica aktywności','Wpisy społeczności NEXORA'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
-function setView(v){if(!T[v])v='rooms';view=v;roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
- document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
- ({rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
-try{if(localStorage.getItem('nx_light')==='1')document.documentElement.classList.add('light')}catch(e){}
-let aged=false;try{aged=localStorage.getItem('nx_age')==='1'}catch(e){}if(aged)$('gate').classList.remove('show');
-$('gateY').onclick=()=>{try{localStorage.setItem('nx_age','1')}catch(e){}$('gate').classList.remove('show')};window.__nxReady=true;
-(async()=>{const {data}=await db.auth.getSession();me=data.session?.user||null;if(me){try{await ensureProfile()}catch(e){}await afterLogin()}else $('loginBtn').textContent='Zaloguj';
- setView('rooms')})();
-</script>
-<div id="callScreen" style="display:none;position:fixed;inset:0;z-index:100000;background:#080812;color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center">
- <div id="callTitle" style="font-size:23px;font-weight:800;margin:8px 0">Rozmowa</div>
- <div id="callAvatar" style="font-size:76px;margin:18px">👤</div>
- <video id="callRemoteVideo" autoplay playsinline style="display:none;width:min(100%,900px);max-height:65vh;object-fit:contain;border-radius:16px;background:#000"></video>
- <video id="callLocalVideo" autoplay muted playsinline style="display:none;position:absolute;right:14px;top:14px;width:min(28vw,150px);max-height:22vh;object-fit:cover;border-radius:12px;border:2px solid #fff;background:#000"></video>
- <audio id="callRemoteAudio" autoplay playsinline></audio>
- <div id="callStatus" style="margin:14px;color:#c9c4df">Łączenie…</div>
- <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
-  <button class="action" id="callAcceptBtn" type="button">Odbierz</button><button class="danger" id="callRejectBtn" type="button">Odrzuć</button>
-  <button class="ghost" id="callMicBtn" type="button">🎤 Wycisz</button><button class="ghost" id="callCameraBtn" type="button">📷 Wyłącz kamerę</button>
-  <button class="danger" id="callHangupBtn" type="button">Zakończ</button>
- </div>
-</div>
-<script>
-document.getElementById('callAcceptBtn').onclick=callAccept;
-document.getElementById('callRejectBtn').onclick=callReject;
-document.getElementById('callHangupBtn').onclick=callHangup;
-document.getElementById('callMicBtn').onclick=callToggleMic;
-document.getElementById('callCameraBtn').onclick=callToggleCamera;
-</script><script>
-/* NEXORA: instalacja jako aplikacja (PWA), przycisk tylko w Moim profilu */
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
-window.__nxStd=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nxDP=e});
-window.addEventListener('appinstalled',()=>{window.__nxStd=true;window.__nxDP=null;const b=document.getElementById('instB');if(b)b.remove()});
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#instB');if(!b)return;
-if(window.__nxDP){window.__nxDP.prompt();await window.__nxDP.userChoice;window.__nxDP=null}
-else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari): Udostępnij → Dodaj do ekranu początkowego.')});
-</script>
+const TITLES={rooms:['Start','Główny czat, pokoje i aktywność na żywo'],feed:['Tablica','Najnowsze wpisy, zdjęcia i komentarze'],private:['Prywatne','Twoje prywatne rozmowy i zdjęcia'],hub:['Strefa 18+','Dopasowanie, wyznania, losowe rozmowy i pokoje prywatne'],extras:['Więcej','Pytania i odpowiedzi, pojedynki na wiedzę, ankiety i wydarzenia'],random:['Losowe rozmowy','Szybkie połączenie z inną osobą'],confess:['Anonimowe wyznania','Publikuj bez ujawniania nicku'],match:['Dopasowanie','Przeglądaj profile i dopasowuj się'],friends:['Znajomi','Zaproszenia, kontakty i wyszukiwarka'],notifications:['Alerty','Powiadomienia o aktywności'],profile:['Mój profil','Edycja profilu i ustawienia'],admin:['Administracja','Statystyki, moderacja, pokoje i zgłoszenia'],privacy:['Prywatność','Ustawienia prywatności i bezpieczeństwo']};
+function setView(v){clear();view=v;setChat(false);roomId='';peer='';const t=TITLES[v]||['NEXORA',''];$('vt').textContent=t[0];$('vs').textContent=t[1];
+ const activeNav=v==='random'||v==='confess'||v==='match'?'hub':v;
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v===activeNav));
+ document.querySelectorAll('.nx-drawer-link').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ if(v==='rooms')renderRooms();else if(v==='feed')renderFeed();else if(v==='private')renderInbox();else if(v==='hub')renderHub();else if(v==='extras')renderExtras();else if(v==='random')renderRandom();else if(v==='confess')renderConfess();else if(v==='match')renderMatch();else if(v==='friends')renderFriends();else if(v==='notifications')renderNotifs();else if(v==='profile')renderMy();else if(v==='admin')renderAdmin();else if(v==='privacy')renderPrivacy()}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+document.querySelectorAll('.nx-drawer-link').forEach(b=>b.onclick=()=>{closeNxMenu();setView(b.dataset.v)});
+function openNxMenu(){document.body.classList.add('nx-menu-open');$('nxDrawer')?.setAttribute('aria-hidden','false');$('nxDrawerBackdrop')?.setAttribute('aria-hidden','false');$('nxMenuOpen')?.setAttribute('aria-expanded','true')}
+function closeNxMenu(){document.body.classList.remove('nx-menu-open');$('nxDrawer')?.setAttribute('aria-hidden','true');$('nxDrawerBackdrop')?.setAttribute('aria-hidden','true');$('nxMenuOpen')?.setAttribute('aria-expanded','false')}
+$('nxMenuOpen')?.addEventListener('click',openNxMenu);
+$('nxMenuClose')?.addEventListener('click',closeNxMenu);
+$('nxDrawerBackdrop')?.addEventListener('click',closeNxMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('nx-menu-open'))closeNxMenu()});
 
-<script>
-(()=>{
- const open=document.getElementById('nxMenuOpen'),close=document.getElementById('nxMenuClose'),back=document.getElementById('nxDrawerBackdrop'),drawer=document.getElementById('nxDrawer');
- if(!open||!drawer||!back)return;
- const show=()=>{document.body.classList.add('nx-menu-open');drawer.setAttribute('aria-hidden','false');back.setAttribute('aria-hidden','false');open.setAttribute('aria-expanded','true');close?.focus()};
- const hide=()=>{document.body.classList.remove('nx-menu-open');drawer.setAttribute('aria-hidden','true');back.setAttribute('aria-hidden','true');open.setAttribute('aria-expanded','false')};
- open.addEventListener('click',show);close?.addEventListener('click',hide);back.addEventListener('click',hide);
- drawer.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{if(typeof setView==='function')setView(b.dataset.v);hide()}));
- document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
- const original=window.setView;
- if(typeof original==='function')window.setView=function(v){const out=original(v);hide();drawer.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));return out};
-})();
+/* START APLIKACJI */
+try{if(localStorage.getItem('nx_age')==='1')$('gate').classList.remove('show')}catch(e){}
+try{if(localStorage.getItem('nx_light')==='1')document.documentElement.classList.add('light')}catch(e){}
+(async()=>{try{const {data:{session}}=await db.auth.getSession();stats();if(session){me=session.user;await ensureProfile();await afterLogin();await openMain()}else setView('rooms')}catch(e){console.error(e);setView('rooms')}finally{window.__nxReady=true}})();
 </script>
+<div id="callScreen" style="display:none;position:fixed;inset:0;z-index:9999;background:#090914;color:#fff;flex-direction:column;align-items:center;justify-content:space-between;padding:24px;box-sizing:border-box;">
+  <div style="text-align:center;"><div id="callTitle" style="font-size:22px;font-weight:700;">Połączenie</div><div id="callStatus" style="margin-top:6px;opacity:.8;"></div></div>
+  <div style="position:relative;flex:1;width:100%;max-width:900px;display:flex;align-items:center;justify-content:center;margin:16px 0;">
+    <video id="callRemoteVideo" autoplay playsinline style="width:100%;height:100%;max-height:70vh;object-fit:cover;border-radius:16px;background:#141426;display:none;"></video>
+    <div id="callAvatar" style="width:110px;height:110px;border-radius:50%;background:#6c47ff;display:flex;align-items:center;justify-content:center;font-size:44px;">📞</div>
+    <video id="callLocalVideo" autoplay playsinline muted style="position:absolute;right:14px;bottom:14px;width:130px;height:180px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#1b1b33;display:none;"></video>
+    <audio id="callRemoteAudio" autoplay playsinline></audio>
+  </div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+    <button id="callAcceptBtn" onclick="callAccept()" style="display:none;padding:12px 22px;border-radius:999px;border:0;background:#22c55e;color:#fff;font-weight:700;cursor:pointer;">Odbierz</button>
+    <button id="callRejectBtn" onclick="callReject()" style="display:none;padding:12px 22px;border-radius:999px;border:0;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;">Odrzuć</button>
+    <button id="callMicBtn" onclick="callToggleMic()" style="display:none;padding:12px 18px;border-radius:999px;border:0;background:#2a2a44;color:#fff;cursor:pointer;">🎤 Wycisz</button>
+    <button id="callCameraBtn" onclick="callToggleCamera()" style="display:none;padding:12px 18px;border-radius:999px;border:0;background:#2a2a44;color:#fff;cursor:pointer;">📷 Wyłącz kamerę</button>
+    <button id="callHangupBtn" onclick="callHangup()" style="display:none;padding:12px 22px;border-radius:999px;border:0;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;">Rozłącz</button>
+  </div>
+</div>
 </body></html>
