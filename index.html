@@ -1523,7 +1523,7 @@ async function joinNxDuel(id) {
   await reExtras();
   answerNxDuel(id);
 }
-
+async function answerNxDuel(id) {
  const {data:d,error}=await db.from('nexora_quiz_duels').select('id,question,options,opponent_id').eq('id',id).single();if(error)return toast(error.message);if(d.opponent_id!==me.id)return toast('To nie Twój pojedynek.');
  nxChoice('⚔️ '+d.question,'Wybierz właściwą odpowiedź. Masz jedną próbę!',(d.options||[]),async i=>{
   const {data:r,error:e}=await db.rpc('nexora_answer_duel',{p_id:id,p_answer:i});if(e)return toast(e.message);
