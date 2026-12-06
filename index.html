@@ -1502,10 +1502,28 @@ async function openNxPoll(id){
  const {data:v}=await db.from('nexora_poll_votes').select('id').eq('poll_id',id).eq('user_id',me.id).maybeSingle();
  if(v)return showRes();
  nxChoice('🗳️ '+p.question,'Wybierz odpowiedź (głosować można raz).',(o||[]).map(x=>x.option_text),async i=>{const ch=(o||[])[i];const {error:ve}=await db.from('nexora_poll_votes').insert({poll_id:id,option_id:ch.id,user_id:me.id});if(ve)return toast(ve.message);toast('Głos zapisany.');await showRes();reExtras()})}
-async function joinNxDuel(id){
- const {data,error}=await db.from('nexora_quiz_duels').update({opponent_id:me.id,status:'active'}).eq('id',id).eq('status','open').neq('challenger_id',me.id).select('id');
- if(error)return toast(error.message);if(!data||!data.length)return toast('Ktoś był szybszy — pojedynek już zajęty.');toast('Dołączono! Odpowiedz na pytanie.');await reExtras();answerNxDuel(id)}
-async function answerNxDuel(id){
+
+async function joinNxDuel(id) {
+  if (!me) return toast('Zaloguj się, aby dołączyć.');
+
+  const { data, error } = await db.rpc(
+    'nexora_join_duel',
+    { p_id: id }
+  );
+
+  if (error) {
+    return toast(error.message);
+  }
+
+  if (data !== true) {
+    return toast('Ten pojedynek jest już zajęty albo niedostępny.');
+  }
+
+  toast('Dołączono do pojedynku!');
+  await reExtras();
+  answerNxDuel(id);
+}
+
  const {data:d,error}=await db.from('nexora_quiz_duels').select('id,question,options,opponent_id').eq('id',id).single();if(error)return toast(error.message);if(d.opponent_id!==me.id)return toast('To nie Twój pojedynek.');
  nxChoice('⚔️ '+d.question,'Wybierz właściwą odpowiedź. Masz jedną próbę!',(d.options||[]),async i=>{
   const {data:r,error:e}=await db.rpc('nexora_answer_duel',{p_id:id,p_answer:i});if(e)return toast(e.message);
