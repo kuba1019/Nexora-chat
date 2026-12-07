@@ -1,6 +1,6 @@
 # NEXORA Android
 
-This is an Android WebView wrapper for the existing NEXORA website, with an optional draggable system overlay bubble.
+This is an Android WebView wrapper for the existing NEXORA website, with an optional draggable system overlay bubble. The Android module uses the Kotlin Gradle plugin to compile its Kotlin source files.
 
 ## Build
 GitHub Actions builds a debug APK on pushes to `android/**` or via Actions > Build NEXORA Android APK > Run workflow. Download the `NEXORA-Android-debug` artifact.
