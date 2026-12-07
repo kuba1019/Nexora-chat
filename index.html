@@ -975,6 +975,18 @@ body.fs .pinbar.open{
  body.fs .pinbar{min-height:29px!important;max-height:36px!important;padding:5px 8px!important;font-size:10px!important}
  body.fs .pinbar.open{max-height:140px!important}
 }
+
+/* Keep the message composer clear of the phone's bottom edge/navigation area */
+@media(max-width:760px){
+ body.fs .chat>.col .compose{
+  margin-bottom:calc(18px + env(safe-area-inset-bottom, 0px))!important;
+  transform:translateY(-5px);
+ }
+ body.fs .chat>.col .box{padding-bottom:12px!important}
+ body.fs .chat>.col .compose textarea.field{
+  scroll-margin-bottom:24px!important;
+ }
+}
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
