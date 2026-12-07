@@ -590,6 +590,23 @@ async function postMainSystemNotice(message){
  if(error){console.warn('NEXORA: nie znaleziono Głównego czatu:',error.message);return}
  if(data?.id)await postSystemNotice(data.id,message);
 }
+
+/* NEXORA: publiczne pobieranie treści zarządzanych z osobnego panelu */
+async function loadNexoraAdminContent(){
+ try{
+  const {data,error}=await db.from('nexora_admin_content').select('content').eq('id','main').maybeSingle();
+  if(error||!data?.content)return;
+  const c=data.content;
+  if(Array.isArray(c.qs)&&c.qs.length)QS=c.qs.filter(x=>typeof x==='string'&&x.trim()).slice(0,500);
+  if(Array.isArray(c.nxq)&&c.nxq.length)NXQ_BANK=c.nxq.filter(x=>typeof x==='string'&&x.trim()).slice(0,500);
+  if(c.duo&&typeof c.duo==='object'&&!Array.isArray(c.duo)){
+   const clean={};
+   Object.entries(c.duo).slice(0,20).forEach(([k,v])=>{if(typeof k==='string'&&Array.isArray(v)){const a=v.filter(x=>typeof x==='string'&&x.trim()).slice(0,500);if(a.length)clean[k.slice(0,40)]=a}});
+   if(Object.keys(clean).length)DUO_TASKS=clean;
+  }
+ }catch(e){console.warn('NEXORA: nie udało się pobrać pytań z panelu:',e?.message||e)}
+}
+
 async function afterLogin(){
  $('loginBtn').textContent='Wyloguj';
  const {data}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',me.id);blocked=(data||[]).map(x=>x.blocked_id);
@@ -600,7 +617,7 @@ async function afterLogin(){
    sessionStorage.setItem(noticeKey,'1');
   }
  }catch(e){console.warn('NEXORA: komunikat wejścia pominięty:',e?.message||e)}
- const [a,m]=await Promise.all([db.rpc('is_admin'),db.rpc('is_mod')]);isA=!!a.data;isM=!!m.data;
+ const [a,m]=await Promise.all([db.rpc('is_admin'),db.rpc('is_mod')]);isA=!!a.data;isM=!!m.data;await loadNexoraAdminContent();
  document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('hidden',!(isA||isM)));
  clearInterval(btm);clearInterval(beat);btm=setInterval(()=>{badges();stats()},8000);
  const ping=()=>{if(cache[me.id]?.p?.show_online===false)return;db.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id).then(()=>{})};ping();beat=setInterval(ping,60000);badges();stats();if(!me.is_anonymous){checkDevice();if(cache[me.id]?.p?.is_guest)db.rpc('upgrade_guest')}initCallSignals()}
@@ -774,7 +791,7 @@ $('repS').onclick=async()=>{if(!repT)return toast('Wybierz zgłaszanego użytkow
 
 /* GRA DLA DWOJGA — prywatne wyzwania 18+ */
 const DUO_MARK='[[NXDUO]]';
-const DUO_TASKS={
+let DUO_TASKS={
  'Lekki flirt':[
   'Napisz, co najbardziej przyciąga Cię w drugiej osobie.',
   'Opisz pocałunek, na który masz największą ochotę.',
@@ -978,10 +995,10 @@ async function banUser(id,b){if(!confirm(b?'Zbanować?':'Odbanować?'))return;co
 async function resolveRep(id){const {error}=await db.from('user_reports').update({status:'resolved'}).eq('id',id);if(error)return toast(error.message);renderAdmin()}
 
 /* 18+ FUNKCJE */
-const QS=['Co robi na Tobie największe wrażenie w pierwszej rozmowie?','Wolisz spontaniczny wieczór czy dobrze zaplanowaną randkę?','Pocałunek na pierwszej randce — tak czy nie?','Jaki jest Twój największy flirciarski talent?','Opisz idealną randkę w trzech słowach.','Prawda czy wyzwanie?','Jaki tekst na podryw zadziałał na Ciebie najlepiej?','Co Cię najbardziej kręci w drugiej osobie (poza wyglądem)?','Rano czy w nocy — kiedy jesteś najbardziej odważny/a?','Dokąd pojechał(a)byś na romantyczny weekend we dwoje?','Czego nie wybaczysz w związku?','Jaki komplement pamiętasz do dziś?','Romantyczna kolacja czy tańce do rana?','Jakie jest Twoje najśmielsze wyznanie, które możesz tu zostawić?','Czy wierzysz w miłość od pierwszego wejrzenia?','Jaką piosenkę dedykował(a)byś komuś, kto Ci się podoba?','Co sprawia, że ktoś jest nie do odparcia?','Wolisz być zdobywany/a czy zdobywać?','Jaka jest Twoja słabość w randkowaniu?','Najbardziej szalona rzecz, jaką zrobił(a)byś dla kogoś wyjątkowego?','Masz dziś ochotę na flirt, czy na szczerą rozmowę?','Jak wygląda Twój idealny poranek we dwoje?','Co uważasz za najbardziej seksowne w poczuciu humoru?','Jedno pytanie, które chciał(a)byś usłyszeć od kogoś nowego?','Pierwszy krok — kto powinien go zrobić?'];
+let QS=['Co robi na Tobie największe wrażenie w pierwszej rozmowie?','Wolisz spontaniczny wieczór czy dobrze zaplanowaną randkę?','Pocałunek na pierwszej randce — tak czy nie?','Jaki jest Twój największy flirciarski talent?','Opisz idealną randkę w trzech słowach.','Prawda czy wyzwanie?','Jaki tekst na podryw zadziałał na Ciebie najlepiej?','Co Cię najbardziej kręci w drugiej osobie (poza wyglądem)?','Rano czy w nocy — kiedy jesteś najbardziej odważny/a?','Dokąd pojechał(a)byś na romantyczny weekend we dwoje?','Czego nie wybaczysz w związku?','Jaki komplement pamiętasz do dziś?','Romantyczna kolacja czy tańce do rana?','Jakie jest Twoje najśmielsze wyznanie, które możesz tu zostawić?','Czy wierzysz w miłość od pierwszego wejrzenia?','Jaką piosenkę dedykował(a)byś komuś, kto Ci się podoba?','Co sprawia, że ktoś jest nie do odparcia?','Wolisz być zdobywany/a czy zdobywać?','Jaka jest Twoja słabość w randkowaniu?','Najbardziej szalona rzecz, jaką zrobił(a)byś dla kogoś wyjątkowego?','Masz dziś ochotę na flirt, czy na szczerą rozmowę?','Jak wygląda Twój idealny poranek we dwoje?','Co uważasz za najbardziej seksowne w poczuciu humoru?','Jedno pytanie, które chciał(a)byś usłyszeć od kogoś nowego?','Pierwszy krok — kto powinien go zrobić?'];
 const rq=()=>QS[Math.floor(Math.random()*QS.length)];
 const NXQ_MARK='[[NXQDUEL]]';
-const NXQ_BANK=[
+let NXQ_BANK=[
  'Co jest dla Ciebie największym sygnałem, że ktoś Ci się podoba?',
  'Jaka cecha charakteru najbardziej Cię przyciąga?',
  'Wolisz spontaniczną randkę czy zaplanowany wieczór?',
