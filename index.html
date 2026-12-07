@@ -1521,6 +1521,25 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
  .nx-command-backdrop{padding-top:12vh}
 }
 
+
+/* NEXORA MOBILE CHAT HEIGHT FIX — keep conversation fitted between header and bottom navigation */
+@media(max-width:900px){
+  /* The stories strip is useful on the home screen, but wastes vertical space inside a conversation. */
+  body:has(.content.cm) #nxStoriesBar{display:none!important}
+  .app{height:calc(100dvh - 66px)!important;min-height:0!important}
+  .main{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+  .content.cm{display:block!important;flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:hidden!important}
+  .content.cm>.chat{display:grid!important;grid-template-columns:minmax(0,1fr)!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+  .content.cm>.chat>.col{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;padding:0!important}
+  .content.cm .ch{flex:0 0 auto!important}
+  .content.cm .box{flex:1 1 0!important;height:0!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+  .content.cm .typing{flex:0 0 18px!important}
+  .content.cm .replybar{flex:0 0 auto!important}
+  .content.cm .compose{flex:0 0 auto!important;margin:0!important;padding:8px 10px calc(10px + env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0!important}
+  .content.cm .emojis{flex:0 0 auto!important;max-height:90px!important;overflow-y:auto!important}
+  .bottom{z-index:850!important}
+}
+
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
