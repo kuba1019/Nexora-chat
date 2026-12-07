@@ -2,7 +2,7 @@
 <html lang="pl"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090914">
+<meta name="theme-color" content="#0b070b">
 <meta name="description" content="NEXORA — darmowy czat 18+ bez rejestracji. Główny czat, pokoje, prywatne wiadomości ze zdjęciami i losowe rozmowy.">
 <meta property="og:type" content="website"><meta property="og:title" content="NEXORA — darmowy czat 18+"><meta property="og:description" content="Wejdź jako gość, bez rejestracji. Główny czat, pokoje, prywatne wiadomości ze zdjęciami i losowe rozmowy."><meta property="og:image" content="https://nexora-chat-wous.onrender.com/og.png"><meta property="og:url" content="https://nexora-chat-wous.onrender.com/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
@@ -699,6 +699,127 @@ button:active{transform:translateY(1px) scale(.985)}
  .portal-hero-full .portal-cta-row{width:100%;display:flex;flex-wrap:wrap;gap:8px}
  .portal-hero-full .portal-cta-row button{flex:1 1 140px;min-height:44px}
  .portal-hero-full .portal-benefits{font-size:10px;gap:7px 12px}
+}
+
+
+/* NEXORA 18+ REDESIGN — spójny motyw całego portalu */
+:root{
+ --bg:#0b070b;--line:#482536;--muted:#b49aa7;
+ --p:#d83f78;--k:#ff75a8;--g:#65d9ad;
+ --nx-wine:#210d18;--nx-panel:#1a0d15;--nx-panel2:#24101c;
+ --nx-pink:#e94f88;--nx-gold:#e9bd83;
+}
+html{background:#0b070b}
+body{
+ background:
+ radial-gradient(ellipse at 86% -8%,#6c1d4055,transparent 38%),
+ radial-gradient(ellipse at 0% 90%,#35132466,transparent 42%),#0b070b!important;
+ color:#fff4f7;
+}
+a{color:#ff9abb}
+.head,.rail,.bottom{
+ background:rgba(19,8,14,.96)!important;border-color:#482536!important;
+}
+.head{box-shadow:0 8px 28px #0005}
+.head h2,.portal-section-head h2{color:#fff1f5}
+.sub,.muted{color:#c0a6b1}
+.logo{background:linear-gradient(135deg,#a92357,#f06b9c)!important;box-shadow:0 8px 28px #e33e7955}
+.nav{color:#d8bac7}
+.nav.on,.bottom .nav.on{
+ color:#fff!important;background:linear-gradient(135deg,#b92d604f,#f06b9c25)!important;
+ box-shadow:inset 0 0 0 1px #e45b8b88,0 0 20px #d83f7830!important;
+}
+.action,.portal-primary,#goMain{
+ background:linear-gradient(110deg,#b92760,#f05b91)!important;
+ color:#fff!important;border:1px solid #ff9abb55!important;
+ box-shadow:0 8px 24px #d83f7844!important;
+}
+.ghost{background:#321827!important;color:#ffe7ef!important;border:1px solid #6a354c!important}
+.danger{background:#542033!important;border:1px solid #9a3e5b!important}
+.field,textarea.field,.compose textarea.field{
+ background:#120a10!important;color:#fff4f7!important;border-color:#63334a!important;
+}
+.field:focus{border-color:#ed6798!important;box-shadow:0 0 0 3px #e94f882b!important}
+.hero,.portal-hero,.portal-info-card,.panel,.dialog,.room,.portal-room,.person{
+ background:linear-gradient(145deg,#28111e,#160b12)!important;
+ border-color:#593047!important;box-shadow:0 12px 32px #0005;
+}
+.hero h1,.portal-brand-title{color:#fff!important}
+.eb,.portal-kicker{color:#ff9abb!important}
+.hero p,.portal-hero-copy p,.portal-section-head p{color:#e2cbd4!important}
+.chips span,.tag,.pin,.mini em,.pill{
+ background:#492038!important;color:#ffd9e7!important;border:1px solid #78405a!important;
+}
+.portal-stats>div{
+ background:linear-gradient(145deg,#28111e,#160b12)!important;
+ border:1px solid #593047!important;border-radius:17px!important;
+}
+.portal-stats strong{color:#ff9abb!important}
+.portal-stats span,.portal-room-copy small{color:#c9aeb9!important}
+.portal-room{
+ border:1px solid #593047!important;border-left:3px solid #df4d83!important;
+ border-radius:17px!important;
+}
+.portal-room:hover,.room:hover,.person:hover{
+ border-color:#e45b8b!important;box-shadow:0 12px 30px #d83f7826!important;
+}
+.portal-room-icon,.rb{
+ background:linear-gradient(135deg,#a9275b,#51203b)!important;
+ border:1px solid #a94b70!important;
+}
+.portal-room-enter{color:#ffb4ce!important}
+.portal-section-head{border-color:#482536!important}
+.avatar{background:linear-gradient(135deg,#a52d60,#ed77a1)!important}
+.box{background:#100a10!important;border-color:#49283a!important}
+.msg .bubble{background:#38202e!important;color:#fff2f6}
+.msg.mine .bubble{background:#71304e!important}
+.nk{color:#ff9abb!important}
+.nk.f{color:#ff8cbb!important}
+.quote{background:#24121c!important;border-color:#dc4d83!important;color:#f5dce6}
+.members{background:#170c13!important;border-color:#482536!important}
+.compose,.emojis{background:#1b0e16!important}
+.compose textarea.field{background:#281520!important}
+.compose #send{background:linear-gradient(135deg,#b92760,#f05b91)!important}
+.dialog{border:1px solid #78405a!important}
+.modal{background:#050207e8!important}
+.toast{background:linear-gradient(135deg,#64213f,#321626)!important;border-color:#a94b70!important}
+.notice{background:#321827!important;border-color:#78405a!important;color:#ffe4ed!important}
+.badge{background:#ed4f88!important;color:#fff!important}
+.portal-hero.portal-hero-full{
+ border:1px solid #8a3c5d!important;
+ box-shadow:0 24px 70px #000b,0 0 35px #d83f7820!important;
+}
+.portal-hero-full .portal-hero-copy{
+ background:linear-gradient(145deg,rgba(26,9,18,.97),rgba(47,13,31,.96))!important;
+}
+.portal-hero-full .portal-brand-title{
+ text-shadow:0 5px 35px #000!important;
+}
+.portal-hero-full .portal-brand-title span{color:#ffc0d5!important}
+.portal-benefits span{
+ display:inline-flex;align-items:center;gap:5px;padding:7px 10px;
+ background:#ffffff0b;border:1px solid #ffffff20;border-radius:30px;
+}
+.portal-hero-full .portal-cta-row button{border-radius:13px!important}
+.nx-drawer,.nx-drawer-panel{
+ background:#170b13!important;border-color:#593047!important;
+}
+.nx-drawer-link{color:#f5dce6!important}
+.nx-drawer-link:hover,.nx-drawer-link.on{
+ background:#492038!important;border-color:#a94b70!important;
+}
+@media(max-width:760px){
+ .content:not(.cm){background:transparent}
+ .portal-hero.portal-hero-full{border-radius:17px!important}
+ .portal-hero-full .portal-hero-side.portal-18-visual{background:#100910!important}
+ .portal-hero-full .portal-hero-copy{padding:20px 16px 22px!important}
+ .portal-stats>div{min-height:68px}
+ .portal-room{min-height:82px}
+ .bottom{border:1px solid #78405a!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .portal-room,.room,.action,.ghost,.nav,.portal-primary{transition:all .2s ease}
+ .portal-primary:hover,.action:hover{filter:brightness(1.12);transform:translateY(-2px)}
 }
 
 </style></head>
