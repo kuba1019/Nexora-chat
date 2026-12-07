@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA — diagnostyka</title>
+<style>
+body{margin:0;background:#0b0b19;color:#eef;font:15px/1.45 system-ui,sans-serif;padding:16px;max-width:640px;margin:auto}
+h1{font-size:22px;margin:6px 0}p{color:#aab}
+.row{display:flex;gap:10px;padding:10px 12px;margin:6px 0;border-radius:12px;background:#171a2b;align-items:flex-start}
+.row b{flex:none;width:26px}.row small{display:block;color:#9aa0b5;word-break:break-word}
+.ok{border-left:4px solid #2fd18b}.bad{border-left:4px solid #ff5a6e}.wait{border-left:4px solid #888}
+button{padding:12px 16px;border-radius:12px;border:0;font-weight:700;margin:6px 6px 6px 0;background:#4f6bff;color:#fff;font-size:15px}
+button.g{background:#2a2c3e}
+</style></head><body>
+<h1>🩺 Diagnostyka NEXORA</h1>
+<p>Sprawdza połączenie telefonu z serwerem krok po kroku. Gdy któryś punkt jest czerwony, zrób zrzut ekranu i wyślij go.</p>
+<button id="go">Sprawdź połączenie</button><button id="guest" class="g">Sprawdź tabele jako gość</button><button id="copy" class="g">Kopiuj wynik</button>
+<div id="out"></div>
+<script>
+const URL_='https://cyajhoqsjiqbwpdycdtj.supabase.co',KEY='sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu';
+const out=document.getElementById('out'),lines=[];
+function row(t,st,msg){const d=document.createElement('div');d.className='row '+st;d.innerHTML='<b>'+(st==='ok'?'✅':st==='bad'?'❌':'⏳')+'</b><div>'+t+(msg?'<small>'+String(msg).replace(/</g,'&lt;')+'</small>':'')+'</div>';out.appendChild(d);lines.push((st==='ok'?'OK  ':st==='bad'?'BŁĄD ':'... ')+t+(msg?' — '+msg:''));return d}
+const timeout=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+async function http(t,url,opt){try{const r=await fetch(url,Object.assign({signal:timeout(9000)},opt));let b='';try{b=(await r.text()).slice(0,140)}catch(e){}row(t,r.ok?'ok':'bad','HTTP '+r.status+(b?' · '+b:''));return r}catch(e){row(t,'bad',e.name==='AbortError'?'brak odpowiedzi w 9 s (serwer może być wstrzymany)':e.message);return null}}
+function loadScript(t,src){return new Promise(res=>{const s=document.createElement('script');const to=setTimeout(()=>{row(t,'bad','brak odpowiedzi w 10 s');res(false)},10000);s.onload=()=>{clearTimeout(to);row(t,'ok','pobrano');res(true)};s.onerror=()=>{clearTimeout(to);row(t,'bad','nie udało się pobrać (blokada lub brak zasięgu)');res(false)};s.src=src;document.head.appendChild(s)})}
+async function base(){out.innerHTML='';lines.length=0;
+ row('Internet (przeglądarka zgłasza)',navigator.onLine?'ok':'bad',navigator.onLine?'online':'offline');
+ await loadScript('Biblioteka Supabase — jsdelivr','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+ if(!window.supabase)await loadScript('Biblioteka Supabase — unpkg','https://unpkg.com/@supabase/supabase-js@2');
+ if(!window.supabase)await loadScript('Biblioteka Supabase — cdnjs','https://cdnjs.cloudflare.com/ajax/libs/supabase-js/2.39.3/umd/supabase.min.js');
+ const H={apikey:KEY,Authorization:'Bearer '+KEY};
+ await http('Serwer Supabase (logowanie)',URL_+'/auth/v1/health',{headers:{apikey:KEY}});
+ await http('Serwer Supabase (baza, tabela rooms)',URL_+'/rest/v1/rooms?select=id&limit=1',{headers:H});
+ await http('Strona NEXORA (index.html)','/index.html?x='+Date.now());
+ await http('Service worker (sw.js)','/sw.js?x='+Date.now());
+ row('Koniec podstawowych testów','ok','Jeśli wszystko jest zielone, spróbuj „Sprawdź tabele jako gość".')}
+async function tables(){if(!window.supabase){await base()}
+ if(!window.supabase)return row('Brak biblioteki Supabase','bad','nie da się sprawdzić tabel');
+ const db=window.supabase.createClient(URL_,KEY);
+ let {data:s}=await db.auth.getSession();
+ if(!s.session){const r=await db.auth.signInAnonymously();if(r.error)return row('Logowanie jako gość','bad',r.error.message);row('Logowanie jako gość','ok','utworzono tymczasowe konto gościa')}else row('Zalogowany','ok','masz aktywną sesję');
+ const T=[['profiles','id'],['rooms','id'],['messages','id'],['direct_messages','id'],['notifications','id'],['nexora_anon_questions_v','id'],['nexora_anon_answers_v','id'],['nexora_quiz_duels','id,question,status'],['nexora_polls','id'],['nexora_announcements','id'],['nexora_user_availability','user_id']];
+ for(const [t,c] of T){const r=await db.from(t).select(c).limit(1);row('Tabela '+t,r.error?'bad':'ok',r.error?(r.error.code||'')+' '+r.error.message:'dostępna')}
+ for(const f of ['nexora_touch_streak','nexora_my_referrals']){const r=await db.rpc(f);row('Funkcja '+f,r.error?'bad':'ok',r.error?r.error.message:'działa')}
+ row('Koniec testów tabel','ok','Czerwone pozycje wyślij do Claude. Konto gościa możesz zignorować.')}
+document.getElementById('go').onclick=base;document.getElementById('guest').onclick=tables;
+document.getElementById('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(lines.join('\n')).then(()=>alert('Skopiowano wynik.'))};
+base();
+</script></body></html>
