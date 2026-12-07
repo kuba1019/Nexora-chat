@@ -1469,6 +1469,58 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
  .feed-post,.nx-explore-tile,.nx-person,.nx-profile-post,button{transition:none!important}
 }
 
+
+/* NEXORA SIGNATURE EXPERIENCE — ambient depth, crisp surfaces and command search */
+:root{--nx-glow-pink:#ff5a9b;--nx-glow-violet:#9b63ff;--nx-glow-cyan:#54c9ff;--nx-ink:#0b0810}
+html{scroll-behavior:smooth}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 18% 22%,#ed438c12,transparent 36%),radial-gradient(ellipse at 82% 72%,#7855ef12,transparent 38%)}
+::selection{background:#d54e9a66;color:#fff}
+.head{position:sticky;top:0;z-index:30}
+.nx-quick-search{display:inline-flex!important;align-items:center;gap:8px!important;min-height:39px!important;padding:8px 12px!important;border:1px solid #654365!important;border-radius:999px!important;background:linear-gradient(110deg,#28182d,#1b1726)!important;color:#f8eaf5!important;font-size:12px!important;font-weight:750!important;white-space:nowrap}
+.nx-quick-search kbd{padding:2px 5px;border:1px solid #634867;border-radius:5px;background:#100c15;color:#cbb6cc;font:10px ui-monospace,monospace}
+.nx-command-backdrop{position:fixed;inset:0;z-index:12000;display:grid;place-items:start center;padding: min(16vh,120px) 14px 20px;background:#050309c9;backdrop-filter:blur(12px);animation:nxFadeIn .16s ease}
+.nx-command{width:min(560px,100%);overflow:hidden;border:1px solid #70446d;border-radius:22px;background:linear-gradient(145deg,#211627,#100d16);box-shadow:0 28px 100px #000b,0 0 45px #a3488c20;animation:nxPop .18s ease}
+.nx-command-top{display:flex;align-items:center;gap:12px;padding:17px;border-bottom:1px solid #ffffff15}
+.nx-command-mark{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#ff5599,#985bff 70%,#4c9dff);font-size:19px;font-weight:900;box-shadow:0 6px 20px #a34a9b55}
+.nx-command-input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#fff!important;font-size:16px!important;box-shadow:none!important}
+.nx-command-list{max-height:min(56vh,480px);overflow:auto;padding:9px}
+.nx-command-item{display:flex;width:100%;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;background:transparent;color:#f4eaf3;text-align:left}
+.nx-command-item:hover,.nx-command-item:focus-visible{background:linear-gradient(100deg,#ff55991e,#985bff22);outline:1px solid #89507e}
+.nx-command-icon{display:grid;place-items:center;width:35px;height:35px;flex:0 0 35px;border-radius:11px;background:linear-gradient(140deg,#47233e,#29213e);font-size:17px}
+.nx-command-item strong{display:block;font-size:13px}
+.nx-command-item small{display:block;margin-top:2px;color:#b9a8b8;font-size:11px}
+.nx-command-foot{display:flex;justify-content:space-between;gap:10px;padding:10px 15px;border-top:1px solid #ffffff12;color:#a997a9;font-size:10px}
+.nx-command-foot kbd{padding:2px 5px;border:1px solid #554057;border-radius:5px;background:#100c15}
+.nx-command-empty{padding:25px;text-align:center;color:#b9a8b8;font-size:13px}
+.feed-post,.panel,.nx-explore header,.nx-reels-heading,.nx-profile-editor,.nx-my-gallery,.nx-public-about{backdrop-filter:blur(8px)}
+.nx-stories{scrollbar-width:none;overscroll-behavior-x:contain}
+.nx-story{transition:transform .18s ease!important}
+.nx-story:active{transform:scale(.96)}
+.nx-story-ring{box-shadow:0 0 0 1px #ffffff12,0 5px 16px #0007!important}
+.feed-post-head .meta strong,.nx-person strong{letter-spacing:.05px}
+.feed-post-actions button,.nx-reel-controls button,.nx-story-reaction{min-height:36px}
+.feed-post-media{display:block}
+.nx-profile-post-grid{overflow:hidden}
+.nx-drawer{box-shadow:22px 0 70px #0009!important}
+.nx-drawer-link{transition:background .16s,transform .16s!important}
+.nx-drawer-link:hover{transform:translateX(3px);background:#ffffff0c!important}
+#toast,.toast{backdrop-filter:blur(14px)!important;box-shadow:0 12px 36px #0008!important}
+@keyframes nxFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes nxPop{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){
+ .head{padding:8px 10px!important}
+ .nx-quick-search{width:38px!important;min-width:38px!important;height:38px!important;justify-content:center;padding:0!important;font-size:0!important}
+ .nx-quick-search kbd{display:none!important}
+ .nx-command-backdrop{padding:8vh 10px 16px}
+ .nx-command{border-radius:18px}
+ .nx-command-top{padding:13px}
+ .nx-command-input{font-size:15px!important}
+}
+@media(min-width:901px){
+ .nx-quick-search{margin-right:4px}
+ .nx-command-backdrop{padding-top:12vh}
+}
+
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -1484,7 +1536,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <button class="nav hidden adm" data-v="admin"><b>🛡️</b>Admin</button>
 <button class="nav" data-v="privacy"><b>🔐</b>Prywatność</button><div class="grow"></div><a href="#" class="rl" id="rulesL">Regulamin</a><a href="#" class="rl" id="privL">Prywatność</a></nav>
 <main class="main"><div class="head"><div class="row" style="min-width:0"><button class="ghost nx-menu-trigger" id="nxMenuOpen" type="button" aria-label="Otwórz menu" aria-expanded="false">☰ <span>Menu</span></button><div><h2 id="vt">Start</h2><div class="sub" id="vs"></div></div></div>
-<div class="row"><span class="tag on" id="stO">● online</span><span class="tag" id="stU">18+</span><button class="ghost" id="loginBtn">Zaloguj</button></div></div>
+<div class="row"><button class="nx-quick-search" id="nxQuickSearch" type="button" aria-label="Szukaj w NEXORA">⌕ <span>Szukaj</span><kbd>Ctrl K</kbd></button><span class="tag on" id="stO">● online</span><span class="tag" id="stU">18+</span><button class="ghost" id="loginBtn">Zaloguj</button></div></div>
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
 <nav class="bottom" aria-label="Szybka nawigacja">
 <button class="nav" data-v="rooms"><b>▣</b><span>Czaty</span></button>
@@ -2688,6 +2740,50 @@ async function renderReels(){
 function nxToggleReelSound(btn){const v=btn.closest('.nx-reel')?.querySelector('video');if(!v)return;v.muted=!v.muted;btn.textContent=v.muted?'Włącz dźwięk':'Wycisz'}
 function nxPreviewFeedMedia(){const file=$('feedImage')?.files?.[0],box=$('nxUploadPreview');if(!box)return;if(box.dataset.url)URL.revokeObjectURL(box.dataset.url);if(!file){box.hidden=true;box.innerHTML='';return}const videos=['video/mp4','video/webm','video/quicktime'].includes(file.type),url=URL.createObjectURL(file);box.hidden=false;box.dataset.url=url;box.innerHTML=(videos?'<video src="'+url+'" controls muted playsinline></video>':'<img src="'+url+'" alt="Podgląd publikacji">')+'<div><strong>'+esc(file.name)+'</strong><small>'+(file.size/1048576).toFixed(1)+' MB</small><button type="button" class="ghost" onclick="nxRemoveFeedMedia()">Usuń załącznik</button></div>'}
 function nxRemoveFeedMedia(){const box=$('nxUploadPreview');if(box?.dataset.url)URL.revokeObjectURL(box.dataset.url);if($('feedImage'))$('feedImage').value='';if(box){box.hidden=true;box.innerHTML='';delete box.dataset.url}}
+
+/* NEXORA command palette: szybka nawigacja bez grzebania po menu */
+const nxCommandItems=[
+ {v:'feed',icon:'⌂',name:'Strona główna',desc:'Tablica publikacji i aktywność'},
+ {v:'explore',icon:'⌕',name:'Odkrywaj',desc:'Znajdź profile, zdjęcia i filmy'},
+ {v:'reels',icon:'▶',name:'Rolki',desc:'Krótkie filmy społeczności'},
+ {v:'rooms',icon:'💬',name:'Czaty',desc:'Pokoje i rozmowy na żywo'},
+ {v:'private',icon:'✉',name:'Wiadomości prywatne',desc:'Otwórz swoje rozmowy'},
+ {v:'friends',icon:'👥',name:'Znajomi',desc:'Kontakty i zaproszenia'},
+ {v:'notifications',icon:'🔔',name:'Powiadomienia',desc:'Polubienia i aktywność konta'},
+ {v:'profile',icon:'👤',name:'Mój profil',desc:'Galeria i ustawienia profilu'},
+ {v:'hub',icon:'🔥',name:'Strefa 18+',desc:'Funkcje dla dorosłych'},
+ {v:'extras',icon:'✨',name:'Więcej funkcji',desc:'Ankiety, pojedynki i dodatki'},
+ {v:'match',icon:'💜',name:'Dopasowanie',desc:'Poznaj osoby do rozmowy'},
+ {v:'privacy',icon:'🔐',name:'Prywatność',desc:'Bezpieczeństwo i ustawienia'}
+];
+function nxOpenCommand(){
+ if(document.getElementById('nxCommandBackdrop'))return;
+ const back=document.createElement('div');back.id='nxCommandBackdrop';back.className='nx-command-backdrop';back.innerHTML='<section class="nx-command" role="dialog" aria-modal="true" aria-label="Szybka nawigacja"><div class="nx-command-top"><div class="nx-command-mark">N</div><input id="nxCommandInput" class="nx-command-input" type="search" autocomplete="off" placeholder="Czego szukasz w NEXORA?"><button class="ghost" id="nxCommandClose" type="button" aria-label="Zamknij">✕</button></div><div class="nx-command-list" id="nxCommandList"></div><div class="nx-command-foot"><span>NEXORA • szybka nawigacja</span><span><kbd>Esc</kbd> zamknij</span></div></section>';
+ document.body.appendChild(back);
+ const input=back.querySelector('#nxCommandInput'),list=back.querySelector('#nxCommandList');
+ const render=()=>{
+  const q=input.value.trim().toLocaleLowerCase('pl'),items=nxCommandItems.filter(x=>(x.name+' '+x.desc).toLocaleLowerCase('pl').includes(q));
+  list.innerHTML=items.map(x=>'<button type="button" class="nx-command-item" data-command-view="'+x.v+'"><span class="nx-command-icon">'+x.icon+'</span><span><strong>'+x.name+'</strong><small>'+x.desc+'</small></span></button>').join('')+(q&&'publikacjapost' .includes(q.replace(/\s/g,''))?'<button type="button" class="nx-command-item" data-command-create="1"><span class="nx-command-icon">＋</span><span><strong>Utwórz publikację</strong><small>Przejdź do formularza dodawania wpisu</small></span></button>':'')||'<div class="nx-command-empty">Nie znaleziono pasującej sekcji.</div>';
+ };
+ input.addEventListener('input',render);
+ list.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  back.remove();
+  if(b.dataset.commandCreate){setView('feed');setTimeout(()=>$('feedText')?.focus(),220);return}
+  if(b.dataset.commandView)setView(b.dataset.commandView);
+ });
+ const close=()=>back.remove();
+ back.querySelector('#nxCommandClose').onclick=close;
+ back.addEventListener('click',e=>{if(e.target===back)close()});
+ input.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=list.querySelector('button');if(first)first.click()}});
+ input.focus();render();
+}
+$('nxQuickSearch')?.addEventListener('click',nxOpenCommand);
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();nxOpenCommand();return}
+ if(e.key==='Escape')document.getElementById('nxCommandBackdrop')?.remove();
+});
+
 function setView(v){if(!T[v])v='rooms';view=v;roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
  ({explore:renderExplore,reels:renderReels,rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
