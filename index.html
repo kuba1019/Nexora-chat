@@ -957,6 +957,24 @@ body.fs .hmenu .ghost:active,body.fs .hmenu .ghost:hover{background:#ffffff14!im
 @media(max-width:760px){
  body.fs .hmenu{top:36px!important;right:4px!important;max-width:calc(100vw - 16px)!important}
 }
+
+/* NEXORA v17 — widoczny, kompaktowy temat przypięty */
+body.fs .pinbar{
+ display:block!important;position:relative!important;flex:0 0 auto!important;
+ min-height:30px!important;max-height:42px!important;height:auto!important;
+ padding:6px 10px!important;margin:0!important;
+ color:#ffe5ef!important;background:linear-gradient(90deg,#3b1d32,#292039)!important;
+ border-bottom:1px solid #75445f!important;border-left:3px solid #e66b9c!important;
+ font-size:11px!important;line-height:16px!important;font-weight:600!important;
+ white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important;
+}
+body.fs .pinbar.open{
+ max-height:180px!important;white-space:pre-wrap!important;overflow:auto!important;
+}
+@media(max-width:760px){
+ body.fs .pinbar{min-height:29px!important;max-height:36px!important;padding:5px 8px!important;font-size:10px!important}
+ body.fs .pinbar.open{max-height:140px!important}
+}
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
