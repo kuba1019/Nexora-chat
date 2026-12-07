@@ -1251,7 +1251,7 @@ async function nxBuildBoomerang(raw){
  await new Promise((resolve,reject)=>{v.onloadedmetadata=resolve;v.onerror=()=>reject(Error('Nie można odczytać nagrania'))});
  const scale=Math.min(1,480/(v.videoWidth||480),854/(v.videoHeight||854)),w=Math.max(2,Math.round(v.videoWidth*scale)),h=Math.max(2,Math.round(v.videoHeight*scale));
  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d',{willReadFrequently:true}),frames=[],fps=12,duration=Math.min(2.4,v.duration||2.2),count=Math.max(2,Math.floor(duration*fps));
- for(let i=0;i<count;i++){v.currentTime=Math.min(duration*i/count,Math.max(0,v.duration-.04));await new Promise((resolve,reject)=>{v.onseeked=resolve;v.onerror=()=>reject(Error('Błąd przetwarzania filmu'))});ctx.drawImage(v,0,0,w,h);frames.push(ctx.getImageData(0,0,w,h))}
+ for(let i=0;i<count;i++){const target=Math.min(duration*i/count,Math.max(0,v.duration-.04));if(Math.abs(v.currentTime-target)>.015){await new Promise((resolve,reject)=>{v.onseeked=resolve;v.onerror=()=>reject(Error('Błąd przetwarzania filmu'));v.currentTime=target})}else if(v.readyState<2){await new Promise((resolve,reject)=>{v.onloadeddata=resolve;v.onerror=()=>reject(Error('Błąd przetwarzania filmu'))})}ctx.drawImage(v,0,0,w,h);frames.push(ctx.getImageData(0,0,w,h))}
  URL.revokeObjectURL(url);
  const stream=c.captureStream(24),type=['video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
  const rec=new MediaRecorder(stream,type?{mimeType:type}:undefined),parts=[];
