@@ -1540,6 +1540,25 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
   .bottom{z-index:850!important}
 }
 
+
+/* NEXORA MOBILE DM VIEWPORT FIX v2 — target actual #vc and remove stories sibling */
+@media(max-width:900px){
+ body.fs{height:100dvh!important;min-height:100dvh!important;overflow:hidden!important}
+ body.fs .app{display:block!important;width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ body.fs .main{display:flex!important;flex-direction:column!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important}
+ body.fs .head{display:flex!important;flex:0 0 auto!important;min-height:58px!important;height:auto!important}
+ body.fs #nxStoriesBar{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+ body.fs #vc.content{display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+ body.fs #vc>.chat{display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+ body.fs #vc>.chat>.col{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important;padding:8px 8px 0!important}
+ body.fs #vc .ch{flex:0 0 auto!important;margin-bottom:6px!important}
+ body.fs #vc .box{display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;overflow-y:auto!important}
+ body.fs #vc .typing{flex:0 0 18px!important}
+ body.fs #vc .replybar,body.fs #vc .compose,body.fs #vc .emojis{flex:0 0 auto!important}
+ body.fs #vc .compose{margin-top:5px!important;padding:7px 7px calc(8px + env(safe-area-inset-bottom))!important}
+ body.fs .bottom{display:none!important}
+}
+
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
