@@ -1284,6 +1284,18 @@ body{background:var(--ig-bg)!important;color:var(--ig-text)!important}
  .feed-post-head{padding:11px!important}
 }
 
+.feed-post-video{display:block;width:100%;max-height: min(72vh,760px);object-fit:contain;background:#050307;border-radius:0!important}
+.feed-post-media{max-width:100%}
+.feed-tabs{position:sticky;top:0;z-index:5;backdrop-filter:blur(16px);background:rgba(12,8,13,.9);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:7px;display:flex;gap:7px}
+.feed-tabs button{flex:1;min-width:0;border:0;border-radius:11px;padding:11px 8px;background:transparent;color:#cbbdc6;font-weight:700}
+.feed-tabs button.on{background:linear-gradient(135deg,#7d244b,#b74770);color:#fff}
+/* NEXORA: real photo hero, replaces the previous vector silhouette */
+.portal-18-visual{position:relative;overflow:hidden;isolation:isolate;min-height:420px;border-radius:26px;background:#09050b}
+.portal-18-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;filter:saturate(1.08) contrast(1.04)}
+.portal-18-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(12,5,12,.82) 100%),linear-gradient(90deg,rgba(17,5,15,.12),transparent 65%);pointer-events:none}
+.portal-18-visual .portal-18-caption{position:absolute;left:22px;bottom:20px;z-index:2;text-shadow:0 2px 12px #000}
+@media(max-width:760px){.portal-18-visual{min-height:290px}}
+
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -2219,25 +2231,26 @@ async function renderFeed(){setChat(false);html('<div class="empty">Ładowanie t
  if(feedMode==='following'){const ids=[...following,...(me?[me.id]:[])];if(!ids.length)q=q.eq('user_id','00000000-0000-0000-0000-000000000000');else q=q.in('user_id',ids)}
  const {data,error}=await q;
  if(error){html('<div class="notice">Nie udało się pobrać tablicy: '+esc(error.message)+'<br>Sprawdź SQL tablicy aktywności.</div>');return}
- const ids=(data||[]).map(x=>x.user_id);await prefetch(ids);
- const postIds=(data||[]).map(x=>x.id);let likes=[],comments=[];
+ let entries=(data||[]);if(feedMode==='videos')entries=entries.filter(x=>x.image_url&&/\.(mp4|webm|mov)(\?|$)/i.test(x.image_url));
+ const ids=entries.map(x=>x.user_id);await prefetch(ids);
+ const postIds=entries.map(x=>x.id);let likes=[],comments=[];
  if(postIds.length){const [l,c]=await Promise.all([db.from('feed_post_likes').select('post_id,user_id').in('post_id',postIds),db.from('feed_comments').select('id,post_id,user_id,content,created_at').in('post_id',postIds).order('created_at',{ascending:true})]);
   if(l.error||c.error){html('<div class="notice">Nie udało się pobrać polubień lub komentarzy: '+esc((l.error||c.error).message)+'</div>');return}likes=l.data||[];comments=c.data||[];await prefetch([...new Set(comments.map(x=>x.user_id))]);}
- const tabs=`<div class="feed-tabs"><button class="${feedMode==='all'?'on':''}" id="feedAll">🌐 Wszystkie wpisy</button><button class="${feedMode==='following'?'on':''}" id="feedFollowing">⭐ Obserwowani (${following.length})</button></div>`;
- const form=me?`<div class="feed-compose"><div class="eb">NEXORA • SPOŁECZNOŚĆ</div><h3 style="margin:7px 0 10px">Co u Ciebie?</h3><textarea class="field" id="feedText" maxlength="500" placeholder="Napisz coś do społeczności…"></textarea><div class="feed-tools"><input id="feedImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><small class="muted">Zdjęcie: maks. 8 MB</small><button class="action" id="feedSend">Opublikuj wpis</button></div><small class="muted">Maksymalnie 500 znaków</small></div>`:`<div class="notice">Zaloguj się, aby publikować wpisy, polubienia i obserwować użytkowników.</div>`;
- const posts=(data||[]).map(x=>{const p=cache[x.user_id]?.p||{nickname:'Użytkownik'};const pl=likes.filter(z=>z.post_id===x.id),mine=!!me&&pl.some(z=>z.user_id===me.id),pc=comments.filter(z=>z.post_id===x.id),isFollowing=following.includes(x.user_id);
-  const image=x.image_url?`<img class="feed-post-media" src="${esc(x.image_url)}" alt="Zdjęcie we wpisie" onclick="window.open(this.src,'_blank')">`:'';
+ const tabs=`<div class="feed-tabs"><button class="${feedMode==='all'?'on':''}" id="feedAll">Dla Ciebie</button><button class="${feedMode==='following'?'on':''}" id="feedFollowing">Obserwowani</button><button class="${feedMode==='videos'?'on':''}" id="feedVideos">Rolki / Wideo</button></div>`;
+ const form=me?`<div class="feed-compose"><div class="eb">NEXORA • SPOŁECZNOŚĆ</div><h3 style="margin:7px 0 10px">Co u Ciebie?</h3><textarea class="field" id="feedText" maxlength="500" placeholder="Napisz coś do społeczności…"></textarea><div class="feed-tools"><input id="feedImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"><small class="muted">Zdjęcie do 8 MB lub film do 50 MB</small><button class="action" id="feedSend">Opublikuj wpis</button></div><small class="muted">Maksymalnie 500 znaków</small></div>`:`<div class="notice">Zaloguj się, aby publikować wpisy, polubienia i obserwować użytkowników.</div>`;
+ const posts=entries.map(x=>{const p=cache[x.user_id]?.p||{nickname:'Użytkownik'};const pl=likes.filter(z=>z.post_id===x.id),mine=!!me&&pl.some(z=>z.user_id===me.id),pc=comments.filter(z=>z.post_id===x.id),isFollowing=following.includes(x.user_id);
+  const isVideo=!!x.image_url&&/\.(mp4|webm|mov)(\?|$)/i.test(x.image_url);const image=x.image_url?(isVideo?`<video class="feed-post-media feed-post-video" src="${esc(x.image_url)}" controls playsinline preload="metadata"></video>`:`<img class="feed-post-media" src="${esc(x.image_url)}" alt="Zdjęcie we wpisie" loading="lazy" onclick="window.open(this.src,'_blank')">`):'';
   const commentHtml=pc.map(c=>{const cp=cache[c.user_id]?.p||{nickname:'Użytkownik'};return `<div class="feed-comment">${ava(cp)}<div class="feed-comment-body"><small><strong>${esc(cp.nickname||'Użytkownik')}</strong> · ${new Date(c.created_at).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short'})}</small>${fmt(c.content)}${me&&c.user_id===me.id?`<button class="ghost" style="padding:3px 7px;margin-top:5px;font-size:11px" onclick="deleteFeedComment('${c.id}')">Usuń</button>`:''}</div></div>`}).join('');
   const follow=me&&x.user_id!==me.id?`<button class="feed-follow ${isFollowing?'on':''}" onclick="toggleFeedFollow('${x.user_id}')">${isFollowing?'✓ Obserwujesz':'＋ Obserwuj'}</button>`:'';
   return `<article class="feed-post"><div class="feed-post-head">${ava(p)}<div class="meta"><strong>${esc(p.nickname||'Użytkownik')}</strong> ${bdg0(p)}<small>${new Date(x.created_at).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})}</small></div>${follow}${me&&x.user_id===me.id?`<button class="ghost" onclick="deleteFeedPost('${x.id}')">Usuń</button>`:''}</div><div class="feed-post-body">${fmt(x.content)}</div>${image}<div class="feed-post-actions"><div class="feed-actions-left"><button class="feed-like ${mine?'on':''}" onclick="toggleFeedLike('${x.id}')">${mine?'❤️':'🤍'} ${pl.length}</button><span class="muted">💬 ${pc.length} komentarzy</span></div><button onclick="reportFeedPost('${x.user_id}','${x.id}')">⚑ Zgłoś</button></div><div class="feed-comments">${commentHtml}${me?`<div class="feed-comment-form"><input class="field" id="fc-${x.id}" maxlength="500" placeholder="Dodaj komentarz…"><button class="ghost" onclick="addFeedComment('${x.id}')">Wyślij</button></div>`:''}</div></article>`}).join('');
- const empty=feedMode==='following'?'Nie ma jeszcze wpisów od obserwowanych osób. Obserwuj użytkowników, aby zobaczyć ich publikacje tutaj.':'Tablica jest jeszcze pusta. Opublikuj pierwszy wpis społeczności NEXORA.';
+ const empty=feedMode==='following'?'Nie ma jeszcze wpisów od obserwowanych osób. Obserwuj użytkowników, aby zobaczyć ich publikacje tutaj.':feedMode==='videos'?'Nie ma jeszcze filmów. Dodaj pierwszy krótki film do tablicy.':'Tablica jest jeszcze pusta. Opublikuj pierwszy wpis społeczności NEXORA.';
  html(`<div class="feed-wrap">${tabs}${form}${posts||`<div class="empty"><strong>Brak wpisów</strong>${empty}</div>`}</div>`);
- $('feedAll').onclick=()=>{feedMode='all';renderFeed()};$('feedFollowing').onclick=()=>{if(!needLogin())return;feedMode='following';renderFeed()};
+ $('feedAll').onclick=()=>{feedMode='all';renderFeed()};$('feedFollowing').onclick=()=>{if(!needLogin())return;feedMode='following';renderFeed()};$('feedVideos').onclick=()=>{feedMode='videos';renderFeed()};
  if(me){$('feedSend').onclick=publishFeedPost;$('feedText').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')publishFeedPost()})}
 }
 async function toggleFeedFollow(uid){if(!needLogin()||uid===me.id||blocked.includes(uid))return;const {data,error}=await db.from('feed_follows').select('follower_id').eq('follower_id',me.id).eq('following_id',uid).maybeSingle();if(error)return toast(error.message);const r=data?await db.from('feed_follows').delete().eq('follower_id',me.id).eq('following_id',uid):await db.from('feed_follows').insert({follower_id:me.id,following_id:uid});if(r.error)return toast(r.error.message);if(!data)await notify(uid,'follow',nick(me.id)+' zaczął/zaczęła obserwować Twój profil.');toast(data?'Przestajesz obserwować użytkownika.':'Dodano do obserwowanych.');renderFeed()}
-async function publishFeedPost(){if(!needLogin())return;const el=$('feedText'),file=$('feedImage')?.files?.[0],content=el?.value.trim()||'';if(!content&&!file)return toast('Dodaj tekst lub zdjęcie.');if(content.length>500)return toast('Maksymalnie 500 znaków.');if(file&&(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)||file.size>8*1048576))return toast('Wybierz JPG, PNG, WebP lub GIF do 8 MB.');const b=$('feedSend');b.disabled=true;let image_url=null;
- try{if(file){const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'})[file.type],path=me.id+'/'+crypto.randomUUID()+'.'+ext;const {error:u}=await db.storage.from('feed-media').upload(path,file,{upsert:false,contentType:file.type});if(u)throw u;image_url=db.storage.from('feed-media').getPublicUrl(path).data.publicUrl;}
+async function publishFeedPost(){if(!needLogin())return;const el=$('feedText'),file=$('feedImage')?.files?.[0],content=el?.value.trim()||'';if(!content&&!file)return toast('Dodaj tekst, zdjęcie lub film.');if(content.length>500)return toast('Maksymalnie 500 znaków.');const imageTypes=['image/jpeg','image/png','image/webp','image/gif'],videoTypes=['video/mp4','video/webm','video/quicktime'];if(file&&(!imageTypes.includes(file.type)&&!videoTypes.includes(file.type)))return toast('Obsługiwane: JPG, PNG, WebP, GIF, MP4, WebM i MOV.');if(file&&file.size>(videoTypes.includes(file.type)?50:8)*1048576)return toast(videoTypes.includes(file.type)?'Film może mieć maksymalnie 50 MB.':'Zdjęcie może mieć maksymalnie 8 MB.');const b=$('feedSend');b.disabled=true;let image_url=null;
+ try{if(file){const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'})[file.type],path=me.id+'/'+crypto.randomUUID()+'.'+ext;const {error:u}=await db.storage.from('feed-media').upload(path,file,{upsert:false,contentType:file.type});if(u)throw u;image_url=db.storage.from('feed-media').getPublicUrl(path).data.publicUrl;}
   const {error}=await db.from('feed_posts').insert({user_id:me.id,content:content||' ',image_url});if(error)throw error;toast('Wpis opublikowany.');renderFeed();
  }catch(e){toast('Nie udało się opublikować: '+e.message);if(file)b.disabled=false}}
 async function toggleFeedLike(id){if(!needLogin())return;const {data,error}=await db.from('feed_post_likes').select('id').eq('post_id',id).eq('user_id',me.id).maybeSingle();if(error)return toast(error.message);if(data){const r=await db.from('feed_post_likes').delete().eq('id',data.id);if(r.error)return toast(r.error.message)}else{const r=await db.from('feed_post_likes').insert({post_id:id,user_id:me.id});if(r.error)return toast(r.error.message);const {data:post}=await db.from('feed_posts').select('user_id').eq('id',id).maybeSingle();if(post?.user_id&&post.user_id!==me.id)await notify(post.user_id,'like',nick(me.id)+' polubił(a) Twój wpis.')}renderFeed()}
@@ -2455,10 +2468,3 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
 })();
 </script>
 </body></html>
-
-/* NEXORA: real photo hero, replaces the previous vector silhouette */
-.portal-18-visual{position:relative;overflow:hidden;isolation:isolate;min-height:420px;border-radius:26px;background:#09050b}
-.portal-18-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;display:block;filter:saturate(1.08) contrast(1.04)}
-.portal-18-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(12,5,12,.82) 100%),linear-gradient(90deg,rgba(17,5,15,.12),transparent 65%);pointer-events:none}
-.portal-18-visual .portal-18-caption{position:absolute;left:22px;bottom:20px;z-index:2;text-shadow:0 2px 12px #000}
-@media(max-width:760px){.portal-18-visual{min-height:290px}}
