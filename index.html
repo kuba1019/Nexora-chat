@@ -822,6 +822,59 @@ a{color:#ff9abb}
  .portal-primary:hover,.action:hover{filter:brightness(1.12);transform:translateY(-2px)}
 }
 
+
+/* Tryb rozmowy: kompaktowy pasek nagłówka i więcej przestrzeni na wiadomości */
+body.fs .head{
+ min-height:46px!important;height:46px!important;flex:0 0 46px!important;
+ padding:4px 9px!important;gap:6px!important;
+ background:rgba(15,7,12,.94)!important;
+}
+body.fs .head h2{font-size:14px!important;line-height:1.15}
+body.fs .head .sub{display:none!important}
+body.fs .head .nx-menu-trigger{
+ width:36px!important;height:34px!important;min-width:36px!important;
+ justify-content:center!important;padding:0!important;border-radius:10px!important;
+}
+body.fs .head .nx-menu-trigger span{display:none!important}
+body.fs .head #stO,body.fs .head #stU,body.fs .head #loginBtn{display:none!important}
+body.fs .content.cm{height:calc(100dvh - 46px)!important;flex:1 1 auto!important;min-height:0!important}
+body.fs .chat{height:100%!important;min-height:0!important}
+body.fs .chat>.col{padding:5px 7px!important;gap:0!important}
+body.fs .ch{
+ min-height:38px!important;margin:0 0 5px!important;gap:5px!important;
+ flex-wrap:nowrap!important;overflow:visible!important;
+}
+body.fs .ch .ct{font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+body.fs .ch .pin{font-size:10px!important;padding:4px 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+body.fs .ch>button{padding:6px 8px!important;min-width:32px!important;min-height:32px!important;border-radius:9px!important}
+body.fs .box{
+ padding:9px!important;border-radius:12px!important;
+}
+body.fs .msg{margin:8px 0!important;gap:7px!important}
+body.fs .bubble{max-width:min(86%,680px)!important;padding:8px 10px!important}
+body.fs .compose{
+ flex:0 0 auto!important;align-items:flex-end!important;gap:5px!important;
+ margin-top:6px!important;padding:5px!important;border:1px solid #63334a;
+ border-radius:14px;background:#1a0d15!important;
+}
+body.fs .compose .field{min-height:42px!important;max-height:120px!important;padding:10px!important}
+body.fs .compose>button{min-width:34px!important;min-height:38px!important;padding:6px!important}
+body.fs .typing{height:15px!important;flex:0 0 15px!important;padding:1px 4px!important}
+body.fs .replybar{margin-top:4px!important;padding:5px 8px!important}
+body.fs .emojis{max-height:70px!important;overflow:auto}
+@media(max-width:760px){
+ body.fs .main{height:100dvh!important}
+ body.fs .head{padding-left:7px!important;padding-right:7px!important}
+ body.fs .content.cm{height:calc(100dvh - 46px)!important;padding:0!important}
+ body.fs .chat>.col{padding:4px 5px!important}
+ body.fs .ch .pin{max-width:26vw!important}
+ body.fs .ch>button{min-width:30px!important;padding:5px 6px!important}
+ body.fs .compose{padding:4px!important;gap:4px!important}
+ body.fs .compose textarea.field{font-size:16px!important;min-height:42px!important}
+ body.fs .compose>button{min-width:31px!important;padding:5px!important}
+ body.fs .members{top:0!important;bottom:0!important}
+}
+
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
