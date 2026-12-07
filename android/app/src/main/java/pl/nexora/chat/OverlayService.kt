@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
@@ -60,7 +61,7 @@ class OverlayService : Service() {
             textSize = 24f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.rgb(135, 67, 190))
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.rgb(135, 67, 190)) }
             elevation = 12f
             setOnTouchListener { v, e ->
                 when (e.action) {
