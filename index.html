@@ -1296,7 +1296,7 @@ body{background:var(--ig-bg)!important;color:var(--ig-text)!important}
 .portal-18-visual .portal-18-caption{position:absolute;left:22px;bottom:20px;z-index:2;text-shadow:0 2px 12px #000}
 @media(max-width:760px){.portal-18-visual{min-height:290px}}
 
-</style></head>
+.nx-explore{max-width:1000px;margin:auto}.nx-explore header{margin:8px 0 20px}.nx-explore h2{margin:5px 0 14px}.nx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.nx-explore-tile{position:relative;aspect-ratio:1;padding:0;overflow:hidden;background:#100b12}.nx-explore-tile img,.nx-explore-tile video{width:100%;height:100%;object-fit:cover}.nx-explore-tile small{position:absolute;bottom:0;left:0;right:0;padding:20px 8px 6px;text-align:left;color:white;background:linear-gradient(transparent,#000b)}.nx-person{display:inline-flex;align-items:center;gap:8px;margin:5px 8px 5px 0;padding:8px 12px;border:1px solid var(--line);border-radius:24px;background:#171421;color:inherit}.nx-person img,.nx-person i{width:30px;height:30px;object-fit:cover;border-radius:50%;display:grid;place-items:center;background:#542744}.nx-reels{max-width:760px;margin:auto}.nx-reels-feed{height:calc(100dvh - 230px);min-height:440px;overflow:auto;scroll-snap-type:y mandatory;border-radius:18px;background:#050407}.nx-reel{height:100%;min-height:440px;position:relative;display:grid;place-items:center;scroll-snap-align:start;background:#050407}.nx-reel video{width:100%;height:100%;object-fit:contain}.nx-reel>div{position:absolute;bottom:0;left:0;right:0;padding:45px 16px 15px;background:linear-gradient(transparent,#000c);color:white;pointer-events:none}.nx-reel button{pointer-events:auto;background:#ffffff25;color:white;padding:8px 12px;border-radius:18px;font-weight:800}.nx-reel p{margin:8px 0;white-space:pre-wrap}@media(max-width:760px){.nx-grid{gap:3px}.nx-reels-feed{height:calc(100dvh - 260px)}.nx-reel{height:100%}}</style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
@@ -1315,7 +1315,7 @@ body{background:var(--ig-bg)!important;color:var(--ig-text)!important}
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
 <nav class="bottom" aria-label="Szybka nawigacja">
 <button class="nav" data-v="rooms"><b>▣</b><span>Czaty</span></button>
-<button class="nav" data-v="feed"><b>⌂</b><span>Start</span></button>
+<button class="nav" data-v="feed"><b>⌂</b><span>Start</span></button><button class="nav" data-v="explore"><b>⌕</b><span>Odkrywaj</span></button>
 <button class="nav" data-v="private"><b>✉</b><span>Wiadomości</span><span class="badge hidden dmB"></span></button>
 <button class="nav" data-v="friends"><b>♧</b><span>Znajomi</span></button>
 <button class="nav" id="nxBottomMenuOpen" type="button"><b>☰</b><span>Menu</span></button>
@@ -1325,7 +1325,7 @@ body{background:var(--ig-bg)!important;color:var(--ig-text)!important}
  <div class="nx-drawer-head"><div class="row"><div class="logo">N</div><div><strong>NEXORA</strong><div class="sub">Menu społeczności</div></div></div><button class="ghost" id="nxMenuClose" type="button" aria-label="Zamknij menu">✕</button></div>
  <div class="nx-drawer-section">NAWIGACJA</div>
  <button class="nx-drawer-link" data-v="rooms"><b>💬</b><span><strong>Czaty</strong><small>Główny czat i pokoje tematyczne</small></span></button>
- <button class="nx-drawer-link on" data-v="feed"><b>⌂</b><span><strong>Strona główna</strong><small>Wpisy i aktywność społeczności</small></span></button>
+ <button class="nx-drawer-link" data-v="explore"><b>⌕</b><span><strong>Odkrywaj</strong><small>Profile, zdjęcia i filmy</small></span></button><button class="nx-drawer-link" data-v="reels"><b>▶</b><span><strong>Rolki</strong><small>Krótkie filmy społeczności</small></span></button><button class="nx-drawer-link on" data-v="feed"><b>⌂</b><span><strong>Strona główna</strong><small>Wpisy i aktywność społeczności</small></span></button>
  <button class="nx-drawer-link" data-v="private"><b>✉️</b><span><strong>Prywatne wiadomości</strong><small>Twoje rozmowy</small></span></button>
  <button class="nx-drawer-link" data-v="random"><b>🎲</b><span><strong>Losowe rozmowy</strong><small>Poznaj nowe osoby</small></span></button>
  <button class="nx-drawer-link" data-v="friends"><b>👥</b><span><strong>Znajomi</strong><small>Kontakty i zaproszenia</small></span></button>
@@ -2408,10 +2408,29 @@ async function answerNxDuel(id){
   nxInfo(r&&r.correct?'✅ Dobrze! Wygrywasz':'❌ Niestety źle',`<p>${r&&r.correct?'Gratulacje, to poprawna odpowiedź!':`Poprawna odpowiedź to: <b>${esc(right)}</b>.`}</p>`);reExtras()})}
 
 /* NAWIGACJA */
-const T={rooms:['Czaty','Główny czat i pokoje tematyczne'],feed:['Strona główna','Wpisy i aktywność społeczności'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
+const T={explore:['Odkrywaj','Profile, zdjęcia i filmy społeczności'],reels:['Rolki','Krótkie filmy społeczności NEXORA'],rooms:['Czaty','Główny czat i pokoje tematyczne'],feed:['Strona główna','Wpisy i aktywność społeczności'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
+async function renderExplore(){
+ setChat(false);html('<div class="empty">Ładowanie…</div>');
+ const [a,b]=await Promise.all([db.from('feed_posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(48),db.from('profiles').select('id,nickname,avatar_url,last_seen').order('last_seen',{ascending:false}).limit(30)]);
+ if(a.error){html('<div class="notice">'+esc(a.error.message)+'</div>');return}
+ const posts=a.data||[],users=b.data||[];await prefetch([...new Set(posts.map(x=>x.user_id))]);
+ const tiles=posts.filter(x=>x.image_url).map(x=>{const p=cache[x.user_id]?.p||{nickname:'Użytkownik'};const v=/\.(mp4|webm|mov)(\?|$)/i.test(x.image_url);return '<button class="nx-explore-tile" onclick="'+(v?"setView('reels')":"openProfile('"+x.user_id+"')")+'">'+(v?'<video src="'+esc(x.image_url)+'" muted playsinline preload="metadata"></video><b>▶</b>':'<img src="'+esc(x.image_url)+'" loading="lazy" alt="Publikacja">')+'<small>'+esc(p.nickname||'Użytkownik')+'</small></button>'}).join('');
+ const rows=users.map(p=>'<button class="nx-person" onclick="openProfile(\''+p.id+'\')">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'">':'<i>'+esc((p.nickname||'N').slice(0,1))+'</i>')+'<strong>'+esc(p.nickname||'Użytkownik')+'</strong></button>').join('');
+ html('<div class="nx-explore"><header><div class="eb">NEXORA • 18+</div><h2>Odkrywaj</h2><input class="field" id="nxSearchPeople" placeholder="Szukaj osób po nicku…"></header><h3>Publikacje społeczności</h3><div class="nx-grid">'+(tiles||'<div class="empty">Brak publikacji ze zdjęciami i filmami.</div>')+'</div><h3>Poznaj osoby</h3><div id="nxPeople">'+(rows||'<p class="muted">Brak profili.</p>')+'</div><button class="action" onclick="setView(\'reels\')">▶ Oglądaj rolki</button></div>');
+ $('nxSearchPeople').oninput=e=>{const q=e.target.value.toLowerCase();$('nxPeople').innerHTML=users.filter(p=>(p.nickname||'').toLowerCase().includes(q)).map(p=>'<button class="nx-person" onclick="openProfile(\''+p.id+'\')">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'">':'<i>N</i>')+'<strong>'+esc(p.nickname||'Użytkownik')+'</strong></button>').join('')||'<p class="muted">Nie znaleziono.</p>'};
+}
+async function renderReels(){
+ setChat(false);html('<div class="empty">Ładowanie rolek…</div>');
+ const {data,error}=await db.from('feed_posts').select('id,user_id,content,image_url,created_at').not('image_url','is',null).order('created_at',{ascending:false}).limit(60);
+ if(error){html('<div class="notice">'+esc(error.message)+'</div>');return}
+ const vs=(data||[]).filter(x=>/\.(mp4|webm|mov)(\?|$)/i.test(x.image_url||''));await prefetch([...new Set(vs.map(x=>x.user_id))]);
+ const cards=vs.map(x=>{const p=cache[x.user_id]?.p||{nickname:'Użytkownik'};return '<article class="nx-reel"><video src="'+esc(x.image_url)+'" controls playsinline loop preload="metadata"></video><div><button onclick="openProfile(\''+x.user_id+'\')">@'+esc(p.nickname||'Użytkownik')+'</button><p>'+fmt(x.content||'')+'</p></div></article>'}).join('');
+ html('<div class="nx-reels"><h2>Rolki</h2><p class="muted">Przewijaj pionowo, aby oglądać kolejne filmy.</p><div class="nx-reels-feed">'+(cards||'<div class="empty">Nie ma jeszcze filmów. Dodaj film na stronie głównej.</div>')+'</div></div>');
+}
+
 function setView(v){if(!T[v])v='rooms';view=v;roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
- ({rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
+ ({explore:renderExplore,reels:renderReels,rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 try{if(localStorage.getItem('nx_light')==='1')document.documentElement.classList.add('light')}catch(e){}
 let nxAgeAccepted=false;try{nxAgeAccepted=localStorage.getItem('nx_age_v2')==='1'}catch(e){}if(nxAgeAccepted)$('gate').classList.remove('show');
