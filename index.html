@@ -939,6 +939,24 @@ body.fs .members h3{font-size:11px!important;margin:2px 0 5px!important}
 @media(min-width:761px){
  body.fs .members{height:100%!important}
 }
+
+/* NEXORA v16 — menu trzech kropek nie może być obcinane przez pasek */
+body.fs .ch{overflow:visible!important;position:relative!important;z-index:12!important}
+body.fs .hmenu{
+ display:flex!important;position:absolute!important;right:6px!important;top:38px!important;
+ min-width:205px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;
+ padding:6px!important;background:#241722!important;border:1px solid #684052!important;
+ border-radius:12px!important;box-shadow:0 12px 32px #000c!important;z-index:100!important;
+}
+body.fs .hmenu.hidden{display:none!important}
+body.fs .hmenu .ghost{display:flex!important;width:100%!important;height:auto!important;min-height:38px!important;
+ min-width:0!important;padding:9px 12px!important;border-radius:8px!important;
+ justify-content:flex-start!important;text-align:left!important;font-size:13px!important;
+ white-space:nowrap!important;background:transparent!important}
+body.fs .hmenu .ghost:active,body.fs .hmenu .ghost:hover{background:#ffffff14!important}
+@media(max-width:760px){
+ body.fs .hmenu{top:36px!important;right:4px!important;max-width:calc(100vw - 16px)!important}
+}
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
