@@ -875,6 +875,70 @@ body.fs .emojis{max-height:70px!important;overflow:auto}
  body.fs .members{top:0!important;bottom:0!important}
 }
 
+
+/* NEXORA v15 — lekka nawigacja rozmów i widoczność osób online */
+body.fs .chat{grid-template-columns:minmax(0,1fr) 176px!important;gap:0!important}
+body.fs .chat>.col{min-width:0!important;padding:0!important}
+body.fs .ch{
+ min-height:40px!important;height:40px!important;flex:0 0 40px!important;
+ display:flex!important;align-items:center!important;gap:5px!important;
+ padding:3px 7px!important;margin:0!important;overflow:hidden!important;
+ background:linear-gradient(90deg,#171322,#21172a)!important;
+ border:0!important;border-bottom:1px solid #493047!important;
+ box-shadow:0 3px 12px #0003!important;
+}
+body.fs .ch .ct{font-size:13px!important;font-weight:800!important;max-width:none!important;flex:1 1 auto!important;min-width:0!important;margin:0 4px!important}
+body.fs .ch .pin{display:none!important}
+body.fs .ch>button{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;padding:0!important;border-radius:9px!important;background:#ffffff0b!important;font-size:15px!important}
+body.fs .ch>button:hover{background:#a44c8240!important}
+body.fs .hmenu{z-index:20!important}
+body.fs .rstrip{display:none!important}
+body.fs .pinbar{max-height:28px!important;overflow:hidden!important;padding:5px 9px!important;font-size:11px!important;line-height:18px!important}
+body.fs .chat>.col .box{min-height:0!important;padding:8px 10px!important;border-radius:0!important}
+body.fs .chat>.col .compose{margin:4px 6px 6px!important;padding:5px 7px!important;border-radius:14px!important}
+body.fs .chat>.col .compose textarea.field{min-height:43px!important;max-height:96px!important;padding:9px 10px!important;font-size:16px!important}
+body.fs .chat>.col .typing{height:13px!important;flex:0 0 13px!important;padding:0 10px!important}
+body.fs .members{
+ width:176px!important;min-width:0!important;padding:8px 7px!important;
+ background:#100d18!important;border-left:1px solid #38283c!important;
+ overflow:auto!important;
+}
+body.fs .members #memQ{height:32px!important;padding:6px 9px!important;font-size:12px!important;margin:0 0 6px!important}
+body.fs .members .tabs2{display:flex!important;gap:3px!important;margin-bottom:6px!important}
+body.fs .members .tabs2 button{flex:1!important;min-width:0!important;padding:6px 3px!important;font-size:10px!important;border-radius:8px!important}
+body.fs .members .mem{gap:7px!important;padding:5px 4px!important;font-size:12px!important;min-height:37px!important}
+body.fs .members .mem .avatar{width:29px!important;height:29px!important;flex:0 0 29px!important;font-size:11px!important}
+body.fs .members .dot{width:9px!important;height:9px!important}
+body.fs .members h3{font-size:11px!important;margin:2px 0 5px!important}
+@media(max-width:760px){
+ body.fs .chat{display:flex!important;flex-direction:column!important}
+ body.fs .chat>.col{order:2!important;flex:1 1 auto!important;min-height:0!important}
+ body.fs .members{
+  order:1!important;position:relative!important;inset:auto!important;
+  display:block!important;width:100%!important;height:68px!important;min-height:68px!important;
+  flex:0 0 68px!important;padding:5px 8px!important;border:0!important;
+  border-bottom:1px solid #493047!important;box-shadow:none!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+ }
+ body.fs .members #memQ,body.fs .members .tabs2{display:none!important}
+ body.fs .members #memL{display:flex!important;align-items:center!important;gap:5px!important;width:max-content!important;min-width:100%!important}
+ body.fs .members #memL h3{display:none!important}
+ body.fs .members .mem{display:flex!important;flex:0 0 48px!important;width:48px!important;min-width:48px!important;
+  flex-direction:column!important;justify-content:center!important;gap:2px!important;padding:1px!important;
+  font-size:9px!important;overflow:hidden!important;text-align:center!important}
+ body.fs .members .mem .avatar{width:34px!important;height:34px!important;flex:0 0 34px!important}
+ body.fs .members .mem>span:not(.av2){display:block!important;max-width:46px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ body.fs .members .mem .av2{width:34px!important;height:34px!important}
+ body.fs .members .mem .dot{width:8px!important;height:8px!important}
+ body.fs .ch{height:38px!important;min-height:38px!important;flex-basis:38px!important;padding:3px 5px!important}
+ body.fs .ch .ct{font-size:12px!important}
+ body.fs .ch>button{width:29px!important;height:29px!important;min-width:29px!important;min-height:29px!important}
+ body.fs .chat>.col .box{padding:6px 7px!important}
+ body.fs .chat>.col .compose{margin:3px 4px calc(4px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:761px){
+ body.fs .members{height:100%!important}
+}
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
