@@ -1165,13 +1165,132 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* NEXORA SOCIAL EXPERIENCE — Instagram-inspired layout and interactions */
+:root{--ig-bg:#09080b;--ig-surface:#151116;--ig-surface-2:#1d151c;--ig-border:#33252f;--ig-text:#f8f2f5;--ig-muted:#ad9da7;--ig-accent:#d85c86}
+body{background:var(--ig-bg)!important;color:var(--ig-text)!important}
+.app{height:100dvh;min-height:0}
+.rail{display:flex!important;width:244px!important;flex:0 0 244px!important;align-items:stretch!important;padding:24px 13px!important;gap:7px!important;background:#0d0b0f!important;border-right:1px solid #2c222a!important}
+.rail .logo{margin:0 0 22px 10px!important;width:48px!important;height:48px!important}
+.rail .nav{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;width:100%!important;min-height:48px!important;padding:10px 13px!important;border-radius:12px!important;font-size:14px!important;font-weight:650!important;color:#e8dfe4!important}
+.rail .nav b{width:24px!important;font-size:21px!important;text-align:center}
+.rail .nav.on{background:#ffffff10!important;box-shadow:none!important;color:#fff!important}
+.rail .nav:hover{background:#ffffff0b!important}
+.rail .rl{padding:5px 10px;font-size:11px}
+.main{min-width:0!important;max-width:none!important;background:transparent!important}
+.head{min-height:64px!important;padding:10px 24px!important;background:#0d0b0ff2!important;border-bottom:1px solid #2c222a!important;box-shadow:none!important}
+.head h2{font-size:18px!important;font-weight:750!important}
+.nx-menu-trigger{height:40px!important;background:#1a141a!important;border:1px solid #3a2a34!important;box-shadow:none!important}
+.content:not(.cm){max-width:1180px!important;width:100%!important;padding:20px clamp(14px,3vw,32px)!important}
+#nxStoriesBar{max-width:1180px;margin:12px auto 0!important;border:1px solid var(--ig-border)!important;border-radius:13px!important;background:#100d11!important}
+.nx-stories{gap:15px!important;padding:14px 16px!important;background:transparent!important;border:0!important}
+.nx-story{flex-basis:70px!important;width:70px!important;font-size:11px!important}
+.nx-story-ring{width:62px!important;height:62px!important;padding:2px!important;background:linear-gradient(35deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)!important}
+.nx-story-ring.seen{background:#5b5359!important}
+.nx-story-ring>span{border:2px solid #100d11!important}
+.feed-wrap{width:min(100%,660px)!important;max-width:660px!important;margin:0 auto!important}
+.feed-tabs{display:flex!important;gap:8px!important;position:sticky!important;top:0!important;padding:10px 0 14px!important;background:#09080bf2!important;z-index:5!important}
+.feed-tabs button{flex:1!important;min-height:40px!important;border-radius:9px!important;background:#171218!important;border:1px solid #352630!important;color:#cdbdc6!important}
+.feed-tabs button.on{background:#38202d!important;border-color:#98506c!important;color:#fff!important}
+.feed-compose{padding:16px!important;margin:0 0 16px!important;border-radius:14px!important;background:#151116!important;border:1px solid #33252f!important;box-shadow:none!important}
+.feed-compose .eb{font-size:10px;letter-spacing:1.6px;color:#df8eaa!important}
+.feed-compose h3{margin:8px 0 12px!important;font-size:16px!important}
+.feed-compose textarea{min-height:78px!important;border-radius:10px!important;background:#0e0b0f!important}
+.feed-tools{gap:9px!important}
+.feed-tools .action{margin-left:auto!important}
+.feed-post{margin:0 0 16px!important;padding:0!important;border-radius:14px!important;background:#151116!important;border:1px solid #33252f!important;box-shadow:none!important;overflow:hidden!important}
+.feed-post-head{padding:13px 14px!important;gap:10px!important}
+.feed-post-head .avatar{width:42px!important;height:42px!important;flex:0 0 42px!important;border:2px solid #a34a6c!important;padding:2px!important}
+.feed-post-head .meta strong{font-size:14px!important;font-weight:750!important}
+.feed-post-head .meta small{font-size:11px!important;color:#a99aa3!important}
+.feed-follow{border-radius:8px!important;background:transparent!important;border:0!important;color:#e68cac!important;font-weight:750!important}
+.feed-follow.on{background:#2b1d26!important;color:#c6a9b5!important}
+.feed-post-body{padding:0 14px!important;margin:0 0 10px!important;font-size:14px!important;line-height:1.55!important}
+.feed-post-media{width:100%!important;max-height:720px!important;aspect-ratio:1/1!important;object-fit:cover!important;border-radius:0!important;margin:0!important;background:#09080b!important}
+.feed-post-actions{padding:10px 13px!important;border-top:0!important;display:flex!important;align-items:center!important;gap:8px!important}
+.feed-actions-left{gap:8px!important}
+.feed-post-actions button{background:transparent!important;border:0!important;border-radius:8px!important;padding:7px 8px!important;font-size:13px!important;color:#eee3e9!important}
+.feed-post-actions .feed-like{font-size:14px!important;font-weight:700!important}
+.feed-post-actions .feed-like.on{color:#ff709f!important;background:transparent!important}
+.feed-post-actions .muted{font-size:12px!important}
+.feed-comments{margin:0 14px 13px!important;padding-top:9px!important;border-top:1px solid #30232c!important}
+.feed-comment-body{background:#211820!important;border:1px solid #382a34!important;border-radius:12px!important}
+.feed-comment-form{gap:7px!important}
+.feed-comment-form .field{border-radius:20px!important;padding:9px 13px!important}
+.feed-comment-form button{border:0!important;background:transparent!important;color:#e68cac!important}
+.portal-hero-full{border-radius:16px!important;box-shadow:none!important}
+.portal-stats>div,.portal-info-card{box-shadow:none!important}
+.portal-room{border-radius:13px!important;box-shadow:none!important}
+.person,.panel{border-radius:14px!important;box-shadow:none!important}
+.inb{padding:13px 10px!important;border-radius:10px!important}
+.inb .avatar{width:50px!important;height:50px!important;flex:0 0 50px!important}
+.nx-drawer{background:#100d11!important;border-right:1px solid #3a2a34!important}
+.nx-drawer-link{min-height:48px!important;background:transparent!important;border:0!important;border-radius:10px!important}
+.nx-drawer-link.on{background:#ffffff10!important;box-shadow:inset 3px 0 #d85c86!important}
+.nx-drawer-link>b{background:transparent!important;color:#e8a0b8!important}
+.action,.portal-primary{border-radius:10px!important;box-shadow:none!important}
+.ghost,.danger,.field{border-radius:10px!important}
+.chat{background:#0c0a0e!important}
+.col{background:#0c0a0e!important}
+.ch{background:#151116!important;border-bottom:1px solid #33252f!important}
+.box{background:#0c0a0e!important}
+.msg .bubble{background:#211820!important;border:1px solid #392a34!important;box-shadow:none!important}
+.msg.mine .bubble{background:#593047!important;border-color:#77415b!important}
+.members{background:#100d11!important;border-left:1px solid #33252f!important}
+.compose,.emojis{background:#151116!important;border-color:#33252f!important}
+.compose textarea.field{background:#211820!important;border:1px solid #3b2a35!important}
+.bottom{display:none!important}
+@media(min-width:761px){
+ .main{height:100dvh!important}
+ .head{position:sticky!important;top:0!important}
+ .content:not(.cm){overflow-y:auto!important}
+ .content.cm{height:calc(100dvh - 64px)!important}
+ .feed-wrap{padding-top:2px!important}
+}
+@media(max-width:900px){
+ .rail{display:none!important}
+ .main{height:calc(100dvh - 72px)!important}
+ .head{min-height:58px!important;padding:8px 12px!important}
+ .head h2{font-size:16px!important}
+ .head .sub{display:none!important}
+ .content:not(.cm){padding:10px 9px 18px!important}
+ #nxStoriesBar{margin:8px 8px 0!important}
+ .nx-stories{padding:10px 9px!important;gap:10px!important}
+ .nx-story{flex-basis:60px!important;width:60px!important}
+ .nx-story-ring{width:54px!important;height:54px!important}
+ .feed-wrap{width:100%!important;max-width:660px!important}
+ .feed-post{border-radius:12px!important;margin-bottom:12px!important}
+ .feed-post-media{aspect-ratio:1/1!important;max-height:68vh!important;object-fit:cover!important}
+ .feed-compose{padding:13px!important}
+ .feed-tools{align-items:center!important}
+ .feed-tools .action{width:auto!important;flex:0 0 auto!important}
+ .bottom{display:flex!important;position:fixed!important;z-index:850!important;left:0!important;right:0!important;bottom:0!important;height:66px!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom))!important;align-items:stretch!important;justify-content:space-around!important;gap:3px!important;background:rgba(13,10,14,.97)!important;border-top:1px solid #392a34!important;border-radius:0!important;box-shadow:0 -8px 25px #0005!important}
+ .bottom .nav{display:flex!important;flex:1 1 0!important;min-width:0!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:2px!important;padding:4px 2px!important;border-radius:9px!important;background:transparent!important;border:0!important;color:#bbaeb5!important;font-size:9px!important}
+ .bottom .nav b{font-size:20px!important;line-height:1.1!important}
+ .bottom .nav span:not(.badge){font-size:9px!important}
+ .bottom .nav.on{color:#fff!important;background:#ffffff0e!important;box-shadow:inset 0 -2px #e16f98!important}
+ .bottom .badge{top:0!important;right:calc(50% - 23px)!important}
+ .content.cm{height:100%!important;padding:0!important}
+ .app{height:calc(100dvh - 66px)!important}
+ .main{height:100%!important}
+ .chat{height:100%!important}
+ .nx-mini-dm{bottom:76px!important}
+}
+@media(max-width:390px){
+ .bottom .nav{font-size:8px!important}
+ .bottom .nav b{font-size:18px!important}
+ .feed-post-actions{padding:8px 8px!important}
+ .feed-post-actions button{padding:6px!important}
+ .feed-post-head{padding:11px!important}
+}
+
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
 <nav class="rail"><div class="logo">N</div>
-<button class="nav on" data-v="rooms"><b>🏠</b>Start</button>
-<button class="nav" data-v="feed"><b>📰</b>Tablica</button>
+<button class="nav" data-v="rooms"><b>💬</b>Czaty</button>
+<button class="nav on" data-v="feed"><b>⌂</b>Strona główna</button>
 <button class="nav" data-v="private"><b>✉️</b>Prywatne<span class="badge hidden dmB"></span></button>
 <button class="nav" data-v="hub"><b>🔥</b>18+</button><button class="nav" data-v="extras"><b>✨</b>Więcej</button>
 <button class="nav" data-v="friends"><b>👥</b>Znajomi<span class="badge hidden" id="fB"></span></button>
@@ -1183,8 +1302,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <div class="row"><span class="tag on" id="stO">● online</span><span class="tag" id="stU">18+</span><button class="ghost" id="loginBtn">Zaloguj</button></div></div>
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
 <nav class="bottom" aria-label="Szybka nawigacja">
-<button class="nav on" data-v="rooms"><b>⌂</b><span>Start</span></button>
-<button class="nav" data-v="hub"><b>✦</b><span>Strefa 18+</span></button>
+<button class="nav" data-v="rooms"><b>▣</b><span>Czaty</span></button>
+<button class="nav" data-v="feed"><b>⌂</b><span>Start</span></button>
 <button class="nav" data-v="private"><b>✉</b><span>Wiadomości</span><span class="badge hidden dmB"></span></button>
 <button class="nav" data-v="friends"><b>♧</b><span>Znajomi</span></button>
 <button class="nav" id="nxBottomMenuOpen" type="button"><b>☰</b><span>Menu</span></button>
@@ -1193,8 +1312,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <aside class="nx-drawer" id="nxDrawer" aria-label="Menu NEXORA" aria-hidden="true">
  <div class="nx-drawer-head"><div class="row"><div class="logo">N</div><div><strong>NEXORA</strong><div class="sub">Menu społeczności</div></div></div><button class="ghost" id="nxMenuClose" type="button" aria-label="Zamknij menu">✕</button></div>
  <div class="nx-drawer-section">NAWIGACJA</div>
- <button class="nx-drawer-link on" data-v="rooms"><b>🏠</b><span><strong>Start i czaty</strong><small>Główny czat i pokoje</small></span></button>
- <button class="nx-drawer-link" data-v="feed"><b>📰</b><span><strong>Tablica</strong><small>Wpisy społeczności</small></span></button>
+ <button class="nx-drawer-link" data-v="rooms"><b>💬</b><span><strong>Czaty</strong><small>Główny czat i pokoje tematyczne</small></span></button>
+ <button class="nx-drawer-link on" data-v="feed"><b>⌂</b><span><strong>Strona główna</strong><small>Wpisy i aktywność społeczności</small></span></button>
  <button class="nx-drawer-link" data-v="private"><b>✉️</b><span><strong>Prywatne wiadomości</strong><small>Twoje rozmowy</small></span></button>
  <button class="nx-drawer-link" data-v="random"><b>🎲</b><span><strong>Losowe rozmowy</strong><small>Poznaj nowe osoby</small></span></button>
  <button class="nx-drawer-link" data-v="friends"><b>👥</b><span><strong>Znajomi</strong><small>Kontakty i zaproszenia</small></span></button>
@@ -2276,7 +2395,7 @@ async function answerNxDuel(id){
   nxInfo(r&&r.correct?'✅ Dobrze! Wygrywasz':'❌ Niestety źle',`<p>${r&&r.correct?'Gratulacje, to poprawna odpowiedź!':`Poprawna odpowiedź to: <b>${esc(right)}</b>.`}</p>`);reExtras()})}
 
 /* NAWIGACJA */
-const T={rooms:['Start','Główny czat, pokoje i społeczność'],feed:['Tablica aktywności','Wpisy społeczności NEXORA'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
+const T={rooms:['Czaty','Główny czat i pokoje tematyczne'],feed:['Strona główna','Wpisy i aktywność społeczności'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
 function setView(v){if(!T[v])v='rooms';view=v;roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
  ({rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
@@ -2290,7 +2409,7 @@ async function nxAcceptAge(){
 }
 $('gateY').onclick=nxAcceptAge;window.__nxReady=true;
 (async()=>{const {data}=await db.auth.getSession();me=data.session?.user||null;if(me){try{await ensureProfile()}catch(e){}await afterLogin()}else $('loginBtn').textContent='Zaloguj';
- setView('rooms')})();
+ setView('feed')})();
 </script>
 <div id="callScreen" style="display:none;position:fixed;inset:0;z-index:100000;background:#080812;color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center">
  <div id="callTitle" style="font-size:23px;font-weight:800;margin:8px 0">Rozmowa</div>
