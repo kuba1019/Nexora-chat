@@ -632,6 +632,16 @@ button:active{transform:translateY(1px) scale(.985)}
  .nx-drawer-link:hover{transform:translateX(2px)}
 }
 
+
+/* NEXORA 18+ homepage artwork — elegant, non-explicit night-life illustration */
+.portal-18-visual{min-height:290px;position:relative;isolation:isolate;overflow:hidden;border-radius:22px}
+.portal-18-glow{position:absolute;inset:10% 12%;border-radius:50%;background:radial-gradient(ellipse,#d85aab55,transparent 68%);filter:blur(22px);z-index:-1}
+.portal-18-art{display:block;width:min(100%,440px);height:auto;max-height:360px;filter:drop-shadow(0 22px 35px #0008);animation:nxArtFloat 7s ease-in-out infinite}
+.portal-18-caption{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;white-space:nowrap;padding:9px 15px;border:1px solid #ffffff25;border-radius:30px;background:#110d20dd;backdrop-filter:blur(12px);box-shadow:0 10px 28px #0006}
+.portal-18-caption span{color:#f3a5dc;font-size:9px;font-weight:900;letter-spacing:2px}.portal-18-caption b{color:#fff;font-size:11px}
+@keyframes nxArtFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media(max-width:760px){.portal-18-visual{min-height:230px;margin-top:8px}.portal-18-art{max-height:260px;width:min(100%,330px)}.portal-18-caption{bottom:0}}
+@media(prefers-reduced-motion:reduce){.portal-18-art{animation:none}}
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -817,7 +827,32 @@ async function renderRooms(){
      <div class="portal-cta-row"><button class="action portal-primary" id="goMain">Wejdź na czat <span>→</span></button> ${me?'':'<button class="ghost portal-guest" id="goGuest">Wejdź jako gość</button>'} <button class="ghost portal-share" id="goShare">Udostępnij</button></div>
      <div class="portal-benefits"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
    </div>
-   <div class="portal-hero-side"><div class="portal-orbit portal-orbit-one"></div><div class="portal-orbit portal-orbit-two"></div><div class="portal-chat-bubble bubble-a">Cześć! 👋</div><div class="portal-chat-bubble bubble-b">Kto pogada? 💬</div><div class="portal-chat-center">N<span>✦</span></div><div class="portal-hero-caption">Twoje miejsce do rozmów</div></div>
+   <div class="portal-hero-side portal-18-visual" role="img" aria-label="Elegancka neonowa ilustracja nocnego miasta i sylwetki w wieczorowej sukni, oznaczenie strefy 18+">
+     <div class="portal-18-glow"></div>
+     <svg class="portal-18-art" viewBox="0 0 520 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+       <defs>
+         <linearGradient id="nxNight" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#251331"/><stop offset=".55" stop-color="#59234f"/><stop offset="1" stop-color="#142d43"/></linearGradient>
+         <linearGradient id="nxDress" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0a3ce"/><stop offset=".48" stop-color="#9a4f91"/><stop offset="1" stop-color="#33204f"/></linearGradient>
+         <linearGradient id="nxNeon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd5ed"/><stop offset="1" stop-color="#bd8cff"/></linearGradient>
+         <filter id="nxBlur"><feGaussianBlur stdDeviation="16"/></filter>
+       </defs>
+       <rect x="28" y="18" width="464" height="384" rx="34" fill="url(#nxNight)" stroke="#ffffff30"/>
+       <circle cx="370" cy="104" r="72" fill="#e66ab9" opacity=".23" filter="url(#nxBlur)"/>
+       <circle cx="140" cy="280" r="85" fill="#9875ff" opacity=".2" filter="url(#nxBlur)"/>
+       <path d="M28 310 L28 250 76 250 76 207 111 207 111 265 145 265 145 224 181 224 181 286 214 286 214 230 248 230 248 280 281 280 281 210 316 210 316 268 351 268 351 230 388 230 388 276 422 276 422 221 455 221 455 258 492 258 492 402 28 402Z" fill="#0b1021" opacity=".88"/>
+       <g fill="#e6a4d6" opacity=".62"><rect x="47" y="270" width="7" height="12"/><rect x="91" y="225" width="7" height="12"/><rect x="158" y="245" width="7" height="12"/><rect x="228" y="252" width="7" height="12"/><rect x="295" y="230" width="7" height="12"/><rect x="366" y="248" width="7" height="12"/><rect x="438" y="240" width="7" height="12"/></g>
+       <path d="M259 93c-25 0-43 19-43 45 0 23 10 39 24 48l-8 28c-25 14-44 35-52 67l-23 89c-4 16 7 28 23 28h160c16 0 27-12 23-28l-23-89c-8-32-27-53-52-67l-8-28c14-9 24-25 24-48 0-26-18-45-45-45Z" fill="url(#nxDress)" opacity=".94"/>
+       <path d="M217 186c15 12 28 17 42 17s27-5 42-17" fill="none" stroke="#ffd9ef" stroke-width="3" opacity=".65"/>
+       <path d="M235 212c-17 19-30 52-36 86l-16 70M283 212c17 19 30 52 36 86l16 70" fill="none" stroke="#ffd9ef" stroke-width="2" opacity=".45"/>
+       <path d="M215 133c4-29 20-45 44-45 27 0 43 20 43 47-8-8-16-16-25-25-13 15-35 24-62 23Z" fill="#17101f"/>
+       <path d="M184 355c28 15 54 22 77 22s49-7 77-22" fill="none" stroke="#f8c5e5" stroke-width="2" opacity=".55"/>
+       <rect x="57" y="45" width="84" height="34" rx="17" fill="#170f25" stroke="#f3a5dc" stroke-opacity=".7"/>
+       <text x="99" y="67" text-anchor="middle" fill="#ffe1f2" font-size="16" font-family="Arial,sans-serif" font-weight="800" letter-spacing="2">18+</text>
+       <circle cx="415" cy="78" r="3" fill="#ffe5f5"/><circle cx="435" cy="105" r="2" fill="#ffe5f5"/><circle cx="389" cy="133" r="2.5" fill="#ffe5f5"/>
+       <path d="M66 340c24-13 44-13 68 0M384 333c23-12 43-12 66 0" fill="none" stroke="url(#nxNeon)" stroke-width="2" opacity=".8"/>
+     </svg>
+     <div class="portal-18-caption"><span>AFTER DARK</span><b>Strefa dla dorosłych</b></div>
+   </div>
  </section>
  <section class="portal-stats"><div><strong>🟢 ${online}</strong><span>online teraz</span></div><div><strong>👥 ${members}</strong><span>użytkowników</span></div><div><strong>💬 ${today}</strong><span>wiadomości dzisiaj</span></div><div><strong>🔞 18+</strong><span>strefa dorosłych</span></div></section>
  <section class="portal-rooms-section"><div class="portal-section-head"><div><div class="portal-kicker">ZNAJDŹ SWOJĄ ROZMOWĘ</div><h2>Wybierz pokój</h2><p>Dołącz do rozmowy, która najbardziej Ci odpowiada.</p></div><span class="portal-room-total">${rooms.length} ${rooms.length===1?'pokój':'pokojów'}</span></div>
