@@ -120,6 +120,7 @@ async function loadGuard(){
    <p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc((x.content||'').slice(0,500))}</p>
    <small>${esc(x.nickname||'Użytkownik')} · ${esc(x.decision||'Bez decyzji')} · ${when(x.created_at)}</small>
    <div><small>ID: ${esc(x.user_id)} · Flaga AI: ${x.flagged?'tak':'nie'} · Kategorie: ${esc(JSON.stringify(x.categories||{}))}</small></div>
+   ${x.status==='review'?'<div class="row" style="margin-top:8px"><button class="secondary" data-guard-review="allow" data-id="'+esc(x.id)+'">Zostaw wiadomość</button><button class="danger" data-guard-review="hide" data-id="'+esc(x.id)+'">Ukryj wiadomość</button></div>':''}
  </div>`).join(''):'<p class="muted">Brak wpisów w kolejce.</p>';
  const eventHtml=events.length?events.map(x=>`<div style="border-top:1px solid #493657;padding:8px 0">
    <b>${esc(x.event_type)} · ${esc(x.severity)} · ${esc(x.points)} pkt</b>
@@ -135,6 +136,16 @@ async function loadGuard(){
    card('Kolejka moderacji',queueHtml)+
    card('Ostatnie zdarzenia i punkty karne',eventHtml)+
    card('Kary i wyciszenia',sanctionHtml);
+ box.querySelectorAll('[data-guard-review]').forEach(btn=>btn.addEventListener('click',async()=>{
+   const action=btn.dataset.guardReview;
+   const queueId=Number(btn.dataset.id);
+   if(action==='hide'&&!confirm('Ukryć tę wiadomość? Jej treść zostanie zastąpiona placeholderem. Nie zostaną automatycznie naliczone punkty karne.'))return;
+   btn.disabled=true;
+   const {error}=await db.rpc('nexora_guard_admin_review',{p_queue_id:queueId,p_action:action});
+   if(error){$('guardStatus').textContent='Nie udało się zapisać decyzji: '+error.message;btn.disabled=false;return}
+   $('guardStatus').textContent=action==='hide'?'Wiadomość została ukryta.':'Wiadomość została dopuszczona.';
+   await loadGuard();
+ }));
 }
 $('guardRefresh')?.addEventListener('click',loadGuard);
 $('guardSave')?.addEventListener('click',async()=>{
