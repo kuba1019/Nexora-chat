@@ -195,7 +195,8 @@ async function loadReports(){
 $('reportsAll')?.addEventListener('click',()=>{reportFilter='all';loadReports()});
 $('reportsNew')?.addEventListener('click',()=>{reportFilter='new';loadReports()});
 $('reportsRefresh')?.addEventListener('click',loadReports);
-\n$('guardRefresh')?.addEventListener('click',loadGuard);
+
+$('guardRefresh')?.addEventListener('click',loadGuard);
 $('guardSave')?.addEventListener('click',async()=>{
  const enabled=$('guardEnabled').checked;
  if(enabled&&!confirm('Włączenie spowoduje analizę tekstu wiadomości publicznych i prywatnych przez zewnętrzną usługę AI. Czy polityka prywatności NEXORY została już zaktualizowana i użytkownicy zostali poinformowani?')){ $('guardEnabled').checked=false; return; }
