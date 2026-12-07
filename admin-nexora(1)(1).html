@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXORA — Panel administratora</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#090711;--panel:#151020;--line:#30213f;--pink:#ed55b6;--purple:#9867ff;--muted:#b9aec8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#281239 0,transparent 45%),var(--bg);color:#fff;font:15px system-ui,Arial}
+.wrap{max-width:1100px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.logo{font-size:24px;font-weight:900;letter-spacing:2px}.logo span{color:#f06ac1}
+.panel{background:linear-gradient(145deg,#191226,#100c19);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0005}
+h1{font-size:25px;margin:5px 0}h2{font-size:19px;margin:0 0 12px}p,.muted,small{color:var(--muted)}label{display:block;font-weight:700;margin:14px 0 7px}
+input,textarea{width:100%;border:1px solid #463452;background:#0d0a14;color:white;border-radius:11px;padding:12px;font:inherit;outline:none}
+textarea{min-height:210px;resize:vertical;line-height:1.55}input:focus,textarea:focus{border-color:var(--pink)}
+button{border:0;border-radius:11px;padding:11px 15px;font-weight:800;cursor:pointer;color:white;background:linear-gradient(110deg,#a34cff,#e34cb3)}
+button.secondary{background:#292035;border:1px solid #493657}button.danger{background:#792b45}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row button{flex:0 0 auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.tabs button{background:#21182c}.tabs button.active{background:linear-gradient(110deg,#a34cff,#e34cb3)}
+.note{border:1px solid #5b3e6e;background:#21152c;padding:12px;border-radius:12px;color:#e8d9f4;margin:12px 0}
+.status{padding:10px 12px;border-radius:10px;background:#1a1424;color:#e6d9ee;margin:10px 0;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hidden{display:none!important}.count{color:#c7b6d7;font-size:12px}
+@media(max-width:700px){.wrap{padding:13px}.grid{grid-template-columns:1fr}.top{align-items:flex-start}.panel{padding:15px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="logo">NEXORA <span>ADMIN</span><div class="muted" style="font-size:12px;font-weight:500;letter-spacing:0">Prywatny panel zarządzania</div></div><div class="row"><button id="logout" class="secondary hidden">Wyloguj</button></div></header>
+<section id="loginBox" class="panel">
+<h1>Dostęp administratora</h1><p>Zaloguj się swoim zwykłym kontem NEXORA. Dostęp zostanie potwierdzony przez uprawnienia administratora w Supabase.</p>
+<label>E-mail</label><input id="email" type="email" autocomplete="username" placeholder="Adres e-mail">
+<label>Hasło</label><input id="password" type="password" autocomplete="current-password" placeholder="Hasło">
+<div class="row" style="margin-top:14px"><button id="login">Zaloguj i sprawdź uprawnienia</button></div><div id="loginStatus" class="status">Panel jest zablokowany do czasu potwierdzenia roli administratora.</div>
+</section>
+<section id="adminApp" class="hidden">
+<div class="note"><b>Panel chroniony.</b> Dane można zmieniać tylko po zalogowaniu kontem, dla którego Supabase zwraca <code>is_admin = true</code>. Nie udostępniaj nikomu konta administratora.</div>
+<div class="panel"><h1>Zarządzanie treścią</h1><p>Edytuj pytania i zadania. Każda linia w polu oznacza osobne pytanie lub zadanie. Zmiany zapisują się w Supabase i będą pobierane przez stronę NEXORA po zalogowaniu.</p>
+<div class="tabs">
+<button class="active" data-tab="qs">Pytanie dnia / 18+</button><button data-tab="nxq">Pojedynek pytań</button><button data-tab="duo">Gra dla dwojga</button><button data-tab="guard">🛡️ AI GUARD</button>
+</div>
+<div id="tab-qs"><h2>Pytania do sekcji 18+</h2><textarea id="qsText" spellcheck="false"></textarea><div class="count" id="qsCount"></div></div>
+<div id="tab-nxq" class="hidden"><h2>Pytania do pojedynku 1 na 1</h2><textarea id="nxqText" spellcheck="false"></textarea><div class="count" id="nxqCount"></div></div>
+<div id="tab-duo" class="hidden"><h2>Zadania w grze dla dwojga</h2><p>Każdy poziom ma osobną listę. Wybierz poziom i edytuj zadania.</p><div class="row"><button class="secondary duoLevel active" data-level="Lekki flirt">Lekki flirt</button><button class="secondary duoLevel" data-level="Odważne">Odważne</button><button class="secondary duoLevel" data-level="Gorące">Gorące</button><button class="secondary duoLevel" data-level="Bez zahamowań">Bez zahamowań</button></div><label>Lista zadań — jedno na linię</label><textarea id="duoText" spellcheck="false"></textarea></div>
+<div id="tab-guard" class="hidden">
+<h2>NEXORA AI GUARD</h2><p>Analiza tekstu wiadomości publicznych i prywatnych. Załączniki nie są wysyłane do analizy. Oczywisty spam może skutkować czasowym wyciszeniem; poważne lub niejednoznaczne przypadki trafiają do ręcznej kontroli.</p>
+<div class="row" style="margin:12px 0"><label style="display:flex;align-items:center;gap:9px;margin:0"><input id="guardEnabled" type="checkbox" style="width:auto"> Włącz automatyczną moderację</label><button id="guardSave">Zapisz ustawienie</button><button id="guardRun">Przetwórz oczekujące wiadomości</button><button id="guardRefresh" class="secondary">Odśwież rejestr</button></div><div id="guardStatus" class="status">Panel AI GUARD wymaga uruchomienia SQL, wdrożenia Edge Function i konfiguracji webhooka.</div>
+<h3>Ostatnie decyzje</h3><div id="guardRows" class="muted">Brak wczytanych danych.</div>
+<h3>Ważne — prywatność</h3><p class="muted">Wiadomości tekstowe, również prywatne, są przekazywane do zewnętrznej usługi moderacji AI. Przed włączeniem webhooka opublikuj zaktualizowaną politykę prywatności i poinformuj użytkowników. Nie wysyłamy zdjęć ani nagrań.</p>
+</div>
+<div class="row" style="margin-top:15px"><button id="save">Zapisz zmiany w Supabase</button><button id="reload" class="secondary">Wczytaj zapisane</button></div><div id="saveStatus" class="status">Oczekiwanie na wczytanie danych…</div>
+</div>
+<div class="grid"><section class="panel"><h2>Bezpieczeństwo</h2><p>Panel nie ma publicznego menu ani linku w zwykłym czacie. Nawet jeśli ktoś pozna adres tej strony, nie przejdzie kontroli roli administratora.</p><p class="muted">Ochronę danych wymuszają polityki RLS w Supabase, a nie samo ukrycie strony.</p></section><section class="panel"><h2>Uwaga przed wdrożeniem</h2><p>Najpierw uruchom dołączony SQL w Supabase. Bez tabeli i polityk RLS zapis treści nie będzie działał.</p></section></div>
+</section>
+</main>
+<script>
+const SB_URL='https://cyajhoqsjiqbwpdycdtj.supabase.co';
+const SB_KEY='sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu';
+const db=window.supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+let content={qs:[],nxq:[],duo:{}},level='Lekki flirt';
+const status=(id,msg)=>$(id).textContent=msg;
+function lines(v){return v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
+function fill(){
+ $('qsText').value=(content.qs||[]).join('\n');$('nxqText').value=(content.nxq||[]).join('\n');showDuo();
+ $('qsCount').textContent=(content.qs||[]).length+' pytań';$('nxqCount').textContent=(content.nxq||[]).length+' pytań';
+}
+function showDuo(){$('duoText').value=(content.duo?.[level]||[]).join('\n');document.querySelectorAll('.duoLevel').forEach(b=>b.classList.toggle('active',b.dataset.level===level))}
+async function checkAdmin(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){$('loginBox').classList.remove('hidden');$('adminApp').classList.add('hidden');$('logout').classList.add('hidden');return false}
+ const {data,error}=await db.rpc('is_admin');
+ if(error||data!==true){await db.auth.signOut();$('loginBox').classList.remove('hidden');$('adminApp').classList.add('hidden');$('logout').classList.add('hidden');status('loginStatus','Brak uprawnień administratora. Dostęp odmówiony.');return false}
+ $('loginBox').classList.add('hidden');$('adminApp').classList.remove('hidden');$('logout').classList.remove('hidden');await load();return true;
+}
+async function load(){
+ status('saveStatus','Wczytywanie danych…');
+ const {data,error}=await db.from('nexora_admin_content').select('content').eq('id','main').maybeSingle();
+ if(error){status('saveStatus','Nie można wczytać treści: '+error.message+' — sprawdź, czy wykonałeś SQL i polityki RLS.');return}
+ if(data?.content)content={...content,...data.content};
+ fill();status('saveStatus','Dane wczytane. Możesz edytować pytania i zadania.');
+}
+$('login').onclick=async()=>{
+ $('login').disabled=true;status('loginStatus','Sprawdzanie konta…');
+ const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error)status('loginStatus','Logowanie nieudane: '+error.message);else await checkAdmin();
+ $('login').disabled=false;
+};
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+ ['qs','nxq','duo','guard'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==b.dataset.tab)); if(b.dataset.tab==='guard')loadGuard();
+});
+document.querySelectorAll('.duoLevel').forEach(b=>b.onclick=()=>{content.duo[level]=lines($('duoText').value);level=b.dataset.level;showDuo()});
+$('reload').onclick=load;
+$('save').onclick=async()=>{
+ content.qs=lines($('qsText').value);content.nxq=lines($('nxqText').value);
+ content.duo=content.duo||{};content.duo[level]=lines($('duoText').value);
+ if(!content.qs.length||!content.nxq.length||!Object.values(content.duo).some(a=>Array.isArray(a)&&a.length)){status('saveStatus','Każdy bank musi zawierać przynajmniej jedno pytanie lub zadanie.');return}
+ $('save').disabled=true;status('saveStatus','Zapisywanie…');
+ const {data:{user}}=await db.auth.getUser();
+ const {error}=await db.from('nexora_admin_content').upsert({id:'main',content,updated_at:new Date().toISOString(),updated_by:user.id},{onConflict:'id'});
+ status('saveStatus',error?'Błąd zapisu: '+error.message:'Zapisano. Zmiany pojawią się w NEXORZE po odświeżeniu strony.');
+ $('save').disabled=false;
+};
+async function loadGuard(){
+ const box=$('guardRows'); if(!box)return; $('guardStatus').textContent='Pobieranie panelu AI Guard…';
+ const {data,error}=await db.rpc('nexora_guard_admin_overview');
+ if(error){$('guardStatus').textContent='Nie można pobrać panelu: '+error.message+' — sprawdź logowanie administratora i uprawnienia RPC.';return}
+ $('guardEnabled').checked=!!data?.enabled;
+ const counts=data?.counts||{};
+ $('guardStatus').textContent='Stan: '+(data?.enabled?'WŁĄCZONY':'WYŁĄCZONY')+
+   ' · oczekujące: '+(counts.pending??0)+' · do kontroli: '+(counts.review??0)+
+   ' · przetworzone: '+(counts.processed??0)+' · błędy: '+(counts.error??0)+
+   ' · punkty z 30 dni: '+(counts.points_30d??0)+' · aktywne kary: '+(counts.active_sanctions??0);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const when=v=>v?new Date(v).toLocaleString('pl-PL'):'—';
+ const queue=data?.queue||[], events=data?.events||[], sanctions=data?.sanctions||[];
+ const card=(title,body)=>`<section class="panel" style="padding:12px;margin:9px 0"><h3>${title}</h3>${body}</section>`;
+ const queueHtml=queue.length?queue.map(x=>`<div style="border-top:1px solid #493657;padding:10px 0">
+   <b>#${esc(x.id)} · ${esc(x.status)} · ${esc(x.source_table)}</b>
+   <p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc((x.content||'').slice(0,500))}</p>
+   <small>${esc(x.nickname||'Użytkownik')} · ${esc(x.decision||'Bez decyzji')} · ${when(x.created_at)}</small>
+   <div><small>ID: ${esc(x.user_id)} · Flaga AI: ${x.flagged?'tak':'nie'} · Kategorie: ${esc(JSON.stringify(x.categories||{}))}</small></div>
+ </div>`).join(''):'<p class="muted">Brak wpisów w kolejce.</p>';
+ const eventHtml=events.length?events.map(x=>`<div style="border-top:1px solid #493657;padding:8px 0">
+   <b>${esc(x.event_type)} · ${esc(x.severity)} · ${esc(x.points)} pkt</b>
+   <div><small>${esc(x.nickname||'Użytkownik')} · ${when(x.created_at)} · kolejka #${esc(x.queue_id??'—')}</small></div>
+   <small>${esc(JSON.stringify(x.details||{}))}</small>
+ </div>`).join(''):'<p class="muted">Brak zarejestrowanych zdarzeń.</p>';
+ const sanctionHtml=sanctions.length?sanctions.map(x=>`<div style="border-top:1px solid #493657;padding:8px 0">
+   <b>${esc(x.nickname||'Użytkownik')} · ${x.active?'AKTYWNA':'zakończona'}</b>
+   <div>${esc(x.reason)} · ${esc(x.source)}</div>
+   <small>${when(x.starts_at)} — ${when(x.ends_at)} · ID: ${esc(x.user_id)}</small>
+ </div>`).join(''):'<p class="muted">Brak nałożonych kar.</p>';
+ box.innerHTML=
+   card('Kolejka moderacji',queueHtml)+
+   card('Ostatnie zdarzenia i punkty karne',eventHtml)+
+   card('Kary i wyciszenia',sanctionHtml);
+}
+$('guardRefresh')?.addEventListener('click',loadGuard);
+$('guardSave')?.addEventListener('click',async()=>{
+ const enabled=$('guardEnabled').checked;
+ if(enabled&&!confirm('Włączenie spowoduje analizę tekstu wiadomości publicznych i prywatnych przez zewnętrzną usługę AI. Czy polityka prywatności NEXORY została już zaktualizowana i użytkownicy zostali poinformowani?')){ $('guardEnabled').checked=false; return; }
+ const {error}=await db.from('nexora_guard_settings').update({enabled,updated_at:new Date().toISOString()}).eq('id','main');
+ $('guardStatus').textContent=error?'Nie udało się zapisać ustawienia: '+error.message:(enabled?'Automatyczna moderacja włączona.':'Automatyczna moderacja wyłączona.');
+});
+$('guardRun')?.addEventListener('click',async()=>{
+ const {data:{session}}=await db.auth.getSession();if(!session)return $('guardStatus').textContent='Zaloguj się ponownie.';
+ $('guardRun').disabled=true;$('guardStatus').textContent='Uruchamianie analizy…';
+ const {data,error}=await db.functions.invoke('super-endpoint',{body:{}});
+ $('guardStatus').textContent=error?'Błąd: '+error.message:'Przetworzono: '+(data?.processed??0)+' wiadomości.';
+ $('guardRun').disabled=false;await loadGuard();
+});
+checkAdmin();
+</script></body></html>
