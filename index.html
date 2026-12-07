@@ -1020,7 +1020,7 @@ body.fs .pinbar.open{
 .nx-story-actions button{border:1px solid #ffffff55;background:#171019cc;color:#fff;border-radius:22px;padding:9px 13px}
 .nx-story-close{margin-left:auto;font-size:22px}
 @media(max-width:760px){.nx-stories{padding:9px 10px;gap:9px}.nx-story{flex-basis:60px;width:60px}.nx-story-ring{width:54px;height:54px}.nx-story-viewer{padding:0}.nx-story-card{height:100dvh;width:100%;border-radius:0}}
-.nx-mini-dm{position:fixed;right:14px;bottom:84px;z-index:9990;width:min(360px,calc(100vw - 24px));height:min(480px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#15111d;border:1px solid #704052;border-radius:16px;box-shadow:0 16px 48px #0009;overflow:hidden;color:#fff}.nx-mini-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#281622;border-bottom:1px solid #563044}.nx-mini-head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nx-mini-list{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:7px}.nx-mini-msg{max-width:85%;padding:8px 10px;border-radius:12px;background:#292333;overflow-wrap:anywhere;font-size:13px}.nx-mini-msg.mine{align-self:flex-end;background:#633044}.nx-mini-compose{display:flex;gap:6px;padding:9px;border-top:1px solid #49303c}.nx-mini-compose input{min-width:0;flex:1;background:#211b29;border:1px solid #514052;border-radius:10px;padding:10px;color:#fff}.nx-mini-compose button,.nx-mini-head button{background:#3a2634;border:0;border-radius:9px;color:#fff;padding:8px 10px}@media(max-width:600px){.nx-mini-dm{right:8px;bottom:76px;width:calc(100vw - 16px);height:min(65dvh,520px)}}</style></head>
+.nx-mini-dm{position:fixed;right:14px;bottom:84px;z-index:9990;width:min(360px,calc(100vw - 24px));height:min(480px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#15111d;border:1px solid #704052;border-radius:16px;box-shadow:0 16px 48px #0009;overflow:hidden;color:#fff}.nx-mini-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#281622;border-bottom:1px solid #563044}.nx-mini-head strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nx-mini-list{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:7px}.nx-mini-msg{max-width:85%;padding:8px 10px;border-radius:12px;background:#292333;overflow-wrap:anywhere;font-size:13px}.nx-mini-msg.mine{align-self:flex-end;background:#633044}.nx-mini-compose{display:flex;gap:6px;padding:9px;border-top:1px solid #49303c}.nx-mini-compose input{min-width:0;flex:1;background:#211b29;border:1px solid #514052;border-radius:10px;padding:10px;color:#fff}.nx-mini-compose button,.nx-mini-head button{background:#3a2634;border:0;border-radius:9px;color:#fff;padding:8px 10px}@media(max-width:600px){.nx-mini-dm{right:8px;bottom:76px;width:calc(100vw - 16px);height:min(65dvh,520px)}}.nx-mini-head{cursor:grab;touch-action:none;user-select:none}.nx-mini-head:active{cursor:grabbing}.nx-mini-bubble{position:fixed;right:18px;bottom:88px;z-index:9992;width:58px;height:58px;border:2px solid #c06b89;border-radius:50%;background:#3b1e2d;color:white;font-size:23px;box-shadow:0 8px 26px #0009;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none}.nx-mini-bubble:active{cursor:grabbing}.nx-mini-dm{touch-action:pan-y}</style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
@@ -1478,15 +1478,41 @@ async function renderInbox(){if(!needLogin())return;html('<div class="empty">Ła
  const draw=()=>{const q=($('inbQ')?.value||'').trim().toLowerCase();const out=rows.filter(x=>!q||(x.p.nickname||'').toLowerCase().includes(q)).map(({id,p,l,u})=>{const mine=l.sender_id===me.id,pv=l.message_type==='image'?'📷 Zdjęcie':l.message_type==='audio'?'🎙️ Głosówka':prev(l.content).slice(0,60);return `<div class="inb" onclick="openDM('${id}')"><div class="av2">${ava(p)}<i class="dot ${dotc(p)}"></i></div><div class="inbm"><div class="inbt"><strong>${esc(p.nickname)}</strong>${gs(p)}${bdg(p)}<span class="inbd">${fdate(l.created_at)}</span></div><div class="inbs"><span class="${u?'b':''}">${mine?'Ty: ':''}${esc(pv)}</span>${mine?`<span class="tk ${l.read_at?'r':''}">${l.read_at?'✓✓':'✓'}</span>`:u?`<span class="inbu">${u}</span>`:''}</div></div><button class="danger" title="Usuń rozmowę" onclick="event.stopPropagation();delConv('${id}')">🗑</button></div>`}).join('');$('inbL').innerHTML=out||'<div class="empty">Brak wyników.</div>'};
  $('inbQ').oninput=draw;draw()}
 
-function closeMiniDM(){miniPeer='';clearInterval(miniPoll);miniPoll=null;document.getElementById('nxMiniDM')?.remove()}
+
+let miniDragMoved=false;
+function clampMiniPosition(el,x,y){
+ const r=el.getBoundingClientRect(),pad=8;
+ return {x:Math.max(pad,Math.min(innerWidth-r.width-pad,x)),y:Math.max(pad,Math.min(innerHeight-r.height-pad,y))};
+}
+function dragMini(el,handle){
+ if(!el||!handle||handle.dataset.dragReady)return;handle.dataset.dragReady='1';
+ handle.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  e.preventDefault();const r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,ox=r.left,oy=r.top;miniDragMoved=false;handle.setPointerCapture?.(e.pointerId);
+  const move=ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>5)miniDragMoved=true;const p=clampMiniPosition(el,ox+dx,oy+dy);el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.right='auto';el.style.bottom='auto'};
+  const up=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',up);handle.removeEventListener('pointercancel',up);setTimeout(()=>miniDragMoved=false,80)};
+  handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
+ });
+}
+function minimizeMiniDM(){
+ const panel=document.getElementById('nxMiniDM');if(!panel)return;panel.style.display='none';
+ let bubble=document.getElementById('nxMiniBubble');
+ if(!bubble){bubble=document.createElement('button');bubble.type='button';bubble.id='nxMiniBubble';bubble.className='nx-mini-bubble';bubble.textContent='💬';bubble.title='Otwórz rozmowę';document.body.appendChild(bubble)}
+ bubble.onclick=()=>{if(miniDragMoved)return;panel.style.display='flex';bubble.remove()};
+ dragMini(bubble,bubble);
+}
+function closeMiniDM(){miniPeer='';clearInterval(miniPoll);miniPoll=null;document.getElementById('nxMiniDM')?.remove();document.getElementById('nxMiniBubble')?.remove()}
 async function renderMiniDM(){
  if(!me||!miniPeer)return;
  let panel=document.getElementById('nxMiniDM');
  if(!panel){panel=document.createElement('section');panel.id='nxMiniDM';panel.className='nx-mini-dm';document.body.appendChild(panel)}
+ panel.style.display='flex';document.getElementById('nxMiniBubble')?.remove();
  const p=await getProfile(miniPeer);if(!p){closeMiniDM();return}
- panel.innerHTML='<div class="nx-mini-head"><strong>'+esc(p.nickname||'Rozmowa')+'</strong><button id="nxMiniFull" title="Otwórz pełny czat">↗</button><button id="nxMiniClose" title="Zamknij">×</button></div><div class="nx-mini-list" id="nxMiniList">Ładowanie…</div><form class="nx-mini-compose" id="nxMiniForm"><input id="nxMiniInput" maxlength="1500" autocomplete="off" placeholder="Napisz wiadomość…"><button type="submit">➤</button></form>';
+ panel.innerHTML='<div class="nx-mini-head"><strong>⠿ '+esc(p.nickname||'Rozmowa')+'</strong><button id="nxMiniFull" title="Otwórz pełny czat">↗</button><button id="nxMiniMin" title="Zminimalizuj">−</button><button id="nxMiniClose" title="Zamknij rozmowę">×</button></div><div class="nx-mini-list" id="nxMiniList">Ładowanie…</div><form class="nx-mini-compose" id="nxMiniForm"><input id="nxMiniInput" maxlength="1500" autocomplete="off" placeholder="Napisz wiadomość…"><button type="submit">➤</button></form>';
  document.getElementById('nxMiniClose').onclick=closeMiniDM;
+ document.getElementById('nxMiniMin').onclick=minimizeMiniDM;
  document.getElementById('nxMiniFull').onclick=()=>{const id=miniPeer;closeMiniDM();openDM(id)};
+ dragMini(panel,panel.querySelector('.nx-mini-head'));
  document.getElementById('nxMiniForm').onsubmit=async e=>{e.preventDefault();const input=document.getElementById('nxMiniInput'),content=input.value.trim();if(!content||!miniPeer)return;input.disabled=true;const {error}=await db.from('direct_messages').insert({sender_id:me.id,receiver_id:miniPeer,content});input.disabled=false;if(error){toast(error.message);return}input.value='';await loadMiniMessages()};
  await loadMiniMessages();clearInterval(miniPoll);miniPoll=setInterval(loadMiniMessages,5000);
 }
