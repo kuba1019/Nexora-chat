@@ -49,6 +49,13 @@ button.secondary{background:#292035;border:1px solid #493657}button.danger{backg
 </div>
 <div class="row" style="margin-top:15px"><button id="save">Zapisz zmiany w Supabase</button><button id="reload" class="secondary">Wczytaj zapisane</button></div><div id="saveStatus" class="status">Oczekiwanie na wczytanie danych…</div>
 </div>
+<section class="panel" id="reportsPanel">
+<h2>⚑ Zgłoszenia użytkowników</h2>
+<p>Ręczna kolejka zgłoszeń profili i treści. Każde zgłoszenie wymaga oceny moderatora lub administratora.</p>
+<div class="row"><button id="reportsAll">Wszystkie</button><button id="reportsNew" class="secondary">Nowe</button><button id="reportsRefresh" class="secondary">Odśwież</button></div>
+<div id="reportsStatus" class="status">Wczytywanie zgłoszeń po zalogowaniu…</div>
+<div id="reportsRows"></div>
+</section>
 <div class="grid"><section class="panel"><h2>Bezpieczeństwo</h2><p>Panel nie ma publicznego menu ani linku w zwykłym czacie. Nawet jeśli ktoś pozna adres tej strony, nie przejdzie kontroli roli administratora.</p><p class="muted">Ochronę danych wymuszają polityki RLS w Supabase, a nie samo ukrycie strony.</p></section><section class="panel"><h2>Uwaga przed wdrożeniem</h2><p>Najpierw uruchom dołączony SQL w Supabase. Bez tabeli i polityk RLS zapis treści nie będzie działał.</p></section></div>
 </section>
 </main>
@@ -70,7 +77,7 @@ async function checkAdmin(){
  if(!session){$('loginBox').classList.remove('hidden');$('adminApp').classList.add('hidden');$('logout').classList.add('hidden');return false}
  const {data,error}=await db.rpc('is_admin');
  if(error||data!==true){await db.auth.signOut();$('loginBox').classList.remove('hidden');$('adminApp').classList.add('hidden');$('logout').classList.add('hidden');status('loginStatus','Brak uprawnień administratora. Dostęp odmówiony.');return false}
- $('loginBox').classList.add('hidden');$('adminApp').classList.remove('hidden');$('logout').classList.remove('hidden');await load();return true;
+ $('loginBox').classList.add('hidden');$('adminApp').classList.remove('hidden');$('logout').classList.remove('hidden');await load();await loadReports();return true;
 }
 async function load(){
  status('saveStatus','Wczytywanie danych…');
@@ -148,7 +155,47 @@ async function loadGuard(){
    await loadGuard();
  }));
 }
-$('guardRefresh')?.addEventListener('click',loadGuard);
+
+let reportFilter='all';
+async function loadReports(){
+ const box=$('reportsRows'),statusBox=$('reportsStatus');if(!box||!statusBox)return;
+ statusBox.textContent='Pobieranie zgłoszeń…';box.innerHTML='';
+ let q=db.from('user_reports').select('id,reporter_id,reported_id,reason,status,created_at').order('created_at',{ascending:false}).limit(100);
+ if(reportFilter==='new')q=q.eq('status','new');
+ const {data,error}=await q;
+ if(error){statusBox.textContent='Nie można pobrać zgłoszeń: '+error.message;return}
+ const rows=data||[],ids=[...new Set(rows.flatMap(x=>[x.reporter_id,x.reported_id]).filter(Boolean))];
+ let profiles={};
+ if(ids.length){const p=await db.from('profiles').select('id,nickname,badge,banned').in('id',ids);(p.data||[]).forEach(x=>profiles[x.id]=x)}
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const when=v=>v?new Date(v).toLocaleString('pl-PL'):'—';
+ statusBox.textContent='Zgłoszenia: '+rows.length+' · nowe: '+rows.filter(x=>x.status==='new').length;
+ if(!rows.length){box.innerHTML='<p class="muted">Brak zgłoszeń w wybranym widoku.</p>';return}
+ box.innerHTML=rows.map(x=>{
+  const reporter=profiles[x.reporter_id]?.nickname||'Konto niedostępne';
+  const reported=profiles[x.reported_id]?.nickname||'Konto niedostępne';
+  const closed=x.status==='resolved'||x.status==='rejected';
+  return '<article class="panel" style="padding:13px;margin:10px 0;border-color:'+(x.status==='new'?'#9b5b9e':'#493657')+'">'+
+   '<div class="row" style="justify-content:space-between"><b>'+esc(reported)+'</b><span class="count">'+esc(x.status)+'</span></div>'+
+   '<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(x.reason)+'</p>'+
+   '<small>Zgłaszający: '+esc(reporter)+' · '+esc(when(x.created_at))+'</small>'+
+   '<div class="row" style="margin-top:10px">'+
+    (closed?'<span class="count">Zamknięte</span>':'<button class="secondary" data-report-status="reviewed" data-id="'+esc(x.id)+'">W trakcie kontroli</button><button class="danger" data-report-status="resolved" data-id="'+esc(x.id)+'">Zamknij jako rozpatrzone</button><button class="secondary" data-report-status="rejected" data-id="'+esc(x.id)+'">Odrzuć zgłoszenie</button>')+
+   '</div></article>'
+ }).join('');
+ box.querySelectorAll('[data-report-status]').forEach(btn=>btn.addEventListener('click',async()=>{
+  const id=btn.dataset.id,status=btn.dataset.reportStatus;
+  if(status==='resolved'&&!confirm('Oznaczyć zgłoszenie jako rozpatrzone?'))return;
+  btn.disabled=true;
+  const {error}=await db.from('user_reports').update({status}).eq('id',id);
+  if(error){statusBox.textContent='Nie udało się zmienić statusu: '+error.message;btn.disabled=false;return}
+  await loadReports();
+ }));
+}
+$('reportsAll')?.addEventListener('click',()=>{reportFilter='all';loadReports()});
+$('reportsNew')?.addEventListener('click',()=>{reportFilter='new';loadReports()});
+$('reportsRefresh')?.addEventListener('click',loadReports);
+\n$('guardRefresh')?.addEventListener('click',loadGuard);
 $('guardSave')?.addEventListener('click',async()=>{
  const enabled=$('guardEnabled').checked;
  if(enabled&&!confirm('Włączenie spowoduje analizę tekstu wiadomości publicznych i prywatnych przez zewnętrzną usługę AI. Czy polityka prywatności NEXORY została już zaktualizowana i użytkownicy zostali poinformowani?')){ $('guardEnabled').checked=false; return; }
