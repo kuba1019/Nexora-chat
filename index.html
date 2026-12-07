@@ -1104,7 +1104,7 @@ function nxFetch(url,opts){const o=Object.assign({},opts||{});o.headers=nxPlain(
   return p2.catch(e2=>{if(!nxIsClone(e2))throw e2;return nxXhr(url,o2)})})}
 const $=i=>document.getElementById(i),db=window.supabase.createClient('https://cyajhoqsjiqbwpdycdtj.supabase.co','sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu',{global:{fetch:nxFetch}});
 const MAIN='Główny czat',EMO=['😀','😂','😍','😎','🥰','😉','🔥','👍','❤️','🎉','😮','😢','🙏','💜'];
-let me=null,view='rooms',roomId='',peer='',reg=false,rec=false,poll,mpoll,rpoll,btm,beat,blocked=[],rtCh=null,typCh=null,lastT=0,typU={},searching=false,isA=false,isM=false,replyTo=null,lastSig='',lastSend=0,idx={},roomLoading=false;const cache={};
+let me=null,view='rooms',roomId='',peer='',reg=false,rec=false,poll,mpoll,rpoll,btm,beat,blocked=[],rtCh=null,liveCh=null,typCh=null,lastT=0,typU={},searching=false,isA=false,isM=false,replyTo=null,lastSig='',lastSend=0,idx={},roomLoading=false;const cache={};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const html=h=>$('vc').innerHTML=h,note=m=>html('<div class="notice">'+esc(m)+'</div>'),hm=d=>new Date(d).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
 const toast=m=>{document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3200)};
@@ -1142,10 +1142,25 @@ async function postMainSystemNotice(message){
  if(error){console.warn('NEXORA: nie znaleziono Głównego czatu:',error.message);return}
  if(data?.id)await postSystemNotice(data.id,message);
 }
+function startLiveUpdates(){
+ if(!me)return;
+ if(liveCh){db.removeChannel(liveCh);liveCh=null}
+ const uid=me.id;
+ liveCh=db.channel('nexora-live-'+uid)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'notifications',filter:'user_id=eq.'+uid},payload=>{
+   badges();
+   if(view==='notifications')renderNotifs();
+   if(payload?.new?.actor_id&&payload.new.actor_id!==uid&&document.hidden&&window.Notification&&Notification.permission==='granted')try{new Notification('NEXORA',{body:String(payload.new.content||'Masz nowe powiadomienie').slice(0,120)})}catch(e){}
+  })
+  .on('postgres_changes',{event:'*',schema:'public',table:'friendships',filter:'addressee_id=eq.'+uid},()=>{badges();if(view==='friends')renderFriends()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'feed_posts'},()=>{if(view==='feed')renderFeed()})
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'feed_comments'},()=>{if(view==='feed')renderFeed()})
+  .subscribe();
+}
 async function afterLogin(){
  $('loginBtn').textContent='Wyloguj';
  const {data}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',me.id);blocked=(data||[]).map(x=>x.blocked_id);
- const mp=await getProfile(me.id,true);if(mp?.banned){toast('To konto zostało zablokowane.');await db.auth.signOut();me=null;$('loginBtn').textContent='Zaloguj';return}
+ const mp=await getProfile(me.id,true);if(mp?.banned){toast('To konto zostało zablokowane.');await db.auth.signOut();me=null;$('loginBtn').textContent='Zaloguj';if(liveCh){db.removeChannel(liveCh);liveCh=null}return}
  if(mp&&mp.age_confirmed!==true){$('gate').classList.add('show');return}
  try{
   const noticeKey='nx-login-notice-'+me.id;
@@ -1155,7 +1170,7 @@ async function afterLogin(){
  }catch(e){console.warn('NEXORA: komunikat wejścia pominięty:',e?.message||e)}
  const [a,m]=await Promise.all([db.rpc('is_admin'),db.rpc('is_mod')]);isA=!!a.data;isM=!!m.data;
  document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('hidden',!(isA||isM)));
- clearInterval(btm);clearInterval(beat);btm=setInterval(()=>{badges();stats()},8000);nxLoadStories();
+ clearInterval(btm);clearInterval(beat);startLiveUpdates();btm=setInterval(()=>{badges();stats()},8000);nxLoadStories();
  const ping=()=>{if(cache[me.id]?.p?.show_online===false)return;db.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id).then(()=>{})};ping();beat=setInterval(ping,60000);badges();stats();if(!me.is_anonymous){checkDevice();if(cache[me.id]?.p?.is_guest)db.rpc('upgrade_guest')}initCallSignals()}
 $('guestBtn').onclick=async()=>{
  if(!nxAgeAccepted)return toast('Najpierw potwierdź ukończenie 18 lat.');
