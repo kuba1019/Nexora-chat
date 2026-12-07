@@ -1449,6 +1449,8 @@ async function renderInbox(){if(!needLogin())return;html('<div class="empty">Ła
  const draw=()=>{const q=($('inbQ')?.value||'').trim().toLowerCase();const out=rows.filter(x=>!q||(x.p.nickname||'').toLowerCase().includes(q)).map(({id,p,l,u})=>{const mine=l.sender_id===me.id,pv=l.message_type==='image'?'📷 Zdjęcie':l.message_type==='audio'?'🎙️ Głosówka':prev(l.content).slice(0,60);return `<div class="inb" onclick="openDM('${id}')"><div class="av2">${ava(p)}<i class="dot ${dotc(p)}"></i></div><div class="inbm"><div class="inbt"><strong>${esc(p.nickname)}</strong>${gs(p)}${bdg(p)}<span class="inbd">${fdate(l.created_at)}</span></div><div class="inbs"><span class="${u?'b':''}">${mine?'Ty: ':''}${esc(pv)}</span>${mine?`<span class="tk ${l.read_at?'r':''}">${l.read_at?'✓✓':'✓'}</span>`:u?`<span class="inbu">${u}</span>`:''}</div></div><button class="danger" title="Usuń rozmowę" onclick="event.stopPropagation();delConv('${id}')">🗑</button></div>`}).join('');$('inbL').innerHTML=out||'<div class="empty">Brak wyników.</div>'};
  $('inbQ').oninput=draw;draw()}
 async function openDM(id){if(!needLogin())return;if(blocked.includes(id))return toast('Osoba zablokowana.');const p=await getProfile(id);if(!p)return toast('Nie znaleziono.');
+ if(p.dm_privacy==='nobody')return toast('Ta osoba nie przyjmuje wiadomości prywatnych.');
+ if(p.dm_privacy==='friends'){const {data:rel}=await db.from('friendships').select('id').eq('status','accepted').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).maybeSingle();if(!rel)return toast('Ta osoba przyjmuje wiadomości tylko od znajomych.')}
  peer=id;roomId='';clear();setChat(true);$('vt').textContent='Rozmowa z '+p.nickname;$('vs').textContent='Wiadomość prywatna • zdjęcia widzą tylko rozmówcy';
  shell('Skrzynka','dm','Napisz prywatną wiadomość…',sendDM,{photo:1});$('back').onclick=()=>setView('private');openTyp('d'+[me.id,id].sort().join(''));await loadDM();rpoll=setInterval(loadDM,15000);rtOn('direct_messages','receiver_id=eq.'+me.id,loadDM)}
 async function loadDM(){const box=$('dm');if(!peer||!me||!box)return;
@@ -1511,6 +1513,7 @@ async function friendReq(id){
   toast('Zaproszenie zaakceptowane.');badges();return;
  }
  if(existing?.status==='pending')return toast('Zaproszenie już oczekuje na odpowiedź.');
+ if(existing?.status==='rejected'){const {error:de}=await db.from('friendships').delete().eq('id',existing.id);if(de)return toast(de.message)}
  const {error}=await db.from('friendships').insert({requester_id:me.id,addressee_id:id,status:'pending'});
  if(error)return toast(error.code==='23505'?'Zaproszenie już istnieje.':error.message);
  await notify(id,'friend_request','Otrzymano zaproszenie do znajomych.');toast('Wysłano zaproszenie.');badges()
