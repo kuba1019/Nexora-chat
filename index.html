@@ -1868,7 +1868,16 @@ async function sendDM(){if(!needLogin())return;const inp=$('inp'),c=inp.value.tr
  if(me.is_anonymous){const gr=await db.from('profiles').select('allow_guest_msgs').eq('id',peer).maybeSingle();if(gr.data&&gr.data.allow_guest_msgs===false){inp.value=c;return toast('Ta osoba nie przyjmuje wiadomości od gości.')}}
  const {error}=await db.from('direct_messages').insert({sender_id:me.id,receiver_id:peer,content:c});if(error){inp.value=c;return toast(error.message)}loadDM()}
 const BK='chat-media';
-async function sign(p){p=[...new Set((p||[]).filter(Boolean))];if(!p.length)return{};const {data}=await db.storage.from(BK).createSignedUrls(p,3600);const o={};(data||[]).forEach(x=>{if(x.signedUrl)o[x.path]=x.signedUrl});return o}
+async function sign(p){
+ p=[...new Set((p||[]).filter(Boolean))];if(!p.length)return{};
+ const legacy=p.filter(x=>!x.startsWith('dm/')&&!x.startsWith('rooms/'));
+ const current=p.filter(x=>x.startsWith('dm/')||x.startsWith('rooms/'));
+ const [a,b]=await Promise.all([
+  current.length?db.storage.from(BK).createSignedUrls(current,3600):Promise.resolve({data:[]}),
+  legacy.length?db.storage.from('dm-photos').createSignedUrls(legacy,3600):Promise.resolve({data:[]})
+ ]);
+ const o={};[...(a.data||[]),...(b.data||[])].forEach(x=>{if(x.signedUrl)o[x.path]=x.signedUrl});return o
+}
 const media=(m,u)=>!m.media_path?'':!u[m.media_path]?'<div class="muted">Plik niedostępny</div>':m.message_type==='audio'?`<audio controls preload="none" src="${esc(u[m.media_path])}"></audio>`:`<img class="pic${(m.sender_id||m.user_id)!==me.id&&cache[me.id]?.p?.blur_photos!==false?' bl':''}" src="${esc(u[m.media_path])}" onclick="if(this.classList.contains('bl'))this.classList.remove('bl');else nxViewDMImage(this.src)" alt="zdjęcie">`;
 function nxViewDMImage(src){let v=document.getElementById('nxDmViewer');if(!v){v=document.createElement('div');v.id='nxDmViewer';v.className='nx-dm-viewer';v.innerHTML='<button type="button" aria-label="Zamknij" onclick="nxCloseDMImage()">×</button><img alt="Podgląd zdjęcia">';v.addEventListener('click',e=>{if(e.target===v)nxCloseDMImage()});document.body.appendChild(v)}v.querySelector('img').src=src;v.classList.add('show');document.addEventListener('keydown',nxDmEsc)}
 function nxCloseDMImage(){document.getElementById('nxDmViewer')?.classList.remove('show');document.removeEventListener('keydown',nxDmEsc)}
