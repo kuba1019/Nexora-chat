@@ -2834,20 +2834,27 @@ $('camOk').onclick=async()=>{if(cf&&await sendMedia(cf))closeCam()};
 /* ZNAJOMI / ALERTY */
 async function friendReq(id){
  if(!needLogin()||id===me.id||blocked.includes(id))return;
- const {data:existing,error:qerr}=await db.from('friendships').select('*').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).maybeSingle();
- if(qerr)return toast(qerr.message);
- if(existing?.status==='accepted')return toast('Jesteście już znajomymi.');
- if(existing?.status==='pending'&&existing.addressee_id===me.id){
-  const {error}=await db.from('friendships').update({status:'accepted'}).eq('id',existing.id);
-  if(error)return toast(error.message);
-  await notify(id,'friend_accepted','Zaakceptowano zaproszenie do znajomych.');
-  toast('Zaproszenie zaakceptowane.');badges();return;
- }
- if(existing?.status==='pending')return toast('Zaproszenie już oczekuje na odpowiedź.');
- if(existing?.status==='rejected'){const {error:de}=await db.from('friendships').delete().eq('id',existing.id);if(de)return toast(de.message)}
- const {error}=await db.from('friendships').insert({requester_id:me.id,addressee_id:id,status:'pending'});
- if(error)return toast(error.code==='23505'?'Zaproszenie już istnieje.':error.message);
- await notify(id,'friend_request','Otrzymano zaproszenie do znajomych.');toast('Wysłano zaproszenie.');badges()
+ try{
+  const {data:existing,error:qerr}=await db.from('friendships').select('*')
+   .or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).maybeSingle();
+  if(qerr)throw qerr;
+  if(existing?.status==='accepted')return toast('Jesteście już znajomymi.');
+  if(existing?.status==='pending'&&existing.addressee_id===me.id){
+   const {error}=await db.from('friendships').update({status:'accepted'}).eq('id',existing.id).eq('addressee_id',me.id);
+   if(error)throw error;
+   await notify(id,'friend_accepted','Zaakceptowano zaproszenie do znajomych.');
+   toast('Zaproszenie zaakceptowane.');badges();if(view==='friends')await renderFriends();return;
+  }
+  if(existing?.status==='pending')return toast('Zaproszenie już oczekuje na odpowiedź.');
+  if(existing?.status==='rejected'){
+   const {error:de}=await db.from('friendships').delete().eq('id',existing.id);
+   if(de)throw de;
+  }
+  const {error}=await db.from('friendships').insert({requester_id:me.id,addressee_id:id,status:'pending'});
+  if(error)throw error;
+  await notify(id,'friend_request','Otrzymano zaproszenie do znajomych.');
+  toast('Wysłano zaproszenie.');badges();if(view==='friends')await renderFriends();
+ }catch(e){toast(e?.message||'Nie udało się wysłać zaproszenia.')}
 }
 async function notify(uid,type,content){if(!me||!uid)return;const {error}=await db.from('notifications').insert({user_id:uid,actor_id:me.id,type,content});if(error)console.error(error)}
 let nxFriendsRenderSeq=0,nxFriendsSearchSeq=0,nxFriendsSearchValue='';
@@ -2906,7 +2913,20 @@ async function renderFriends(){
 }
 async function cancelFriend(id){const {error}=await db.from('friendships').delete().eq('id',id).eq('requester_id',me.id);if(error)return toast(error.message);toast('Zaproszenie anulowane.');renderFriends();badges()}
 async function removeFriend(id){if(!confirm('Usunąć tę osobę ze znajomych?'))return;const {error}=await db.from('friendships').delete().or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`);if(error)return toast(error.message);toast('Usunięto ze znajomych.');renderFriends();badges()}
-async function ansFriend(id,s,o){const {error}=await db.from('friendships').update({status:s}).eq('id',id);if(error)return toast(error.message);if(s==='accepted')await notify(o,'friend_accepted','Twoje zaproszenie zostało zaakceptowane.');renderFriends();badges()}
+async function ansFriend(id,s,o){
+ if(!needLogin())return;
+ let result;
+ if(s==='rejected'){
+  /* Schema allows only pending/accepted: rejection means deleting the pending invite. */
+  result=await db.from('friendships').delete().eq('id',id).eq('addressee_id',me.id);
+ }else if(s==='accepted'){
+  result=await db.from('friendships').update({status:'accepted'}).eq('id',id).eq('addressee_id',me.id);
+ }else return toast('Nieprawidłowa decyzja dotycząca zaproszenia.');
+ if(result.error)return toast(result.error.message);
+ if(s==='accepted')await notify(o,'friend_accepted','Twoje zaproszenie zostało zaakceptowane.');
+ toast(s==='accepted'?'Zaproszenie zaakceptowane.':'Zaproszenie odrzucone.');
+ await renderFriends();badges();
+}
 let nxNotifFilter='all',nxNotifCategory='all';
 async function nxSetNotifFilter(v){nxNotifFilter=v;await renderNotifs()}
 async function nxSetNotifCategory(v){nxNotifCategory=v;await renderNotifs()}
@@ -4693,6 +4713,11 @@ input::placeholder,textarea::placeholder{color:#a9c2bd!important}
  #vc:has(.nx-friends-search) .pa{width:100%;margin-left:0;justify-content:flex-start}
  #vc:has(.nx-friends-search) .pa button{flex:1 1 auto}
 }
+</style>
+<style id="nx-friends-actions-fix-v2">
+#vc:has(.nx-friends-search)>.person .pa{flex:0 0 auto!important;min-width:0}
+#vc:has(.nx-friends-search)>.person .nx-friend-identity{flex:1 1 180px;min-width:0}
+#vc:has(.nx-friends-search)>.person .pa button{touch-action:manipulation}
 </style>
 </body>
 </html>
