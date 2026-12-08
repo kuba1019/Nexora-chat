@@ -2521,12 +2521,14 @@ async function renderFriends(){
 async function cancelFriend(id){const {error}=await db.from('friendships').delete().eq('id',id).eq('requester_id',me.id);if(error)return toast(error.message);toast('Zaproszenie anulowane.');renderFriends();badges()}
 async function removeFriend(id){if(!confirm('Usunąć tę osobę ze znajomych?'))return;const {error}=await db.from('friendships').delete().or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`);if(error)return toast(error.message);toast('Usunięto ze znajomych.');renderFriends();badges()}
 async function ansFriend(id,s,o){const {error}=await db.from('friendships').update({status:s}).eq('id',id);if(error)return toast(error.message);if(s==='accepted')await notify(o,'friend_accepted','Twoje zaproszenie zostało zaakceptowane.');renderFriends();badges()}
-let nxNotifFilter='all';
+let nxNotifFilter='all',nxNotifCategory='all';
 async function nxSetNotifFilter(v){nxNotifFilter=v;await renderNotifs()}
+async function nxSetNotifCategory(v){nxNotifCategory=v;await renderNotifs()}
 async function nxMarkAllNotifications(){if(!needLogin())return;const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',me.id).is('read_at',null);if(error)return toast('Nie udało się oznaczyć powiadomień: '+error.message);toast('Wszystkie powiadomienia oznaczone jako przeczytane.');await renderNotifs();badges()}
 async function nxOpenNotification(id,actor){if(!needLogin())return;const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',me.id).is('read_at',null);if(error)console.warn('Oznaczanie powiadomienia:',error.message);badges();if(actor)openProfile(actor);else renderNotifs()}
 async function renderNotifs(){if(!needLogin())return;const {data,error}=await db.from('notifications').select('id,actor_id,type,content,created_at,read_at').eq('user_id',me.id).order('created_at',{ascending:false}).limit(80);if(error)return note(error.message);
- const all=data||[],unread=all.filter(n=>!n.read_at),rows=nxNotifFilter==='unread'?unread:all;
+ const all=data||[],unread=all.filter(n=>!n.read_at),base=nxNotifFilter==='unread'?unread:all;
+ const social=['like','comment','follow','friend_request','friend_accepted','match','kiss','story_reaction'],rows=base.filter(n=>nxNotifCategory==='all'||(nxNotifCategory==='social'?social.includes(n.type):nxNotifCategory==='messages'?['private_message','message'].includes(n.type):['login','security'].includes(n.type)));
  await prefetch(rows.map(n=>n.actor_id).filter(Boolean));
  const icons={like:'❤️',comment:'💬',follow:'⭐',friend_request:'👥',friend_accepted:'✅',match:'💘',login:'🔐',kiss:'💋',story_reaction:'🔥',private_message:'✉️'};
  const tabs='<div class="nx-notif-tabs"><button class="'+(nxNotifFilter==='all'?'on':'')+'" onclick="nxSetNotifFilter(\'all\')">Wszystkie <span>'+all.length+'</span></button><button class="'+(nxNotifFilter==='unread'?'on':'')+'" onclick="nxSetNotifFilter(\'unread\')">Nieprzeczytane <span>'+unread.length+'</span></button></div>';
@@ -3487,3 +3489,5 @@ window.nxOpenCommand=function(){
 /* Dolny pasek konta pozostaje widoczny i zachowuje swój układ. */
 .nx-drawer #nxMe{display:flex!important;min-height:64px;flex:0 0 auto}
 </style>
+
+<style id="nx-activity-categories-v1">.nx-notif-categories{overflow-x:auto;scrollbar-width:none;padding-bottom:5px}.nx-notif-categories button{white-space:nowrap;flex:0 0 auto}</style>
