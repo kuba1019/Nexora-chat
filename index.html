@@ -2587,7 +2587,7 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
-<button class="nx-mobile-brand" id="nxMenuOpen" type="button" aria-label="Otwórz menu NEXORA" aria-expanded="false"><span class="nx-mobile-mark">N</span><span class="nx-mobile-word"><strong>NEXORA</strong><small>ŁĄCZY NAS ROZMOWA</small></span><span class="nx-mobile-live"><i></i> ONLINE</span><span class="nx-brand-menu-icon" aria-hidden="true">☰</span></button>
+<div class="nx-mobile-brand" aria-label="NEXORA — łączy nas rozmowa"><span class="nx-mobile-mark">N</span><span class="nx-mobile-word"><strong>NEXORA</strong><small>ŁĄCZY NAS ROZMOWA</small></span><span class="nx-mobile-live"><i></i> ONLINE</span></div>
 
 <nav class="rail"><div class="nx-rail-brand" aria-label="NEXORA"><div class="logo" aria-hidden="true">N</div><div class="nx-rail-brand-copy"><strong>NEXORA</strong><span>POZNAWAJ · ROZMAWIAJ</span></div></div>
 <button class="nav" data-v="rooms"><b>🏠</b>Start</button>
@@ -2599,7 +2599,7 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 <button class="nav" data-v="profile"><b>👤</b>Profil</button>
 <button class="nav hidden adm" data-v="admin"><b>🛡️</b>Admin</button>
 <button class="nav" data-v="privacy"><b>🔐</b>Prywatność</button><div class="grow"></div><a href="#" class="rl" id="rulesL">Regulamin</a><a href="#" class="rl" id="privL">Prywatność</a></nav>
-<main class="main"><div class="head"><div class="row" style="min-width:0"><div><h2 id="vt">Start</h2><div class="sub" id="vs"></div></div></div>
+<main class="main"><div class="head"><div class="row" style="min-width:0"><button class="ghost nx-menu-trigger" id="nxMenuOpen" type="button" aria-label="Otwórz menu" aria-expanded="false">☰ <span>Menu</span></button><div><h2 id="vt">Start</h2><div class="sub" id="vs"></div></div></div>
 <div class="row"><button class="nx-quick-search" id="nxQuickSearch" type="button" aria-label="Szukaj w NEXORA"><svg class="nx-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Szukaj</span><kbd>Ctrl K</kbd></button><span class="tag on" id="stO">● online</span><span class="tag" id="stU">18+</span><button class="ghost" id="loginBtn">Zaloguj</button></div></div>
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
 <nav class="bottom" aria-label="Szybka nawigacja">
@@ -2607,7 +2607,7 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 <button class="nav" data-v="feed"><b>⌂</b><span>Start</span></button><button class="nav" data-v="explore"><b>⌕</b><span>Odkrywaj</span></button>
 <button class="nav" data-v="private"><b>✉</b><span>Wiadomości</span><span class="badge hidden dmB"></span></button>
 <button class="nav" data-v="friends"><b>♧</b><span>Znajomi</span></button>
-
+<button class="nav" id="nxBottomMenuOpen" type="button"><b>☰</b><span>Menu</span></button>
 </nav>
 <div class="nx-drawer-backdrop" id="nxDrawerBackdrop" aria-hidden="true"></div>
 <aside class="nx-drawer" id="nxDrawer" aria-label="Menu NEXORA" aria-hidden="true">
@@ -4162,11 +4162,11 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
 
 <script>
 (()=>{
- const open=document.getElementById('nxMenuOpen'),close=document.getElementById('nxMenuClose'),back=document.getElementById('nxDrawerBackdrop'),drawer=document.getElementById('nxDrawer');
+ const open=document.getElementById('nxMenuOpen'),bottomOpen=document.getElementById('nxBottomMenuOpen'),close=document.getElementById('nxMenuClose'),back=document.getElementById('nxDrawerBackdrop'),drawer=document.getElementById('nxDrawer');
  if(!drawer||!back)return;
  const show=()=>{document.body.classList.add('nx-menu-open');drawer.setAttribute('aria-hidden','false');back.setAttribute('aria-hidden','false');if(open)open.setAttribute('aria-expanded','true');if(typeof renderMeBar==='function')renderMeBar().catch(e=>console.warn('Nie udało się odświeżyć paska konta:',e));close?.focus()};
  const hide=()=>{document.body.classList.remove('nx-menu-open');drawer.setAttribute('aria-hidden','true');back.setAttribute('aria-hidden','true');if(open)open.setAttribute('aria-expanded','false')};
- open?.addEventListener('click',show);close?.addEventListener('click',hide);back.addEventListener('click',hide);
+ open?.addEventListener('click',show);bottomOpen?.addEventListener('click',show);close?.addEventListener('click',hide);back.addEventListener('click',hide);
  drawer.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{if(typeof setView==='function')setView(b.dataset.v);hide()}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
  const original=window.setView;
@@ -5526,355 +5526,4 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
 }
 </style>
 
-
-
-<style id="nx-single-brand-dropdown-menu-v7">
-/* Jedyny mobilny przycisk menu jest częścią paska NEXORA; menu rozwija się bezpośrednio pod nim. */
-@media(max-width:760px){
-  .nx-mobile-brand{
-    appearance:none!important;-webkit-appearance:none!important;
-    display:flex!important;align-items:center!important;text-align:left!important;
-    cursor:pointer!important;width:100%!important;
-  }
-  .nx-mobile-brand .nx-brand-menu-icon{
-    display:grid!important;place-items:center!important;
-    flex:0 0 36px!important;width:36px!important;height:32px!important;
-    margin-left:8px!important;border:1px solid #dce9df!important;
-    border-radius:10px!important;background:#f3f8f4!important;
-    color:#246b49!important;font-size:19px!important;font-weight:800!important;
-  }
-  .nx-mobile-brand .nx-mobile-live{margin-left:auto!important}
-  .nx-drawer{
-    left:0!important;right:0!important;top:calc(env(safe-area-inset-top,0px) + 48px)!important;
-    bottom:0!important;width:100%!important;max-height:none!important;height:auto!important;
-    border:0!important;border-top:1px solid #dcebe1!important;border-radius:0 0 18px 18px!important;
-    transform:translateY(-8px)!important;opacity:0!important;visibility:hidden!important;
-    transition:transform .22s ease,opacity .22s ease,visibility .22s ease!important;
-    z-index:9100!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
-  }
-  body.nx-menu-open .nx-drawer{
-    transform:translateY(0)!important;opacity:1!important;visibility:visible!important;
-  }
-  .nx-drawer-backdrop{
-    position:fixed!important;inset:calc(env(safe-area-inset-top,0px) + 48px) 0 0!important;
-    z-index:9099!important;
-  }
-  .nx-mobile-brand{position:relative!important;z-index:9101!important}
-  .main>.head .nx-menu-trigger{display:none!important}
-  .bottom #nxBottomMenuOpen{display:none!important}
-}
-@media(prefers-reduced-motion:reduce){.nx-drawer{transition:none!important}}
-</style>
-
-
-<style id="nx-top-brand-polish-v8">
-/* Czytelny, dopracowany pasek marki NEXORA na telefonie */
-@media(max-width:760px){
-  .nx-mobile-brand{
-    min-height:48px!important;height:48px!important;flex:0 0 48px!important;
-    padding:5px 10px!important;gap:9px!important;
-    background:linear-gradient(105deg,#ffffff 0%,#f7fcf9 58%,#fffaf0 100%)!important;
-    border-bottom:1px solid #dcebe2!important;
-    box-shadow:0 3px 13px rgba(27,72,48,.10)!important;
-    border-radius:0!important;
-  }
-  .nx-mobile-brand:after{content:none!important;display:none!important}
-  .nx-mobile-mark{
-    width:34px!important;height:34px!important;flex:0 0 34px!important;
-    border-radius:11px!important;border:1px solid #d8e9dc!important;
-    background:linear-gradient(145deg,#176b43 0%,#258a5a 70%,#bd3942 100%)!important;
-    color:#fff!important;font-size:23px!important;font-weight:950!important;
-    box-shadow:0 3px 9px rgba(28,85,54,.18),inset 0 1px 0 #ffffff70!important;
-  }
-  .nx-mobile-mark:after{inset:6px!important;border-color:#ffffff75!important;border-radius:7px!important}
-  .nx-mobile-word{gap:2px!important;justify-content:center!important}
-  .nx-mobile-word strong{
-    display:block!important;font-size:17px!important;line-height:1!important;
-    font-weight:1000!important;letter-spacing:.15em!important;
-    background:linear-gradient(90deg,#155d3c 0%,#258b59 58%,#b83c45 100%)!important;
-    -webkit-background-clip:text!important;background-clip:text!important;
-    color:transparent!important;-webkit-text-fill-color:transparent!important;
-    text-shadow:0 1px 0 #ffffff!important;
-  }
-  .nx-mobile-word small{
-    font-size:7px!important;line-height:1.1!important;letter-spacing:1.05px!important;
-    font-weight:800!important;color:#718477!important;
-  }
-  .nx-mobile-live{
-    margin-left:auto!important;padding:5px 7px!important;gap:4px!important;
-    font-size:7px!important;letter-spacing:.55px!important;
-    background:#edf8f1!important;border:1px solid #d7ebdd!important;
-    color:#27734c!important;
-  }
-  .nx-mobile-live i{width:6px!important;height:6px!important;background:#27a66a!important;box-shadow:0 0 0 3px #27a66a1c!important}
-  .nx-mobile-brand .nx-brand-menu-icon{
-    width:34px!important;height:32px!important;flex-basis:34px!important;
-    margin-left:3px!important;border:1px solid #dce9df!important;
-    border-radius:10px!important;background:#f2f8f3!important;
-    color:#246b49!important;font-size:18px!important;
-    box-shadow:inset 0 1px 0 #fff!important;
-  }
-}
-</style>
-
-<style id="nx-top-brand-final-layout-v9">
-/* Pasek NEXORA — jeden prosty, czytelny układ bez ściskania i nachodzenia elementów */
-@media(max-width:760px){
-  .nx-mobile-brand{
-    display:flex!important;position:relative!important;inset:auto!important;
-    flex:0 0 48px!important;width:100%!important;height:48px!important;min-height:48px!important;
-    max-height:48px!important;margin:0!important;padding:0 10px!important;
-    gap:9px!important;align-items:center!important;justify-content:flex-start!important;
-    overflow:hidden!important;white-space:normal!important;
-    background:#fff!important;border:0!important;border-bottom:1px solid #e3ebe5!important;
-    border-radius:0!important;box-shadow:0 2px 8px rgba(31,67,48,.08)!important;
-    color:#203247!important;line-height:normal!important;
-  }
-  .nx-mobile-brand:before,.nx-mobile-brand:after{display:none!important;content:none!important}
-  .nx-mobile-mark{
-    display:grid!important;place-items:center!important;position:relative!important;
-    width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;
-    margin:0!important;border:0!important;border-radius:9px!important;
-    background:linear-gradient(145deg,#176b43,#258a5a 70%,#bd3942)!important;
-    color:#fff!important;font-size:19px!important;line-height:1!important;
-    box-shadow:0 2px 6px rgba(28,85,54,.16)!important;
-  }
-  .nx-mobile-mark:after{display:none!important;content:none!important}
-  .nx-mobile-word{
-    display:flex!important;flex:0 1 auto!important;min-width:0!important;
-    max-width:calc(100% - 112px)!important;flex-direction:column!important;
-    align-items:flex-start!important;justify-content:center!important;gap:3px!important;
-    overflow:hidden!important;white-space:nowrap!important;
-  }
-  .nx-mobile-word strong{
-    display:block!important;margin:0!important;padding:0!important;
-    font-size:16px!important;line-height:16px!important;font-weight:900!important;
-    letter-spacing:1.8px!important;white-space:nowrap!important;
-    color:#21764d!important;-webkit-text-fill-color:#21764d!important;
-    background:none!important;text-shadow:none!important;
-  }
-  .nx-mobile-word small{
-    display:block!important;margin:0!important;padding:0!important;
-    font-size:7px!important;line-height:8px!important;font-weight:800!important;
-    letter-spacing:1px!important;color:#758579!important;white-space:nowrap!important;
-  }
-  .nx-mobile-live{display:none!important}
-  .nx-mobile-brand .nx-brand-menu-icon{
-    display:grid!important;place-items:center!important;
-    width:34px!important;height:32px!important;min-width:34px!important;flex:0 0 34px!important;
-    margin:0 0 0 auto!important;padding:0!important;border:1px solid #dce9df!important;
-    border-radius:9px!important;background:#f1f7f2!important;
-    color:#246b49!important;font-size:19px!important;line-height:1!important;
-  }
-}
-</style>
-
-
-
-
 </body></html>
-
-
-<style id="nx-mobile-holiday-layout-final-v10">
-/* Cały ekran telefonu: jeden układ, wyraźne odstępy, brak nachodzących warstw */
-@media(max-width:760px){
-  html,body{
-    width:100%!important;height:100%!important;min-height:0!important;
-    margin:0!important;overflow:hidden!important;overscroll-behavior:none!important;
-  }
-  body{position:relative!important;background:#f4f8f5!important;color:#263b32!important}
-  body:before{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-    opacity:.22;background-image:
-      radial-gradient(circle at 12% 18%,#d7e9f4 0 2px,transparent 3px),
-      radial-gradient(circle at 83% 32%,#e6d5aa 0 2px,transparent 3px),
-      radial-gradient(circle at 32% 78%,#c9e5d2 0 2px,transparent 3px);
-    background-size:137px 151px,181px 173px,211px 197px;
-  }
-  .app{
-    position:relative!important;z-index:1!important;
-    display:flex!important;flex-direction:column!important;
-    width:100%!important;height:100dvh!important;min-height:0!important;
-    max-height:100dvh!important;margin:0!important;
-    padding:env(safe-area-inset-top,0px) 0 0!important;
-    overflow:hidden!important;box-sizing:border-box!important;
-    background:transparent!important;
-  }
-  .nx-mobile-brand{
-    position:relative!important;inset:auto!important;transform:none!important;
-    display:flex!important;flex:0 0 50px!important;
-    width:100%!important;height:50px!important;min-height:50px!important;max-height:50px!important;
-    margin:0!important;padding:0 10px!important;gap:8px!important;
-    align-items:center!important;justify-content:flex-start!important;
-    overflow:hidden!important;box-sizing:border-box!important;
-    border:0!important;border-bottom:1px solid #dce9df!important;border-radius:0!important;
-    background:linear-gradient(100deg,#fff 0%,#f4faf6 58%,#fff9ed 100%)!important;
-    box-shadow:0 2px 9px rgba(37,87,57,.09)!important;
-    color:#24513a!important;z-index:3!important;
-  }
-  .nx-mobile-brand:before,.nx-mobile-brand:after{content:none!important;display:none!important}
-  .nx-mobile-mark{
-    display:grid!important;place-items:center!important;flex:0 0 32px!important;
-    width:32px!important;height:32px!important;min-width:32px!important;
-    margin:0!important;border:1px solid #d9e8d9!important;border-radius:10px!important;
-    background:linear-gradient(145deg,#176b43,#258a5a 70%,#bd3942)!important;
-    color:#fff!important;font-size:20px!important;line-height:1!important;
-    box-shadow:0 2px 7px #1c553622!important;
-  }
-  .nx-mobile-word{
-    display:flex!important;flex:1 1 auto!important;min-width:0!important;
-    max-width:none!important;flex-direction:column!important;gap:2px!important;
-    align-items:flex-start!important;justify-content:center!important;overflow:hidden!important;
-  }
-  .nx-mobile-word strong{
-    display:block!important;margin:0!important;padding:0!important;
-    font-size:16px!important;line-height:17px!important;font-weight:900!important;
-    letter-spacing:1.6px!important;white-space:nowrap!important;
-    color:#21764d!important;-webkit-text-fill-color:#21764d!important;
-    background:none!important;text-shadow:none!important;
-  }
-  .nx-mobile-word small{
-    display:block!important;margin:0!important;padding:0!important;
-    font-size:7px!important;line-height:9px!important;font-weight:800!important;
-    letter-spacing:1px!important;color:#758579!important;white-space:nowrap!important;
-  }
-  .nx-mobile-live{display:none!important}
-  .nx-mobile-brand .nx-brand-menu-icon{
-    display:grid!important;place-items:center!important;flex:0 0 36px!important;
-    width:36px!important;height:34px!important;min-width:36px!important;
-    margin:0!important;padding:0!important;border:1px solid #dce9df!important;
-    border-radius:10px!important;background:#f1f7f2!important;
-    color:#246b49!important;font-size:19px!important;line-height:1!important;
-  }
-  .main{
-    position:relative!important;z-index:1!important;
-    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
-    width:100%!important;height:auto!important;min-width:0!important;min-height:0!important;
-    max-height:none!important;margin:0!important;padding:0!important;
-    overflow:hidden!important;box-sizing:border-box!important;
-  }
-  .main>.head{
-    position:relative!important;inset:auto!important;z-index:2!important;
-    display:flex!important;flex:0 0 auto!important;flex-wrap:wrap!important;
-    align-items:center!important;justify-content:space-between!important;
-    width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
-    margin:0!important;padding:8px 10px!important;gap:7px!important;
-    overflow:visible!important;box-sizing:border-box!important;
-    background:linear-gradient(100deg,#fff,#f8fbf8)!important;
-    border:0!important;border-bottom:1px solid #e1ebe3!important;
-    box-shadow:0 2px 8px #31513c0b!important;
-  }
-  .main>.head:before,.main>.head:after{pointer-events:none!important}
-  .main>.head>.row{min-width:0!important;max-width:100%!important;gap:5px!important}
-  .main>.head>.row:first-child{flex:1 1 100%!important;overflow:hidden!important}
-  .main>.head>.row:last-child{
-    display:flex!important;flex:1 1 100%!important;justify-content:flex-end!important;
-    flex-wrap:wrap!important;overflow:visible!important;
-  }
-  .main>.head h2{margin:0!important;font-size:16px!important;line-height:1.25!important;white-space:nowrap!important;color:#284b3a!important}
-  .main>.head .sub{display:none!important}
-  #nxQuickSearch{min-width:34px!important;padding:7px 9px!important}
-  #nxQuickSearch span,#nxQuickSearch kbd{display:none!important}
-  #stU{display:none!important}
-  #stO{font-size:9px!important;padding:5px 7px!important;white-space:nowrap!important}
-  #loginBtn{padding:7px 10px!important;font-size:11px!important;white-space:nowrap!important}
-  #nxStoriesBar{flex:0 0 auto!important;max-width:100%!important;overflow-x:auto!important}
-  #vc.content{
-    position:relative!important;z-index:1!important;
-    display:block!important;flex:1 1 0!important;
-    width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
-    margin:0!important;padding:10px 10px calc(78px + env(safe-area-inset-bottom,0px))!important;
-    overflow-x:hidden!important;overflow-y:auto!important;
-    -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
-    touch-action:pan-y!important;box-sizing:border-box!important;
-    background:transparent!important;
-  }
-  #vc.content:not(.cm){scrollbar-width:thin!important}
-  #vc.content:not(.cm)>*{max-width:100%!important;min-width:0!important}
-  #vc.content .hero,#vc.content .nx-home-welcome{
-    max-width:100%!important;box-sizing:border-box!important;
-    border-radius:18px!important;overflow:hidden!important;
-  }
-  #vc.content .hero{padding:18px 16px!important}
-  #vc.content .hero h1{font-size:clamp(23px,7vw,32px)!important;line-height:1.12!important}
-  #vc.content .hero p{font-size:14px!important;line-height:1.5!important}
-  #vc.content .cards{display:flex!important;flex-direction:column!important;width:100%!important;gap:9px!important}
-  #vc.content .room{width:100%!important;min-width:0!important}
-  #vc.content button{max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
-  #vc.content input,#vc.content textarea,#vc.content select{min-width:0!important;max-width:100%!important}
-  .bottom{
-    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
-    z-index:20!important;display:flex!important;
-    width:100%!important;height:calc(64px + env(safe-area-inset-bottom,0px))!important;
-    min-height:calc(64px + env(safe-area-inset-bottom,0px))!important;
-    max-height:calc(64px + env(safe-area-inset-bottom,0px))!important;
-    margin:0!important;padding:7px 4px calc(5px + env(safe-area-inset-bottom,0px))!important;
-    align-items:center!important;justify-content:space-around!important;gap:2px!important;
-    overflow:visible!important;box-sizing:border-box!important;
-    background:linear-gradient(100deg,#fff 0%,#f4faf6 60%,#fff9ed 100%)!important;
-    border:0!important;border-top:1px solid #dce9df!important;
-    box-shadow:0 -4px 16px rgba(37,87,57,.08)!important;
-  }
-  .bottom:before{
-    content:"";position:absolute!important;left:10px!important;right:10px!important;top:-2px!important;
-    height:3px!important;pointer-events:none!important;
-    background:linear-gradient(90deg,#c95661 0 25%,#2b966b 25% 50%,#d5aa51 50% 75%,#6aa8d6 75%)!important;
-    border-radius:4px!important;
-  }
-  .bottom .nav{
-    position:relative!important;display:flex!important;flex:1 1 0!important;
-    min-width:0!important;width:auto!important;height:48px!important;min-height:48px!important;
-    margin:0!important;padding:4px 2px!important;gap:2px!important;
-    align-items:center!important;justify-content:center!important;
-    border:1px solid transparent!important;border-radius:12px!important;
-    background:transparent!important;color:#587064!important;
-    font-size:9px!important;line-height:1.1!important;overflow:hidden!important;
-  }
-  .bottom .nav b{display:block!important;font-size:18px!important;line-height:20px!important;margin:0!important}
-  .bottom .nav span:not(.badge){display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-  .bottom .nav.on{background:#eaf6ed!important;border-color:#d6e9da!important;color:#216b49!important;box-shadow:inset 0 2px 0 #2b966b!important}
-  .bottom .badge{top:0!important;right:2px!important;z-index:2!important}
-  .nx-drawer{
-    position:fixed!important;top:env(safe-area-inset-top,0px)!important;bottom:0!important;
-    left:0!important;right:auto!important;width:min(370px,90vw)!important;height:auto!important;
-    max-height:none!important;z-index:10060!important;overflow-x:hidden!important;overflow-y:auto!important;
-    -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
-    padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;
-  }
-  .nx-drawer-backdrop{position:fixed!important;inset:0!important;z-index:10059!important}
-  .nx-drawer-link{min-height:48px!important;margin:3px 0!important;overflow:hidden!important}
-  .nx-drawer-link strong,.nx-drawer-link small{overflow-wrap:anywhere!important}
-  body.nx-menu-open{overflow:hidden!important}
-  body:has(#vc.content.cm) .bottom{display:none!important}
-  body:has(#vc.content.cm) .app{height:100dvh!important}
-  body:has(#vc.content.cm) .main{flex:1 1 auto!important;min-height:0!important}
-  body:has(#vc.content.cm) #nxStoriesBar{display:none!important}
-  #vc.content.cm{
-    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-    width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
-    padding:0!important;margin:0!important;overflow:hidden!important;background:#f5f8f5!important;
-  }
-  #vc.content.cm>.chat{
-    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-    width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
-    overflow:hidden!important;border:0!important;border-radius:0!important;
-  }
-  #vc.content.cm>.chat>.col{
-    display:flex!important;flex:1 1 0!important;flex-direction:column!important;
-    width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
-    overflow:hidden!important;
-  }
-  #vc.content.cm .box{flex:1 1 0!important;height:0!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
-  #vc.content.cm .compose{flex:0 0 auto!important;max-width:100%!important}
-}
-@media(max-width:380px){
-  .nx-mobile-brand{gap:6px!important;padding-left:8px!important;padding-right:8px!important}
-  .nx-mobile-word strong{font-size:15px!important;letter-spacing:1.2px!important}
-  .bottom .nav{font-size:8px!important;padding-left:1px!important;padding-right:1px!important}
-  .bottom .nav b{font-size:17px!important}
-  .main>.head{padding-left:8px!important;padding-right:8px!important}
-}
-@media(prefers-reduced-motion:reduce){
-  body:before{animation:none!important}
-}
-</style>
