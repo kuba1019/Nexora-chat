@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#06182d"/><stop offset=".52" stop-color="#123b34"/><stop offset="1" stop-color="#321c2b"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".5" stop-color="#e6bb62"/><stop offset="1" stop-color="#9d6a2d"/></linearGradient>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#9de4ff"/><stop offset="1" stop-color="#3185c8"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#e5c779" stop-opacity=".35"/><stop offset="1" stop-color="#e5c779" stop-opacity="0"/></radialGradient>
+ <pattern id="snow" width="84" height="84" patternUnits="userSpaceOnUse"><circle cx="9" cy="12" r="2" fill="#fff" opacity=".8"/><circle cx="55" cy="38" r="1.7" fill="#fff" opacity=".65"/><circle cx="28" cy="72" r="1.3" fill="#fff" opacity=".7"/></pattern>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="1200" height="630" rx="0" fill="url(#bg)"/><circle cx="180" cy="100" r="330" fill="url(#glow)"/><circle cx="1050" cy="550" r="350" fill="url(#glow)"/><rect width="1200" height="630" fill="url(#snow)"/>
+<path d="M0 500 Q160 455 310 505 T620 495 T930 505 T1200 480 V630 H0Z" fill="#dcecf2" opacity=".13"/>
+<!-- trees -->
+<g fill="#0b3329" stroke="#d7b86d" stroke-width="3"><path d="M85 400L155 275L225 400Z M103 350L155 235L207 350Z M120 300L155 205L190 300Z"/><path d="M975 415L1050 280L1125 415Z M995 355L1050 240L1105 355Z M1017 300L1050 210L1083 300Z"/></g>
+<g fill="#f3d37e"><circle cx="155" cy="210" r="10"/><circle cx="1050" cy="215" r="10"/><circle cx="120" cy="330" r="6"/><circle cx="188" cy="365" r="6"/><circle cx="1020" cy="340" r="6"/><circle cx="1082" cy="370" r="6"/></g>
+<!-- hanging lights -->
+<path d="M0 55 Q300 115 600 55 T1200 55" fill="none" stroke="#d8b86c" stroke-width="3"/>
+<g fill="#f7d986"><circle cx="85" cy="71" r="7"/><circle cx="230" cy="88" r="6"/><circle cx="390" cy="89" r="7"/><circle cx="600" cy="55" r="7"/><circle cx="820" cy="76" r="7"/><circle cx="1010" cy="75" r="6"/><circle cx="1130" cy="58" r="7"/></g>
+<text x="600" y="115" text-anchor="middle" fill="#f6dfaa" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="7">ŚWIĄTECZNY KLIMAT • POLSKI CZAT 18+</text>
+<text x="600" y="245" text-anchor="middle" fill="#071a2b" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="4" opacity=".6" filter="url(#shadow)">NEXORA</text>
+<text x="600" y="235" text-anchor="middle" fill="url(#ice)" stroke="#dff6ff" stroke-width="2" paint-order="stroke" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="4">NEXORA</text>
+<path d="M540 132 L600 85 L660 132 M555 132 Q600 150 645 132" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<text x="600" y="294" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="35" font-weight="700">ŁĄCZY NAS ROZMOWA!</text>
+<rect x="190" y="340" width="820" height="165" rx="28" fill="#081e26" fill-opacity=".72" stroke="#d8b86c" stroke-width="2"/>
+<text x="600" y="390" text-anchor="middle" fill="#f7d98f" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="3">WIELKIE POZNAWANIE NA NEXORZE</text>
+<text x="600" y="440" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="37" font-weight="800">11 GRUDNIA • GODZ. 20:00</text>
+<text x="600" y="478" text-anchor="middle" fill="#d9e8e4" font-family="Arial,sans-serif" font-size="22">Czat główny • Pokoje tematyczne • Nowe znajomości</text>
+<rect x="365" y="535" width="470" height="62" rx="31" fill="url(#gold)"/>
+<text x="600" y="576" text-anchor="middle" fill="#172c25" font-family="Arial,sans-serif" font-size="25" font-weight="900">DOŁĄCZ JUŻ DZIŚ  →</text>
+<g fill="#fff" opacity=".8"><path d="M75 160l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path d="M1110 155l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path d="M105 525l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/></g>
+</svg>
