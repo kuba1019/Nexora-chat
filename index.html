@@ -3076,7 +3076,7 @@ async function nxOpenPlaylists(){
  const ids=(pl.data||[]).map(x=>x.id),items=ids.length?await db.from('nexora_reel_playlist_items').select('playlist_id,post_id').in('playlist_id',ids):{data:[],error:null};
  if(items.error)return toast(items.error.message);
  const counts={};(items.data||[]).forEach(x=>counts[x.playlist_id]=(counts[x.playlist_id]||0)+1);
- html('<button class="ghost" onclick="setView(\'extras\')">← Więcej funkcji</button><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>🎵 Playlisty rolek</h2><p class="muted">Twórz własne kolekcje filmów i przeglądaj publiczne playlisty.</p></div><button class="action" id="nxNewPlaylist">＋ Nowa playlista</button></div><div class="cards">'+(pl.data||[]).map(x=>'<button class="room" data-nx-playlist="'+x.id+'"><div class="rb">🎬</div><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||'')+'</p><small class="muted">'+(x.is_public?'Publiczna':'Prywatna')+' · '+(counts[x.id]||0)+' rolek'+(x.owner_id===me.id?' · Twoja':'')+'</small></button>').join('')||'<div class="empty">Nie ma jeszcze playlist. Utwórz pierwszą.</div>'+'</div>');
+ html('<button class="ghost" onclick="setView(\'extras\')">← Więcej funkcji</button><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>🎵 Playlisty rolek</h2><p class="muted">Twórz własne kolekcje filmów i przeglądaj publiczne playlisty.</p></div><button class="action" id="nxNewPlaylist">＋ Nowa playlista</button></div><div class="cards">'+((pl.data||[]).map(x=>'<button class="room" data-nx-playlist="'+x.id+'"><div class="rb">🎬</div><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||'')+'</p><small class="muted">'+(x.is_public?'Publiczna':'Prywatna')+' · '+(counts[x.id]||0)+' rolek'+(x.owner_id===me.id?' · Twoja':'')+'</small></button>').join('')||'<div class="empty">Nie ma jeszcze playlist. Utwórz pierwszą.</div>')+'</div>');
  document.getElementById('nxNewPlaylist').onclick=()=>nxForm('🎵 Nowa playlista',[{k:'name',label:'Nazwa (2–60 znaków)',max:60},{k:'description',label:'Opis (maks. 300 znaków)',max:300},{k:'public',label:'Publiczna? wpisz tak lub nie',max:3,value:'tak'}],'Utwórz',async v=>{
   if(v.name.length<2)return 'Nazwa musi mieć co najmniej 2 znaki.';
   const {error}=await db.from('nexora_reel_playlists').insert({owner_id:me.id,name:v.name,description:v.description,is_public:!/^nie$/i.test(v.public)});
@@ -3111,7 +3111,7 @@ async function nxRemovePlaylistItem(playlistId,postId){
  const {error}=await db.from('nexora_reel_playlist_items').delete().eq('playlist_id',playlistId).eq('post_id',postId);
  if(error)return toast(error.message);toast('Usunięto rolkę.');nxOpenPlaylist(playlistId);
 }
-function nxOpenReelPost(id){const u=new URL(location.href);u.searchParams.set('nx','reels');u.searchParams.set('reel',id);location.href=u.href}
+async function nxOpenReelPost(id){const {data:p}=await db.from('feed_posts').select('image_url').eq('id',id).maybeSingle();const u=new URL(location.href);if(p?.image_url&&/\\.(mp4|webm|mov)(\\?|$)/i.test(p.image_url)){u.searchParams.set('nx','reels');u.searchParams.set('reel',id)}else{u.searchParams.delete('nx');u.searchParams.delete('reel');u.searchParams.set('post',id)}location.href=u.href}
 async function nxOpenHashtags(tag){
  if(!needLogin())return;
  const {data,error}=await db.from('feed_posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(150);
