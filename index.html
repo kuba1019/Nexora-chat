@@ -2825,7 +2825,16 @@ async function callHandleSignal(s){
 }
 async function enablePush(){
  if(!me)return toast('Najpierw zaloguj się do NEXORA.');
- if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return toast('Ta przeglądarka nie obsługuje powiadomień push.');
+ const missing=[];
+ if(!window.isSecureContext)missing.push('bezpieczne połączenie HTTPS');
+ if(!('serviceWorker' in navigator))missing.push('Service Worker');
+ if(!('PushManager' in window))missing.push('Push API');
+ if(typeof window.Notification==='undefined'||typeof window.Notification.requestPermission!=='function')missing.push('Notification API');
+ if(missing.length){
+  const embedded=/; wv\)|\bWebView\b|FBAN|FBAV|Instagram|ChatGPT/i.test(navigator.userAgent);
+  const hint=embedded?' Wygląda na to, że strona jest otwarta w przeglądarce wbudowanej w aplikację. Otwórz adres NEXORY bezpośrednio w Google Chrome.':' Otwórz NEXORĘ w aktualnym Google Chrome na Androidzie i spróbuj ponownie.';
+  return toast('Powiadomienia Push są niedostępne: '+missing.join(', ')+'.'+hint);
+ }
  if(!VAPID_PUBLIC||VAPID_PUBLIC.length<80)return toast('Brakuje publicznego klucza VAPID w index.html. Bez niego przeglądarka nie może utworzyć subskrypcji.');
  try{
   const perm=await Notification.requestPermission();
