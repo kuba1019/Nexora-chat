@@ -16,6 +16,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check send-push Edge Function
+        run: deno check supabase/functions/send-push/index.ts
+
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
