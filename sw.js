@@ -1,5 +1,5 @@
 /* NEXORA service worker — safe app-shell caching; never cache private API/auth traffic */
-const NX_CACHE='nexora-shell-v4';
+const NX_CACHE='nexora-shell-v5';
 const NX_SHELL=['/','/manifest.json','/nexora-modern.css','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
