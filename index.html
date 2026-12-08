@@ -3025,6 +3025,7 @@ async function renderRooms(){
      <button class="ghost" id="goShare">Udostępnij</button>
    </div>
    <div class="nx-home-welcome-features"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
+   <div class="nx-welcome-art" aria-hidden="true"><div class="nx-art-orbit"></div><div class="nx-art-bubble nx-art-bubble-one"><i></i><i></i><i></i></div><div class="nx-art-bubble nx-art-bubble-two"><span>Hej! 👋</span><b>Miło Cię poznać</b></div><div class="nx-art-avatar">N</div><div class="nx-art-spark nx-art-spark-one">✦</div><div class="nx-art-spark nx-art-spark-two">✧</div></div>
  </section>
  <section class="portal-stats"><div><strong>🟢 ${online}</strong><span>online teraz</span></div><div><strong>👥 ${members}</strong><span>użytkowników</span></div><div><strong>💬 ${today}</strong><span>wiadomości dzisiaj</span></div><div><strong>🔞 18+</strong><span>strefa dorosłych</span></div></section>
  <section class="portal-rooms-section"><div class="portal-section-head"><div><div class="portal-kicker">ZNAJDŹ SWOJĄ ROZMOWĘ</div><h2>Wybierz pokój</h2><p>Dołącz do rozmowy, która najbardziej Ci odpowiada.</p></div><span class="portal-room-total">${rooms.length} ${rooms.length===1?'pokój':'pokojów'}</span></div>
@@ -5108,5 +5109,26 @@ body:not(:has(#vc.content.cm)) .bottom{
 .nx-home-welcome-features{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}
 .nx-home-welcome-features span{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #e1eaf3;border-radius:999px;background:#f6f9fc;color:#526579;font-size:11px;font-weight:650}
 @media(max-width:600px){.nx-home-welcome{padding:20px 16px;margin-bottom:14px;border-radius:16px}.nx-home-welcome-title{font-size:clamp(40px,12vw,56px)!important}.nx-home-welcome-tagline{font-size:21px}.nx-home-welcome>p{font-size:13px;margin-bottom:16px}.nx-home-welcome-actions button{flex:1 1 130px;padding:10px 12px}.nx-home-welcome-features{gap:6px;margin-top:15px}.nx-home-welcome-features span{font-size:10px;padding:6px 8px}}
+</style>
+<style id="nx-welcome-visual-accent-v1">
+.nx-home-welcome{position:relative;overflow:hidden;isolation:isolate;min-height:270px;padding-right:clamp(245px,31%,360px);background:linear-gradient(112deg,#fff 0%,#fff 58%,#f3f8fd 100%)}
+.nx-home-welcome:after{content:"";position:absolute;z-index:-1;width:310px;height:310px;right:-115px;top:-150px;border-radius:50%;background:radial-gradient(circle,#dceeff 0%,#eaf4fc 48%,transparent 72%)}
+.nx-welcome-art{position:absolute;right:4%;top:50%;width:260px;height:205px;transform:translateY(-50%);pointer-events:none}
+.nx-art-orbit{position:absolute;width:178px;height:178px;right:25px;top:12px;border:1px solid #cfe3f5;border-radius:50%;box-shadow:0 0 0 18px #eaf3fb80,0 0 0 38px #f1f7fc80}
+.nx-art-bubble{position:absolute;display:flex;align-items:center;gap:6px;border:1px solid #dce9f5;background:#fff;border-radius:15px;box-shadow:0 12px 30px #315d8218}
+.nx-art-bubble-one{width:100px;height:48px;left:8px;top:38px;justify-content:center}
+.nx-art-bubble-one i{width:7px;height:7px;border-radius:50%;background:#7db5e4}
+.nx-art-bubble-one i:nth-child(2){background:#438fcf}
+.nx-art-bubble-one i:nth-child(3){background:#b4d4ef}
+.nx-art-bubble-two{right:0;top:91px;min-width:170px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.nx-art-bubble-two span{font-size:11px;color:#6b8196}
+.nx-art-bubble-two b{font-size:13px;color:#2878bd}
+.nx-art-avatar{position:absolute;right:75px;top:13px;width:43px;height:43px;border:4px solid #fff;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#65a9df,#2878bd);color:#fff;font-size:17px;font-weight:850;box-shadow:0 5px 16px #2878bd35}
+.nx-art-spark{position:absolute;color:#4b98d5;font-size:23px;font-weight:800}
+.nx-art-spark-one{right:9px;top:31px}
+.nx-art-spark-two{left:28px;bottom:28px;color:#91bfe4;font-size:18px}
+@media(max-width:680px){.nx-home-welcome{min-height:0;padding-right:16px;background:linear-gradient(145deg,#fff 0%,#fff 65%,#f4f9fe 100%)}.nx-welcome-art{position:relative;right:auto;top:auto;transform:none;width:100%;height:112px;margin:12px 0 -7px;max-width:250px;align-self:center}.nx-art-orbit{width:100px;height:100px;right:70px;top:6px;box-shadow:0 0 0 10px #eaf3fb80,0 0 0 22px #f1f7fc80}.nx-art-bubble-one{width:75px;height:39px;left:2px;top:16px}.nx-art-bubble-two{right:0;top:46px;min-width:148px;padding:9px 11px}.nx-art-avatar{right:77px;top:0;width:36px;height:36px}.nx-art-spark-one{right:4px;top:5px}.nx-art-spark-two{left:15px;bottom:5px}}
+@media(prefers-reduced-motion:no-preference){.nx-art-bubble-one{animation:nxBubbleFloat 5s ease-in-out infinite}.nx-art-bubble-two{animation:nxBubbleFloat 5.8s ease-in-out infinite reverse}.nx-art-avatar{animation:nxAvatarFloat 4.8s ease-in-out infinite}}
+@keyframes nxBubbleFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}@keyframes nxAvatarFloat{0%,100%{translate:0 0}50%{translate:0 4px}}
 </style>
 </body></html>
