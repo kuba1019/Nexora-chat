@@ -1971,7 +1971,7 @@ function nxOpenStoryEditor(file=null,storyId=null){
  document.body.append(modal);
  $('nxStoryDraftText').value=nxStoryDraftMeta.text||'';$('nxStoryDraftFilter').value=nxStoryDraftMeta.filter||'none';$('nxStoryDraftDate').checked=!!nxStoryDraftMeta.showDate;$('nxStoryDraftTime').checked=!!nxStoryDraftMeta.showTime;
  ['nxStoryDraftText','nxStoryDraftFilter','nxStoryDraftDate','nxStoryDraftTime'].forEach(id=>$(id).addEventListener('input',nxUpdateStoryDraftPreview));
- $('nxStoryDraftAudio').onchange=e=>{nxStoryDraftAudio=e.target.files?.[0]||null;if(nxStoryDraftAudio){Object.assign(nxStoryDraftMeta,{music_track_url:'',music_track_id:'',music_artist:''});$('nxStoryAudioName').textContent='Nowy plik: '+nxStoryDraftAudio.name;nxDrawStoryMusicSelected()}};
+ $('nxStoryDraftAudio').onchange=e=>{nxStoryDraftAudio=e.target.files?.[0]||null;if(nxStoryDraftAudio){$('nxStoryAudioName').textContent='Nowy plik: '+nxStoryDraftAudio.name;nxDrawStoryMusicSelected()}};
  $('nxStoryMusicSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();nxSearchStoryMusic()}});nxDrawStoryMusicSelected();
  nxUpdateStoryDraftPreview();
  modal.addEventListener('click',e=>{if(e.target===modal)nxCloseStoryEditor()});
