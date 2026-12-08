@@ -3014,14 +3014,17 @@ async function renderRooms(){
  const members=Number(ps.data?.members||0);
  const today=Object.values(stats).reduce((a,x)=>a+Number(x.today||0),0);
  let h=`
- <section class="portal-hero portal-hero-full">
-   <div class="portal-hero-copy">
-     <div class="portal-kicker"><span class="portal-live-dot"></span> CZAT DLA DOROSŁYCH · POZNAWAJ I ROZMAWIAJ</div>
-     <h1 class="portal-brand-title"><span class="nx-wordmark">NEXORA</span><span class="nx-brand-tagline">Łączy nas rozmowa.</span></h1>
-     <p>Poznawaj nowych ludzi, rozmawiaj na żywo i dołączaj do tematycznych pokoi. Zacznij swobodnie — wybierz rozmowę dla siebie.</p>
-     <div class="portal-cta-row"><button class="action portal-primary" id="goMain">Wejdź na czat <span>→</span></button> ${me?'':'<button class="ghost portal-guest" id="goGuest">Wejdź jako gość</button>'} <button class="ghost portal-share" id="goShare">Udostępnij</button></div>
-     <div class="portal-benefits"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
+ <section class="nx-home-welcome">
+   <div class="nx-home-welcome-kicker"><span class="nx-home-welcome-dot"></span> NEXORA · CZAT I SPOŁECZNOŚĆ</div>
+   <h1 class="nx-home-welcome-title">NEXORA</h1>
+   <div class="nx-home-welcome-tagline">Łączy nas rozmowa.</div>
+   <p>Poznaj nowe osoby, rozmawiaj na żywo i dołączaj do pokoi tematycznych.</p>
+   <div class="nx-home-welcome-actions">
+     <button class="action" id="goMain">Wejdź na czat <span>→</span></button>
+     ${me?'':'<button class="ghost" id="goGuest">Wejdź jako gość</button>'}
+     <button class="ghost" id="goShare">Udostępnij</button>
    </div>
+   <div class="nx-home-welcome-features"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
  </section>
  <section class="portal-stats"><div><strong>🟢 ${online}</strong><span>online teraz</span></div><div><strong>👥 ${members}</strong><span>użytkowników</span></div><div><strong>💬 ${today}</strong><span>wiadomości dzisiaj</span></div><div><strong>🔞 18+</strong><span>strefa dorosłych</span></div></section>
  <section class="portal-rooms-section"><div class="portal-section-head"><div><div class="portal-kicker">ZNAJDŹ SWOJĄ ROZMOWĘ</div><h2>Wybierz pokój</h2><p>Dołącz do rozmowy, która najbardziej Ci odpowiada.</p></div><span class="portal-room-total">${rooms.length} ${rooms.length===1?'pokój':'pokojów'}</span></div>
@@ -5088,5 +5091,22 @@ body:not(:has(#vc.content.cm)) .bottom{
  #nxToolsDrawer{background:#fff!important}
  #vc.content.cm .compose{background:#fff!important}
 }
+</style>
+<style id="nx-home-welcome-redesign-v1">
+/* Nowy panel powitalny — zgodny z jasnym interfejsem NEXORA */
+.nx-home-welcome{display:flex;flex-direction:column;align-items:flex-start;gap:0;width:100%;margin:0 0 18px;padding:clamp(20px,3.5vw,34px);color:#263447;background:#fff;border:1px solid #e1e8f0;border-radius:20px;box-shadow:0 5px 20px #24364b0b}
+.nx-home-welcome-kicker{display:flex;align-items:center;gap:9px;color:#52718e;font-size:10px;font-weight:800;letter-spacing:1.6px}
+.nx-home-welcome-dot{width:8px;height:8px;border-radius:50%;background:#20b27b;box-shadow:0 0 0 4px #20b27b18}
+.nx-home-welcome-title{margin:17px 0 0!important;color:#2878bd!important;-webkit-text-fill-color:#2878bd!important;font-size:clamp(42px,8vw,66px)!important;font-weight:950!important;line-height:.98!important;letter-spacing:-2px!important;text-shadow:none!important}
+.nx-home-welcome-tagline{margin:5px 0 10px;color:#2878bd;font-size:clamp(19px,3.5vw,27px);font-weight:750;letter-spacing:-.5px}
+.nx-home-welcome>p{max-width:620px;margin:0 0 19px;color:#526579;font-size:14px;line-height:1.6}
+.nx-home-welcome-actions{display:flex;flex-wrap:wrap;gap:9px;width:100%}
+.nx-home-welcome-actions button{min-height:44px;padding:11px 17px;border-radius:12px;font-weight:750}
+.nx-home-welcome-actions button.action{background:#2878bd!important;color:#fff!important;border:1px solid #2878bd!important;box-shadow:0 5px 14px #2878bd25!important}
+.nx-home-welcome-actions button.ghost{background:#f1f6fb!important;color:#2878bd!important;border:1px solid #dce8f3!important;box-shadow:none!important}
+.nx-home-welcome-actions button:hover{filter:brightness(.97)}
+.nx-home-welcome-features{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}
+.nx-home-welcome-features span{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #e1eaf3;border-radius:999px;background:#f6f9fc;color:#526579;font-size:11px;font-weight:650}
+@media(max-width:600px){.nx-home-welcome{padding:20px 16px;margin-bottom:14px;border-radius:16px}.nx-home-welcome-title{font-size:clamp(40px,12vw,56px)!important}.nx-home-welcome-tagline{font-size:21px}.nx-home-welcome>p{font-size:13px;margin-bottom:16px}.nx-home-welcome-actions button{flex:1 1 130px;padding:10px 12px}.nx-home-welcome-features{gap:6px;margin-top:15px}.nx-home-welcome-features span{font-size:10px;padding:6px 8px}}
 </style>
 </body></html>
