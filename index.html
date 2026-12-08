@@ -3955,11 +3955,11 @@ async function renderMiniDM(){
 }
 async function loadMiniMessages(){
  const box=document.getElementById('nxMiniList');if(!box||!me||!miniPeer)return;
- const {data,error}=await db.from('direct_messages').select('id,sender_id,content,created_at,expires_at').or('and(sender_id.eq.'+me.id+',receiver_id.eq.'+miniPeer+'),and(sender_id.eq.'+miniPeer+',receiver_id.eq.'+me.id+')').or('expires_at.is.null,expires_at.gt.'+new Date().toISOString()).order('created_at',{ascending:false}).limit(40);
+ const {data,error}=await db.from('direct_messages').select('id,sender_id,content,created_at,expires_at,read_at').or('and(sender_id.eq.'+me.id+',receiver_id.eq.'+miniPeer+'),and(sender_id.eq.'+miniPeer+',receiver_id.eq.'+me.id+')').or('expires_at.is.null,expires_at.gt.'+new Date().toISOString()).order('created_at',{ascending:false}).limit(40);
  if(error){box.textContent=error.message;return}
  const rows=(data||[]).reverse();box.innerHTML=rows.map(m=>'<div class="nx-mini-msg '+(m.sender_id===me.id?'mine':'')+'">'+esc(m.content||'')+'<div style="font-size:10px;opacity:.65;text-align:right;margin-top:3px">'+hm(m.created_at)+'</div></div>').join('')||'<div class="muted">Napisz pierwszą wiadomość.</div>';
  box.scrollTop=box.scrollHeight;
- db.from('direct_messages').update({read_at:new Date().toISOString()}).eq('receiver_id',me.id).eq('sender_id',miniPeer).is('read_at',null).then(()=>badges());
+ if(rows.some(m=>m.sender_id===miniPeer&&!m.read_at))db.from('direct_messages').update({read_at:new Date().toISOString()}).eq('receiver_id',me.id).eq('sender_id',miniPeer).is('read_at',null).then(()=>badges());
 }
 async function openDM(id){if(!needLogin())return;if(blocked.includes(id))return toast('Osoba zablokowana.');const p=await getProfile(id);if(!p)return toast('Nie znaleziono.');
  if(p.dm_privacy==='nobody')return toast('Ta osoba nie przyjmuje wiadomości prywatnych.');
