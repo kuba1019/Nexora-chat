@@ -2415,6 +2415,41 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
  .chat .ch .ghost{padding:5px 7px!important}
 }
 </style>
+
+<style id="nx-page-scroll-repair-v5">
+/* Restore page-level scrolling while keeping chat messages independently scrollable */
+@media(max-width:760px){
+ #vc.content{
+  display:block!important;flex:1 1 0!important;
+  width:100%!important;height:0!important;min-height:0!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  padding:8px 9px 18px!important;
+  scrollbar-width:thin!important;
+ }
+ #vc.content>.chat{
+  display:flex!important;flex:0 0 auto!important;
+  width:100%!important;height:100%!important;min-height:100%!important;
+  overflow:hidden!important;
+ }
+ #vc.content>.chat>.col{
+  display:flex!important;flex:1 1 auto!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  overflow:hidden!important;
+ }
+ #vc.content:not(:has(>.chat)){
+  height:0!important;min-height:0!important;
+ }
+ #vc.content .cards,#vc.content .panel,#vc.content .portal-footer{
+  max-width:100%!important;
+ }
+ .nx-drawer{overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important}
+}
+@media(min-width:761px){
+ #vc.content{overflow-y:auto!important;overflow-x:hidden!important;min-height:0!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
