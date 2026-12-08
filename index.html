@@ -5147,4 +5147,22 @@ body:not(:has(#vc.content.cm)) .bottom{
 @media(max-width:680px){.nx-home-welcome:before{left:12px;right:12px}.nx-snow-a{right:12px;top:17px;font-size:17px}.nx-snow-b{right:75px;top:auto;bottom:124px}.nx-snow-c{right:10px;bottom:132px}.nx-holiday-tree{right:4px;bottom:4px;font-size:20px}.nx-holiday-label{margin-top:10px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.nx-snow,.nx-holiday-tree{animation:none!important}}
 </style>
+<style id="nx-holiday-chat-rooms-v1">
+/* Świąteczne detale w pokojach i rozmowach — bez zasłaniania treści */
+.portal-room{position:relative;overflow:hidden}
+.portal-room:after{content:"❄";position:absolute;right:12px;top:10px;color:#8ab9df;font-size:15px;opacity:.72;pointer-events:none}
+.portal-room:nth-child(3n):after{content:"✦";color:#c6a45e}
+.portal-room:nth-child(3n + 2):after{content:"🎄";font-size:13px}
+#vc.content.cm .chat .ch{position:relative;overflow:hidden;border-top:3px solid transparent!important;border-image:linear-gradient(90deg,#d95a62 0 16%,#2da879 16% 32%,#e0b75d 32% 48%,#d95a62 48% 64%,#2da879 64% 80%,#e0b75d 80%) 1!important}
+#vc.content.cm .chat .ch:after{content:"✦  ❄";position:absolute;right:12px;top:2px;color:#9bbbd6;font-size:10px;letter-spacing:5px;opacity:.75;pointer-events:none}
+#vc.content.cm .chat .box{background-image:radial-gradient(circle at 16px 18px,#dcebf7 0 1px,transparent 1.8px),radial-gradient(circle at calc(100% - 24px) 55px,#e6eee8 0 1px,transparent 1.8px)!important;background-size:100% 100%!important}
+#vc.content.cm .chat .compose{border-top:1px solid #e3eaf1!important;box-shadow:0 -3px 12px #253c5308!important}
+.nx-inbox{position:relative;overflow:hidden}
+.nx-inbox:before{content:"🎄  ✦  ❄";display:block;width:100%;padding:7px 12px;margin:0 0 8px;border:1px solid #e5edf3;border-radius:10px;background:linear-gradient(90deg,#f5fbf7,#f8fbff,#fffaf1);color:#688b7a;font-size:11px;font-weight:700;letter-spacing:2px;box-sizing:border-box}
+@media(max-width:680px){
+ #vc.content.cm .chat .ch:after{right:7px;font-size:9px}
+ .portal-room:after{right:8px;top:8px}
+}
+@media(prefers-reduced-motion:reduce){.portal-room:after{animation:none!important}}
+</style>
 </body></html>
