@@ -2228,10 +2228,32 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 @media(prefers-reduced-motion:no-preference){.nx-rail-brand .logo,.nx-drawer-head .logo{transition:transform .22s ease,box-shadow .22s ease}.nx-rail-brand:hover .logo{transform:translateY(-2px) rotate(-3deg);box-shadow:0 12px 28px #7654dc55,inset 0 1px 0 #ffffff66!important}}
 </style>
 
+
+<style id="nx-brand-mobile-fix-v2">
+/* Widoczna identyfikacja NEXORA także po zalogowaniu na telefonie */
+.nx-mobile-brand{display:none}
+.nx-rail-brand .logo,.nx-drawer-head .logo,.modal .logo{background:linear-gradient(135deg,#7958ed 0%,#b14ec7 52%,#f0789b 100%)!important;border-radius:15px!important}
+.nx-rail-brand-copy strong{background:linear-gradient(100deg,#7654dc,#d64e9a);-webkit-background-clip:text;background-clip:text;color:transparent!important;letter-spacing:.16em!important}
+.portal-brand-title .nx-wordmark{font-weight:1000!important;letter-spacing:-.085em!important;background:linear-gradient(100deg,#fff 0%,#e9d8ff 38%,#ffbfd9 76%,#ffd7a8 100%)!important;-webkit-background-clip:text!important;background-clip:text!important}
+@media(max-width:760px){
+ .nx-mobile-brand{position:fixed;display:flex;align-items:center;gap:10px;top:env(safe-area-inset-top,0px);left:0;right:0;height:58px;padding:7px 14px;z-index:10050;background:linear-gradient(110deg,rgba(24,18,49,.97),rgba(67,35,91,.97) 58%,rgba(113,42,91,.97));border-bottom:1px solid rgba(255,255,255,.15);box-shadow:0 7px 24px rgba(13,8,29,.22);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+ .nx-mobile-mark{display:grid;place-items:center;position:relative;width:39px;height:39px;flex:0 0 39px;border-radius:13px;background:linear-gradient(135deg,#8c6bff,#d94e9b 70%,#ff9b9d);border:1px solid #ffffff80;color:#fff;font-size:23px;font-weight:1000;letter-spacing:-2px;box-shadow:0 5px 16px #a65be65c,inset 0 1px 0 #ffffff80}
+ .nx-mobile-mark:after{content:"";position:absolute;inset:7px;border:1px solid #ffffff70;border-radius:8px;transform:rotate(45deg)}
+ .nx-mobile-word{display:flex;flex-direction:column;gap:3px;min-width:0}
+ .nx-mobile-word strong{font-size:16px;line-height:1;font-weight:950;letter-spacing:.16em;color:#fff}
+ .nx-mobile-word small{font-size:8px;line-height:1;font-weight:800;letter-spacing:1.15px;color:#e8d8ff}
+ .nx-mobile-live{margin-left:auto;display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid #ffffff26;border-radius:30px;background:#ffffff12;color:#f8eaff;font-size:8px;font-weight:850;letter-spacing:.8px}
+ .nx-mobile-live i{width:6px;height:6px;border-radius:50%;background:#66e6b2;box-shadow:0 0 8px #66e6b2}
+ body{padding-top:58px!important}
+ .nx-rail-brand{display:none!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
+<div class="nx-mobile-brand" aria-label="NEXORA — łączy nas rozmowa"><span class="nx-mobile-mark">N</span><span class="nx-mobile-word"><strong>NEXORA</strong><small>ŁĄCZY NAS ROZMOWA</small></span><span class="nx-mobile-live"><i></i> ONLINE</span></div>
+
 <nav class="rail"><div class="nx-rail-brand" aria-label="NEXORA"><div class="logo" aria-hidden="true">N</div><div class="nx-rail-brand-copy"><strong>NEXORA</strong><span>POZNAWAJ · ROZMAWIAJ</span></div></div>
 <button class="nav" data-v="rooms"><b>💬</b>Czaty</button>
 <button class="nav on" data-v="feed"><b>⌂</b>Strona główna</button>
