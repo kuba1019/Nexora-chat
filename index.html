@@ -3015,34 +3015,6 @@ async function renderRooms(){
  const today=Object.values(stats).reduce((a,x)=>a+Number(x.today||0),0);
  let h=`
  <section class="portal-hero portal-hero-full">
-   <div class="portal-hero-side portal-18-visual" aria-label="Pełna fotografia wnętrza w klimacie wieczornej strefy dla dorosłych">
-     <svg class="portal-18-art nx-hero-art" viewBox="0 0 1200 700" role="img" aria-label="Fioletowo-różowa ilustracja NEXORA z nowoczesnymi dymkami rozmów" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="nxbg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#130d32"/><stop offset=".52" stop-color="#3c1768"/><stop offset="1" stop-color="#170e35"/></linearGradient>
- <radialGradient id="nxglow"><stop stop-color="#d65cff" stop-opacity=".85"/><stop offset="1" stop-color="#8b35ff" stop-opacity="0"/></radialGradient>
- <linearGradient id="nxcard" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#d8a4ff" stop-opacity=".08"/></linearGradient>
- <linearGradient id="nxpink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff82d2"/><stop offset="1" stop-color="#a66aff"/></linearGradient>
- <linearGradient id="nxcyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75f0e2"/><stop offset="1" stop-color="#8c75ff"/></linearGradient>
- <filter id="nxblur"><feGaussianBlur stdDeviation="42"/></filter>
- <filter id="nxshadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="24" stdDeviation="24" flood-color="#070018" flood-opacity=".55"/></filter>
- </defs>
- <rect width="1200" height="700" fill="url(#nxbg)"/>
- <ellipse cx="820" cy="320" rx="360" ry="300" fill="url(#nxglow)" filter="url(#nxblur)" opacity=".8"/>
- <circle cx="920" cy="100" r="180" fill="#ee70df" opacity=".12" filter="url(#nxblur)"/>
- <g fill="none" stroke="#e9caff" stroke-opacity=".22"><ellipse cx="780" cy="350" rx="365" ry="210" transform="rotate(-18 780 350)" stroke-width="2"/><ellipse cx="780" cy="350" rx="285" ry="270" transform="rotate(32 780 350)" stroke-width="1.5"/><circle cx="780" cy="350" r="245" stroke-dasharray="5 15"/></g>
- <g filter="url(#nxshadow)">
-  <g transform="translate(610 120) rotate(-8 180 95)"><rect width="370" height="180" rx="34" fill="url(#nxcard)" stroke="#fff" stroke-opacity=".35"/><circle cx="58" cy="57" r="23" fill="url(#nxpink)"/><path d="M47 58h22M58 47v22" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="98" y="43" width="190" height="13" rx="7" fill="#fff" opacity=".85"/><rect x="98" y="68" width="135" height="9" rx="5" fill="#fff" opacity=".4"/><rect x="28" y="112" width="300" height="42" rx="18" fill="#a76bff" opacity=".45"/><circle cx="54" cy="133" r="5" fill="#fff"/><circle cx="72" cy="133" r="5" fill="#fff" opacity=".75"/><circle cx="90" cy="133" r="5" fill="#fff" opacity=".5"/></g>
-  <g transform="translate(790 355) rotate(7 130 90)"><rect width="300" height="150" rx="30" fill="#201342" stroke="#d7a8ff" stroke-opacity=".55" stroke-width="2"/><circle cx="48" cy="48" r="19" fill="url(#nxcyan)"/><path d="M39 49l7 7 13-16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="82" y="37" width="155" height="11" rx="6" fill="#fff" opacity=".8"/><rect x="82" y="59" width="110" height="8" rx="4" fill="#fff" opacity=".35"/><rect x="26" y="94" width="180" height="28" rx="14" fill="#8f56df" opacity=".65"/></g>
-  <g transform="translate(460 390) rotate(-5 100 70)"><rect width="210" height="116" rx="27" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".35"/><circle cx="38" cy="39" r="15" fill="#ff86c8"/><rect x="66" y="30" width="105" height="9" rx="5" fill="#fff" opacity=".8"/><rect x="66" y="48" width="76" height="7" rx="4" fill="#fff" opacity=".35"/><path d="M30 82h140" stroke="#fff" stroke-opacity=".22" stroke-width="8" stroke-linecap="round"/></g>
- </g>
- <g transform="translate(780 335)" filter="url(#nxshadow)"><rect x="-92" y="-92" width="184" height="184" rx="58" fill="url(#nxpink)" stroke="#fff" stroke-opacity=".55" stroke-width="2"/><path d="M-43 -34h86a20 20 0 0 1 20 20v38a20 20 0 0 1-20 20H-4l-31 22v-22h-8a20 20 0 0 1-20-20v-38a20 20 0 0 1 20-20z" fill="#fff"/><circle cx="-24" cy="5" r="7" fill="#a35be9"/><circle cx="0" cy="5" r="7" fill="#a35be9"/><circle cx="24" cy="5" r="7" fill="#a35be9"/></g>
- <g fill="#fff"><circle cx="1030" cy="175" r="7"/><circle cx="500" cy="245" r="5" opacity=".7"/><circle cx="1010" cy="540" r="9" opacity=".75"/><circle cx="640" cy="570" r="5" opacity=".7"/></g>
- <g fill="#ffc4ec" opacity=".8"><path d="M1030 265l8 18 18 8-18 8-8 18-8-18-18-8 18-8z"/><path d="M540 150l6 13 13 6-13 6-6 13-6-13-13-6 13-6z"/></g>
- <text x="78" y="580" fill="#fff" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="8" opacity=".75">NEXORA</text>
- <text x="78" y="620" fill="#e9c9ff" font-family="Arial,sans-serif" font-size="15" letter-spacing="4" opacity=".65">ŁĄCZY NAS ROZMOWA</text>
-</svg>
-     <div class="portal-18-photo-shade"></div>
-   </div>
    <div class="portal-hero-copy">
      <div class="portal-kicker"><span class="portal-live-dot"></span> CZAT DLA DOROSŁYCH · POZNAWAJ I ROZMAWIAJ</div>
      <h1 class="portal-brand-title"><span class="nx-wordmark">NEXORA</span><span class="nx-brand-tagline">Łączy nas rozmowa.</span></h1>
@@ -4836,6 +4808,23 @@ a{color:#1769c2!important}
  .portal-hero-full .portal-benefits{gap:7px!important;margin-top:18px!important}
  .portal-hero-full .portal-benefits span{font-size:10px!important;padding:7px 9px!important}
 }
+
+/* Dopasowanie całego banera: bez grafiki, spójne przyciski i czytelna hierarchia */
+.portal-hero.portal-hero-full{position:relative!important;isolation:isolate!important;background:linear-gradient(135deg,#fff 0%,#f4f8fc 66%,#eaf6f5 100%)!important;border:1px solid #dce8f1!important}
+.portal-hero.portal-hero-full:before{content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;background:radial-gradient(ellipse at 92% 8%,#d8f0ed80 0,transparent 38%),radial-gradient(ellipse at 4% 100%,#e1edfb80 0,transparent 42%)!important;pointer-events:none!important}
+.portal-hero-full .portal-hero-copy{width:100%!important;max-width:780px!important}
+.portal-hero-full .portal-kicker{text-transform:uppercase!important;font-weight:800!important}
+.portal-hero-full .portal-brand-title .nx-wordmark{letter-spacing:-.035em!important}
+.portal-hero-full .portal-cta-row{align-items:center!important;gap:10px!important}
+.portal-hero-full .portal-cta-row button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-height:48px!important;padding:0 20px!important;border-radius:12px!important;font-size:14px!important;font-weight:800!important;line-height:1.2!important;letter-spacing:0!important;text-decoration:none!important;transform:none!important;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease!important}
+.portal-hero-full .portal-cta-row .portal-primary{color:#fff!important;background:#236fc1!important;border:1px solid #236fc1!important;box-shadow:0 5px 13px #236fc126!important}
+.portal-hero-full .portal-cta-row .portal-primary span{font-size:18px!important;margin:0!important}
+.portal-hero-full .portal-cta-row .portal-guest,.portal-hero-full .portal-cta-row .portal-share{color:#31516d!important;background:#fff!important;border:1px solid #d5e2ed!important;box-shadow:0 2px 6px #27435d0a!important}
+.portal-hero-full .portal-cta-row button:focus-visible{outline:3px solid #77b9ee!important;outline-offset:3px!important}
+.portal-hero-full .portal-benefits{display:flex!important;align-items:center!important;gap:8px!important}
+.portal-hero-full .portal-benefits span{background:#fff!important;border:1px solid #e0e9f1!important;border-radius:10px!important;color:#526b81!important;padding:9px 12px!important;font-weight:700!important}
+@media(hover:hover){.portal-hero-full .portal-cta-row .portal-primary:hover{background:#185da7!important;border-color:#185da7!important;box-shadow:0 7px 17px #236fc133!important}.portal-hero-full .portal-cta-row .portal-guest:hover,.portal-hero-full .portal-cta-row .portal-share:hover{background:#f4f8fc!important;border-color:#b9ccdc!important}}
+@media(max-width:760px){.portal-hero.portal-hero-full{padding:25px 18px!important}.portal-hero-full .portal-cta-row{display:flex!important;flex-direction:column!important;align-items:stretch!important}.portal-hero-full .portal-cta-row button{width:100%!important;min-height:48px!important}.portal-hero-full .portal-benefits{display:grid!important;grid-template-columns:1fr!important}.portal-hero-full .portal-benefits span{width:100%!important;justify-content:flex-start!important}}
 </style>
 
 </body></html>
