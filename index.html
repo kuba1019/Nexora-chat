@@ -3111,7 +3111,7 @@ async function nxRemovePlaylistItem(playlistId,postId){
  const {error}=await db.from('nexora_reel_playlist_items').delete().eq('playlist_id',playlistId).eq('post_id',postId);
  if(error)return toast(error.message);toast('Usunięto rolkę.');nxOpenPlaylist(playlistId);
 }
-async function nxOpenReelPost(id){const {data:p}=await db.from('feed_posts').select('image_url').eq('id',id).maybeSingle();const u=new URL(location.href);if(p?.image_url&&/\\.(mp4|webm|mov)(\\?|$)/i.test(p.image_url)){u.searchParams.set('nx','reels');u.searchParams.set('reel',id)}else{u.searchParams.delete('nx');u.searchParams.delete('reel');u.searchParams.set('post',id)}location.href=u.href}
+async function nxOpenReelPost(id){const {data:p}=await db.from('feed_posts').select('image_url').eq('id',id).maybeSingle();const u=new URL(location.href);if(p?.image_url&&/\.(mp4|webm|mov)(\?|$)/i.test(p.image_url)){u.searchParams.set('nx','reels');u.searchParams.set('reel',id)}else{u.searchParams.delete('nx');u.searchParams.delete('reel');u.searchParams.set('post',id)}location.href=u.href}
 async function nxOpenHashtags(tag){
  if(!needLogin())return;
  const {data,error}=await db.from('feed_posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(150);
