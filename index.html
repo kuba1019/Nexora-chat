@@ -2056,6 +2056,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <button class="nav" data-v="privacy"><b>🔐</b>Prywatność</button><div class="grow"></div><a href="#" class="rl" id="rulesL">Regulamin</a><a href="#" class="rl" id="privL">Prywatność</a></nav>
 <main class="main"><div class="head"><div class="row" style="min-width:0"><button class="ghost nx-menu-trigger" id="nxMenuOpen" type="button" aria-label="Otwórz menu" aria-expanded="false">☰ <span>Menu</span></button><div><h2 id="vt">Start</h2><div class="sub" id="vs"></div></div></div>
 <div class="row"><button class="nx-quick-search" id="nxQuickSearch" type="button" aria-label="Szukaj w NEXORA"><svg class="nx-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Szukaj</span><kbd>Ctrl K</kbd></button><span class="tag on" id="stO">● online</span><span class="tag" id="stU">18+</span><button class="ghost" id="loginBtn">Zaloguj</button></div></div>
+<div class="nx-xmas-greeting" role="note" aria-label="Życzenia świąteczne">🎁 Wesołych Świąt 🎁</div>
 <div class="nx-mobile-brand" aria-label="NEXORA — łączy nas rozmowa"><span class="nx-mobile-mark">N</span><span class="nx-mobile-word"><strong>NEXORA</strong><small>ŁĄCZY NAS ROZMOWA</small></span><span class="nx-mobile-live"><i></i> ONLINE</span></div>
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
 <nav class="bottom" aria-label="Szybka nawigacja">
@@ -4615,12 +4616,18 @@ input::placeholder,textarea::placeholder{color:#a9c2bd!important}
 .chat .ch{box-shadow:0 4px 15px #0004!important}
 .chat .compose{background:linear-gradient(90deg,#0e332f,#102d3c)!important;border-top:1px solid #d8bf7b!important}
 .chat .compose #send{background:linear-gradient(145deg,#267a54,#1d5968)!important;border:1px solid #f0d58f!important;box-shadow:0 3px 12px #0005!important}
-.nx-drawer:after{
- content:"🎁  Wesołych Świąt  🎁";display:block;position:sticky;bottom:0;
- padding:13px 8px;text-align:center;color:#ffe7aa;font-size:12px;font-weight:900;
- letter-spacing:1px;background:linear-gradient(90deg,#7f293b,#145b46 50%,#7f293b);
- border-top:1px solid #f1d58e88;text-shadow:0 2px 7px #0008;pointer-events:none
+/* Życzenia w normalnym układzie strony — nie nachodzą na menu ani treść. */
+.nx-drawer:after{content:none!important}
+.nx-xmas-greeting{
+ position:relative;display:flex;align-items:center;justify-content:center;
+ width:fit-content;max-width:calc(100% - 24px);box-sizing:border-box;
+ margin:8px auto 10px;padding:7px 18px;border:1px solid #e8cf8b99;
+ border-radius:999px;background:linear-gradient(100deg,#7f293b,#145b46 55%,#7f293b);
+ color:#fff0c8;font-size:12px;font-weight:900;letter-spacing:.7px;
+ line-height:1.35;text-align:center;text-shadow:0 1px 5px #0008;
+ box-shadow:0 3px 12px #0003;pointer-events:none
 }
+@media(min-width:900px){.nx-xmas-greeting{margin:8px auto 12px}}
 .bottom{box-shadow:0 -8px 28px #0006!important}
 .bottom:after{
  content:"❄";position:absolute;right:12%;top:-12px;color:#f2d995;font-size:14px;
