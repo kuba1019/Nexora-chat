@@ -5568,6 +5568,30 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
 }
 </style>
 
+
+
+<style id="nx-brand-fill-down-to-menu-v8">
+/* Wydłużenie zielonego paska marki do samego menu — bez pustej szczeliny */
+@media(max-width:760px){
+  .nx-mobile-brand{
+    top:0!important;
+    height:calc(116px + env(safe-area-inset-top,0px))!important;
+    min-height:calc(116px + env(safe-area-inset-top,0px))!important;
+    max-height:calc(116px + env(safe-area-inset-top,0px))!important;
+    padding:calc(6px + env(safe-area-inset-top,0px)) 14px 6px!important;
+    align-items:center!important;
+    background:linear-gradient(105deg,#123d2b 0%,#18583a 48%,#123d2b 100%)!important;
+  }
+  .main>.head{
+    top:calc(116px + env(safe-area-inset-top,0px))!important;
+  }
+  .main:before{
+    flex:0 0 calc(174px + env(safe-area-inset-top,0px))!important;
+    height:calc(174px + env(safe-area-inset-top,0px))!important;
+  }
+}
+</style>
+
 </body></html>
 
 
