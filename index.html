@@ -2756,7 +2756,7 @@ $('aSub').onclick=async()=>{const email=$('email').value.trim(),pw=$('password')
    else toast('Wysłaliśmy link potwierdzający na e-mail.')}
   else{const {data,error}=await db.auth.signInWithPassword({email,password:pw});if(error)throw error;me=data.user;await ensureProfile();$('authM').classList.remove('show');await afterLogin();openMain()}
  }catch(e){toast(e.message||'Błąd.')}finally{$('aSub').disabled=false}};
-$('loginBtn').onclick=async()=>{if(me?.is_anonymous){const current=cache[me.id]?.p?.nickname||'Gość';const next=prompt('Wybierz swój nick (3–24 znaki):',current);if(next===null)return;const nickname=next.trim();if(nickname.length<3||nickname.length>24)return toast('Nick musi mieć od 3 do 24 znaków.');if(!/^[\\p{L}\\p{N}_. -]+$/u.test(nickname))return toast('Nick może zawierać litery, cyfry, kropkę, myślnik i podkreślenie.');const {error}=await db.from('profiles').update({nickname}).eq('id',me.id);if(error)return toast('Nie udało się zmienić nicku: '+error.message);if(cache[me.id]?.p)cache[me.id].p.nickname=nickname;toast('Nick został zmieniony.');$('loginBtn').textContent='✎ '+nickname;return}if(me){closeMiniDM();if(liveCh){db.removeChannel(liveCh);liveCh=null}await stopRandom();if(callChannel){db.removeChannel(callChannel);callChannel=null}callReset();await db.auth.signOut();me=null;clearInterval(btm);clearInterval(beat);blocked=[];$('loginBtn').textContent='Zaloguj';document.querySelectorAll('.adm').forEach(e=>e.classList.add('hidden'));setView('feed')}else openAuth('login')};
+$('loginBtn').onclick=async()=>{if(me?.is_anonymous){const current=cache[me.id]?.p?.nickname||'Gość';const next=prompt('Wybierz swój nick (3–24 znaki):',current);if(next===null)return;const nickname=next.trim();if(nickname.length<3||nickname.length>24)return toast('Nick musi mieć od 3 do 24 znaków.');if(!/^[\\p{L}\\p{N}_. -]+$/u.test(nickname))return toast('Nick może zawierać litery, cyfry, kropkę, myślnik i podkreślenie.');const {error}=await db.from('profiles').update({nickname}).eq('id',me.id);if(error)return toast('Nie udało się zmienić nicku: '+error.message);if(cache[me.id]?.p)cache[me.id].p.nickname=nickname;toast('Nick został zmieniony.');$('loginBtn').textContent='✎ '+nickname;return}if(me){closeMiniDM();if(liveCh){db.removeChannel(liveCh);liveCh=null}await stopRandom();if(callChannel){db.removeChannel(callChannel);callChannel=null}callReset();await db.auth.signOut();me=null;clearInterval(btm);clearInterval(beat);blocked=[];$('loginBtn').textContent='Zaloguj';document.querySelectorAll('.adm').forEach(e=>e.classList.add('hidden'));setView('rooms')}else openAuth('login')};
 $('sw').onclick=e=>{e.preventDefault();authMode(reg?'login':'register')};
 $('fg').onclick=async e=>{e.preventDefault();const em=$('email').value.trim();if(!em)return toast('Wpisz najpierw e-mail.');const {error}=await db.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});toast(error?error.message:'Wysłano link do zmiany hasła.')};
 $('password').onkeydown=e=>{if(e.key==='Enter')$('aSub').click()};
@@ -2999,7 +2999,7 @@ async function nxDeleteStory(id){
 }
 
 /* START */
-async function openMain(){setView('feed')}
+async function openMain(){setView('rooms')}
 async function renderRooms(){
  setChat(false);html('<div class="empty">Ładowanie pokojów…</div>');
  const [r,st,tp,ps]=await Promise.all([
@@ -4113,7 +4113,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')document.getElementById('nxCommandBackdrop')?.remove();
 });
 
-function setView(v){if(me?.is_anonymous&&!['rooms','feed'].includes(v)){toast('Ta funkcja jest dostępna po założeniu konta. Możesz nadal korzystać ze strony głównej, czatu i przeglądać profile.');openAuth('register');return}if(!T[v])v='feed';roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
+function setView(v){if(me?.is_anonymous&&!['rooms','feed'].includes(v)){toast('Ta funkcja jest dostępna po założeniu konta. Możesz nadal korzystać ze strony głównej, czatu i przeglądać profile.');openAuth('register');return}if(!T[v])v='rooms';roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
  ({explore:renderExplore,reels:renderReels,rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
@@ -4128,7 +4128,7 @@ $('gateY').onclick=nxAcceptAge;window.__nxReady=true;
 (async()=>{const {data}=await db.auth.getSession();me=data.session?.user||null;if(me){try{await ensureProfile()}catch(e){}await afterLogin()}else $('loginBtn').textContent='Zaloguj';
  // Każde zwykłe uruchomienie NEXORY zaczyna się na stronie głównej z choinką.
  // Widok startowy nie zależy od poprzednio otwartej sekcji ani parametru ?nx.
- setView('feed')})();
+ setView('rooms')})();
 </script>
 <div id="callScreen" style="display:none;position:fixed;inset:0;z-index:100000;background:#080812;color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center">
  <div id="callTitle" style="font-size:23px;font-weight:800;margin:8px 0">Rozmowa</div>
