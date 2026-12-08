@@ -2590,7 +2590,7 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 <div class="nx-mobile-brand" aria-label="NEXORA — łączy nas rozmowa"><span class="nx-mobile-mark">N</span><span class="nx-mobile-word"><strong>NEXORA</strong><small>ŁĄCZY NAS ROZMOWA</small></span><span class="nx-mobile-live"><i></i> ONLINE</span></div>
 
 <nav class="rail"><div class="nx-rail-brand" aria-label="NEXORA"><div class="logo" aria-hidden="true">N</div><div class="nx-rail-brand-copy"><strong>NEXORA</strong><span>POZNAWAJ · ROZMAWIAJ</span></div></div>
-<button class="nav" data-v="rooms"><b>💬</b>Czaty</button>
+<button class="nav" data-v="rooms"><b>🏠</b>Start</button>
 <button class="nav on" data-v="feed"><b>⌂</b>Strona główna</button>
 <button class="nav" data-v="private"><b>✉️</b>Prywatne<span class="badge hidden dmB"></span></button>
 <button class="nav" data-v="hub"><b>🔥</b>18+</button><button class="nav" data-v="extras"><b>✨</b>Więcej</button>
@@ -2603,7 +2603,7 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 <div class="row"><button class="nx-quick-search" id="nxQuickSearch" type="button" aria-label="Szukaj w NEXORA"><svg class="nx-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Szukaj</span><kbd>Ctrl K</kbd></button><span class="tag on" id="stO">● online</span><span class="tag" id="stU">18+</span><button class="ghost" id="loginBtn">Zaloguj</button></div></div>
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
 <nav class="bottom" aria-label="Szybka nawigacja">
-<button class="nav" data-v="rooms"><b>▣</b><span>Czaty</span></button>
+<button class="nav" data-v="rooms"><b>🏠</b><span>Start</span></button>
 <button class="nav" data-v="feed"><b>⌂</b><span>Start</span></button><button class="nav" data-v="explore"><b>⌕</b><span>Odkrywaj</span></button>
 <button class="nav" data-v="private"><b>✉</b><span>Wiadomości</span><span class="badge hidden dmB"></span></button>
 <button class="nav" data-v="friends"><b>♧</b><span>Znajomi</span></button>
@@ -2613,7 +2613,7 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 <aside class="nx-drawer" id="nxDrawer" aria-label="Menu NEXORA" aria-hidden="true">
  <div class="nx-drawer-head"><div class="row"><div class="logo" aria-hidden="true">N</div><div class="nx-drawer-brand-copy"><strong>NEXORA</strong><div class="sub">Twoja przestrzeń do rozmów</div></div></div><button class="ghost" id="nxMenuClose" type="button" aria-label="Zamknij menu">✕</button></div>
  <div class="nx-drawer-section">NAWIGACJA</div>
- <button class="nx-drawer-link" data-v="rooms"><b>💬</b><span><strong>Czaty</strong><small>Główny czat i pokoje tematyczne</small></span></button>
+ <button class="nx-drawer-link" data-v="rooms"><b>🏠</b><span><strong>Start</strong><small>Strona startowa i pokoje tematyczne</small></span></button>
  <button class="nx-drawer-link" data-v="explore"><b>⌕</b><span><strong>Odkrywaj</strong><small>Profile, zdjęcia i filmy</small></span></button><button class="nx-drawer-link" data-v="reels"><b>▶</b><span><strong>Rolki</strong><small>Krótkie filmy społeczności</small></span></button><button class="nx-drawer-link on" data-v="feed"><b>⌂</b><span><strong>Strona główna</strong><small>Wpisy i aktywność społeczności</small></span></button>
  <button class="nx-drawer-link" data-v="private"><b>✉️</b><span><strong>Prywatne wiadomości</strong><small>Twoje rozmowy</small></span></button>
  <button class="nx-drawer-link" data-v="random"><b>🎲</b><span><strong>Losowe rozmowy</strong><small>Poznaj nowe osoby</small></span></button>
@@ -4029,7 +4029,7 @@ async function answerNxDuel(id){
   nxInfo(r&&r.correct?'✅ Dobrze! Wygrywasz':'❌ Niestety źle',`<p>${r&&r.correct?'Gratulacje, to poprawna odpowiedź!':`Poprawna odpowiedź to: <b>${esc(right)}</b>.`}</p>`);reExtras()})}
 
 /* NAWIGACJA */
-const T={explore:['Odkrywaj','Profile, zdjęcia i filmy społeczności'],reels:['Rolki','Krótkie filmy społeczności NEXORA'],rooms:['Czaty','Główny czat i pokoje tematyczne'],feed:['Strona główna','Wpisy i aktywność społeczności'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
+const T={explore:['Odkrywaj','Profile, zdjęcia i filmy społeczności'],reels:['Rolki','Krótkie filmy społeczności NEXORA'],rooms:['Start','Strona startowa i pokoje tematyczne'],feed:['Strona główna','Wpisy i aktywność społeczności'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
 async function renderExplore(){
  setChat(false);html('<div class="empty">Ładowanie…</div>');
  const [a,b]=await Promise.all([db.from('feed_posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(36),db.from('profiles').select('id,nickname,avatar_url,last_seen').order('last_seen',{ascending:false}).limit(24)]);
@@ -4075,7 +4075,7 @@ const nxCommandItems=[
  {v:'feed',icon:'⌂',name:'Strona główna',desc:'Tablica publikacji i aktywność'},
  {v:'explore',icon:'⌕',name:'Odkrywaj',desc:'Znajdź profile, zdjęcia i filmy'},
  {v:'reels',icon:'▶',name:'Rolki',desc:'Krótkie filmy społeczności'},
- {v:'rooms',icon:'💬',name:'Czaty',desc:'Pokoje i rozmowy na żywo'},
+ {v:'rooms',icon:'🏠',name:'Start',desc:'Strona startowa i pokoje na żywo'},
  {v:'private',icon:'✉',name:'Wiadomości prywatne',desc:'Otwórz swoje rozmowy'},
  {v:'friends',icon:'👥',name:'Znajomi',desc:'Kontakty i zaproszenia'},
  {v:'notifications',icon:'🔔',name:'Powiadomienia',desc:'Polubienia i aktywność konta'},
