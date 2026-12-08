@@ -57,5 +57,7 @@ assert.equal(depth, 0, 'CSS braces are unbalanced');
 assert.ok(sw.includes("const NX_CACHE='nexora-shell-v4'"), 'Service worker cache must be versioned to v4 after the cache fix');
 assert.ok(sw.includes("fetch(request,{cache:'no-cache'})"), 'Static assets must be refreshed from the network when online');
 assert.ok(sw.includes('return await network||cached'), 'Cached static assets must only be used as an offline fallback');
+assert.ok(sw.includes("await cache.put('/',response.clone())"), 'Navigation cache writes must finish before the response is returned');
+assert.ok(sw.includes('await cache.put(request,response.clone())'), 'Static asset cache writes must finish before the response is returned');
 assert.ok(sw.includes("url.pathname.startsWith('/auth/')"), 'Service worker must not cache auth endpoints');
 console.log('NEXORA smoke checks passed: HTML structure, PWA manifest, ' + checked + ' inline scripts, service worker syntax and CSS braces.');
