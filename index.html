@@ -5470,4 +5470,33 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
 }
 </style>
 
+
+<style id="nx-mobile-header-real-flow-fix-v5">
+/* Definitive mobile layout: brand and app navigation are normal stacked rows, never overlays */
+@media(max-width:760px){
+  body{padding-top:0!important;overflow:hidden!important}
+  .app{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;height:100dvh!important;min-height:0!important;
+    padding:env(safe-area-inset-top,0px) 0 0!important;
+    margin:0!important;box-sizing:border-box!important;overflow:hidden!important;
+  }
+  .nx-mobile-brand{
+    display:flex!important;position:relative!important;
+    inset:auto!important;top:auto!important;left:auto!important;right:auto!important;
+    width:100%!important;flex:0 0 48px!important;height:48px!important;min-height:48px!important;
+    margin:0!important;transform:none!important;
+    z-index:2!important;box-sizing:border-box!important;
+  }
+  .main{
+    display:flex!important;flex:1 1 auto!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    max-height:none!important;margin:0!important;padding:0!important;
+    overflow:hidden!important;box-sizing:border-box!important;
+  }
+  .main>.head{position:relative!important;top:auto!important;flex:0 0 auto!important}
+  .main>.content{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+}
+</style>
+
 </body></html>
