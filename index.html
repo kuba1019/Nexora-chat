@@ -2160,6 +2160,7 @@ async function renderRooms(){
  $('portalRules').onclick=e=>{e.preventDefault();$('rulesM').classList.add('show')};
  $('portalPrivacy').onclick=e=>{e.preventDefault();$('privM').classList.add('show')};
 }
+function nxChatMenuOutside(e){const menu=$('hMenu');if(menu&&!menu.classList.contains('hidden')&&!menu.contains(e.target)&&e.target!==$('moB'))menu.classList.add('hidden')}
 function shell(back,id,ph,send,o={}){
  html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back" title="${back}">←</button><b class="ct">${esc($('vt').textContent)}</b><span class="pin">${o.pin||''}</span>${id==="dm"?'<button class="ghost" id="miniDmBtn" title="Zminimalizuj rozmowę">▱</button>':''}<button class="ghost" id="shB" title="Zaproś znajomych">🔗</button><button class="ghost" id="qsB" title="Szukaj">🔍</button><button class="ghost" id="bellB" title="Powiadomienia">🔔</button>${o.side?'<button class="ghost" id="memB" title="Osoby">👥</button>':''}<button class="ghost" id="moB" title="Więcej">⋯</button><div class="hmenu hidden" id="hMenu"><button class="ghost" id="cl">📞 Rozmowa głosowa</button><button class="ghost" id="cv">📹 Rozmowa wideo</button><button class="ghost" id="fsB">⛶ Pełny ekran</button></div></div>${o.pinned?`<div class="pinbar">📌 ${esc(o.pinned)}</div>`:''}<input class="field hidden" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
  <div class="compose"><button class="ghost" id="vcB" title="Nagraj głos">🎙️</button><textarea class="field" id="inp" rows="1" maxlength="1500" placeholder="${ph}"></textarea><button class="ghost" id="camB" title="Aparat">📷</button><button class="ghost" id="phB" title="Galeria">🖼️</button><input type="file" id="phF" accept="image/jpeg,image/png,image/webp,image/gif" hidden><button class="ghost" id="gfB" title="GIF" style="font-size:13px;font-weight:800">GIF</button><button class="ghost" id="qB" title="Losowe pytanie">🎲</button><button class="ghost" id="emB" title="Emoji">😊</button><button class="action" id="send" title="Wyślij">➤</button></div>
@@ -2171,7 +2172,7 @@ function shell(back,id,ph,send,o={}){
  $('moB').onclick=e=>{e.stopPropagation();$('hMenu').classList.toggle('hidden')};
  $('shB').onclick=()=>{if(typeof invite==='function')invite();else toast('Funkcja zapraszania jest chwilowo niedostępna.')};
  $('bellB').onclick=()=>setView('notifications');
- document.addEventListener('click',e=>{const menu=$('hMenu');if(menu&&!menu.classList.contains('hidden')&&!menu.contains(e.target)&&e.target!==$('moB'))menu.classList.add('hidden')});
+ document.removeEventListener('click',nxChatMenuOutside);document.addEventListener('click',nxChatMenuOutside);
 $('inp').addEventListener('input',sendTyping);$('qs').oninput=()=>{const q=$('qs').value.toLowerCase();document.querySelectorAll('.box .msg').forEach(el=>el.classList.toggle('hidden',!!q&&!el.textContent.toLowerCase().includes(q)))}}
 async function openRoom(id){if(!needLogin())return;roomId=id;peer='';lastSig='';replyTo=null;roomLimit=80;
  const {data:r,error}=await db.from('rooms').select('*').eq('id',id).single();if(error)return toast(error.message);
