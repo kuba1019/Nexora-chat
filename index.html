@@ -2121,6 +2121,78 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 }
 @media(min-width:761px){.nx-drawer{width:390px!important}}
 </style>
+<style id="nx-rooms-redesign-v2">
+/* Rooms and discovery page */
+.portal-hero{position:relative!important;min-height:290px!important;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr)!important;gap:26px!important;padding:clamp(22px,3.8vw,40px)!important;border:0!important;border-radius:25px!important;background:linear-gradient(120deg,#211c42 0%,#48327e 54%,#9a477e 100%)!important;box-shadow:0 16px 38px rgba(49,34,93,.16)!important}
+.portal-hero:before{background:radial-gradient(circle at 75% 20%,#f8b4e533,transparent 34%),radial-gradient(circle at 5% 95%,#6ca8ff30,transparent 36%)!important}
+.portal-hero-copy{max-width:620px!important}
+.portal-kicker{color:#d9caff!important;font-size:9px!important;letter-spacing:1.55px!important}
+.portal-hero h1{font-size:clamp(34px,4.7vw,55px)!important;line-height:1.04!important;letter-spacing:-2.2px!important;margin:15px 0 12px!important}
+.portal-hero h1 span{display:block!important;margin-top:8px!important;font-size:clamp(17px,2.1vw,24px)!important;letter-spacing:-.6px!important}
+.portal-hero p{max-width:520px!important;color:#e3dcef!important;font-size:13px!important;line-height:1.7!important}
+.portal-hero-side{min-height:230px!important;border-radius:20px!important;overflow:hidden!important}
+.portal-18-visual{align-self:stretch!important;min-height:230px!important;box-shadow:0 14px 35px #100b2b55!important}
+.portal-18-photo{width:100%!important;height:100%!important;min-height:230px!important;object-fit:cover!important;opacity:.88!important}
+.portal-18-photo-shade{background:linear-gradient(180deg,#1d123322,#24123b55)!important}
+.portal-cta-row{gap:9px!important}
+.portal-primary{border-radius:13px!important;padding:13px 18px!important}
+.portal-guest,.portal-share{border-radius:13px!important;background:#ffffff16!important;border:1px solid #ffffff35!important;color:#fff!important}
+.portal-benefits{gap:9px 15px!important;color:#e8ddf5!important;font-size:10px!important}
+.portal-stats{gap:11px!important;margin:14px 0 30px!important}
+.portal-stats>div{min-height:83px!important;justify-content:center!important;gap:5px!important;padding:15px 16px!important;background:#fff!important;border:1px solid #e8eaf1!important;border-radius:17px!important;box-shadow:0 7px 23px rgba(27,39,71,.045)!important}
+.portal-stats strong{font-size:20px!important;color:#30384c!important;font-weight:800!important}
+.portal-stats span{font-size:10px!important;color:#8991a1!important;font-weight:600!important}
+.portal-section-head{align-items:center!important;margin-bottom:16px!important}
+.portal-section-head .portal-kicker{color:#8b6bd2!important}
+.portal-section-head h2{font-size:25px!important;letter-spacing:-.8px!important;color:#242b3c!important;margin:4px 0!important}
+.portal-section-head p{font-size:12px!important;color:#858da0!important}
+.portal-room-total{background:#fff!important;color:#6b55b5!important;border:1px solid #e8e3f7!important;border-radius:20px!important;padding:8px 12px!important;font-weight:750!important}
+.portal-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+.portal-room{position:relative!important;min-height:108px!important;padding:15px!important;gap:12px!important;border:1px solid #e8eaf1!important;border-left:3px solid var(--room-accent)!important;border-radius:17px!important;background:#fff!important;color:#283044!important;box-shadow:0 7px 22px rgba(27,39,71,.045)!important;transition:transform .18s,box-shadow .18s,border-color .18s!important}
+.portal-room:hover{transform:translateY(-3px)!important;border-color:color-mix(in srgb,var(--room-accent) 50%,#e8eaf1)!important;background:#fff!important;box-shadow:0 13px 28px rgba(27,39,71,.09)!important}
+.portal-room-icon{width:51px!important;height:51px!important;flex-basis:51px!important;border-radius:15px!important;background:color-mix(in srgb,var(--room-accent) 13%,#fff)!important;font-size:25px!important}
+.portal-room-copy strong{font-size:13px!important;color:#293145!important;font-weight:780!important}
+.portal-room-copy small{font-size:10px!important;color:#8991a1!important;white-space:normal!important;line-height:1.35!important}
+.portal-room-online{font-size:9px!important;color:#828b9c!important;margin-top:3px!important}
+.portal-room-online i{width:7px!important;height:7px!important;background:#22b879!important;box-shadow:0 0 0 3px #22b8791c!important}
+.portal-room-online b{color:#c3c8d2!important}
+.portal-room-enter{font-size:10px!important;color:#6f55c2!important;font-weight:800!important}
+.portal-room-enter b{font-size:15px!important}
+.portal-info-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:11px!important;margin-top:20px!important}
+.portal-info-card{padding:16px!important;gap:11px!important;background:#fff!important;border:1px solid #e8eaf1!important;border-radius:17px!important;box-shadow:0 7px 22px rgba(27,39,71,.04)!important}
+.portal-info-card>span{background:#f1edfc!important;color:#7154c4!important;border-radius:12px!important}
+.portal-info-card h3{font-size:12px!important;color:#30384b!important;font-weight:780!important}
+.portal-info-card p{font-size:10px!important;color:#858da0!important;line-height:1.55!important}
+.portal-panel{background:#fff!important;border:1px solid #e8eaf1!important;border-radius:17px!important;box-shadow:0 7px 22px rgba(27,39,71,.04)!important;color:#30384b!important;padding:16px!important}
+.portal-panel h3,.portal-lower .panel h3{color:#30384b!important;font-size:14px!important}
+.portal-lower .panel{background:#fff!important;border:1px solid #e8eaf1!important;border-radius:17px!important;box-shadow:0 7px 22px rgba(27,39,71,.04)!important;color:#30384b!important}
+.portal-lower .mini{border-bottom:1px solid #f0f1f5!important;color:#4b5568!important}
+.portal-footer{color:#969dad!important}
+.portal-footer a{color:#7359c7!important}
+@media(max-width:900px){
+ .portal-hero{grid-template-columns:minmax(0,1fr) minmax(210px,.75fr)!important}
+ .portal-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .portal-info-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+ .portal-hero{grid-template-columns:1fr!important;gap:13px!important;padding:21px 17px!important;border-radius:20px!important}
+ .portal-hero-side,.portal-18-visual{min-height:145px!important;max-height:175px!important}
+ .portal-18-photo{min-height:145px!important}
+ .portal-hero h1{font-size:37px!important}
+ .portal-hero p{font-size:12px!important}
+ .portal-benefits{font-size:9px!important;gap:8px 11px!important}
+ .portal-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:11px 0 23px!important}
+ .portal-stats>div{min-height:70px!important;padding:11px 12px!important}
+ .portal-stats strong{font-size:18px!important}
+ .portal-section-head h2{font-size:22px!important}
+ .portal-room-grid{grid-template-columns:1fr!important;gap:9px!important}
+ .portal-room{min-height:91px!important;padding:12px!important;border-radius:15px!important}
+ .portal-room-icon{width:46px!important;height:46px!important;flex-basis:46px!important}
+ .portal-room-enter{font-size:9px!important}
+ .portal-info-grid{grid-template-columns:1fr!important;gap:8px!important}
+ .portal-info-card{padding:13px!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
