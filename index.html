@@ -6190,35 +6190,31 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
 
 
 
-<style id="nx-christmas-all-rooms-v1">
-/* Świąteczna oprawa wszystkich widoków — wyłącznie warstwa wizualna. */
-:root{--nx-xmas-green:#155b3b;--nx-xmas-gold:#d9bd78}
-.main>.head{background:radial-gradient(circle at 8% 18%,rgba(255,255,255,.16) 0 1px,transparent 2px),radial-gradient(circle at 91% 72%,rgba(255,255,255,.14) 0 1px,transparent 2px),linear-gradient(110deg,#123d2b,#18583a 52%,#123d2b)!important;border-bottom:1px solid rgba(217,189,120,.65)!important}
-.main>.head h2{color:#fff!important}.main>.head .sub{color:#e0eee4!important}
-.chat,.col,.members{background-color:#f2f6f2}
-.chat{background-image:radial-gradient(circle at 12px 12px,rgba(21,91,59,.045) 1px,transparent 1.5px);background-size:26px 26px}
-.col>.ch,.ch{background:radial-gradient(circle at 8% 20%,rgba(255,255,255,.13) 0 1px,transparent 2px),linear-gradient(105deg,#174b34,#1d6241 55%,#174b34)!important;border-bottom:1px solid rgba(217,189,120,.8)!important;color:#fff!important}
-.ch .pin{color:#f2e8ca!important}.ch .ghost{color:#fff!important}
-.box{background-color:#f4f7f3!important;background-image:radial-gradient(circle at 14px 14px,rgba(21,91,59,.055) 1px,transparent 1.5px),linear-gradient(135deg,rgba(255,255,255,.55),transparent 55%)!important;background-size:28px 28px,auto!important;border:1px solid #dce8dd!important}
-.msg .bubble{box-shadow:0 2px 7px rgba(20,54,34,.08)}.msg:not(.mine) .bubble{background:#fff!important;color:#23372b!important;border:1px solid #e0e9df}.msg.mine .bubble{background:linear-gradient(135deg,#d9eee0,#c6e4d1)!important;color:#173c29!important;border:1px solid #b7d8c1}
-.mh,.mh>span:last-child{color:#718477!important}.nk{color:#176b45!important}.nk.f{color:#a34848!important}
-.quote{background:#edf4ed!important;border-left-color:#c5a65f!important;color:#4b6252!important}
-.compose{background:linear-gradient(180deg,#edf4ed,#e4eee5)!important;border-top:1px solid #d3e2d5!important;box-shadow:0 -5px 18px rgba(20,54,34,.06)}
-.compose textarea.field{background:#fff!important;border:1px solid #d4e2d5!important;color:#23372b!important}.compose textarea.field::placeholder{color:#829287!important}
-.compose #send{background:linear-gradient(135deg,#1b7048,#145333)!important;box-shadow:0 4px 12px rgba(20,83,51,.2)}.emojis{background:#edf4ed!important}.emojis button{background:#fff!important;border:1px solid #dce8dd}
-.members{border-left:1px solid #d9e5da!important;background:linear-gradient(180deg,#f6f8f4,#edf4ed)!important}.members h3{color:#214b32}.mem{color:#284333}.mem:hover{background:#dfece1!important}
-.person,.panel{background:linear-gradient(145deg,#fff,#f1f6f0)!important;border:1px solid #dce8dc!important;box-shadow:0 5px 16px rgba(24,67,42,.055)}.person:hover{border-color:#c5a65f!important}
-.room{background:linear-gradient(145deg,#fff,#f0f6ef)!important;border:1px solid #dce8dc!important;border-left:3px solid var(--ac,#1b7048)!important;box-shadow:0 5px 15px rgba(24,67,42,.055)}.room h3{color:#214b32}.room p{color:#718477}.room .c{color:#a34848!important}
-.ph,.notice,.replybar{background:linear-gradient(135deg,#f5f8f3,#eaf2e9)!important;border:1px solid #dce8dc!important;color:#365340!important}
-.field{background:#fff!important;border-color:#d4e2d5!important;color:#23372b!important}.field:focus{border-color:#39845a!important;box-shadow:0 0 0 3px rgba(57,132,90,.12)!important}
-.action{background:linear-gradient(110deg,#1b7048,#145333)!important;box-shadow:0 5px 14px rgba(20,83,51,.18)!important}.ghost{background:#e8f0e8!important;color:#285039!important}
-.pill,.tag{background:#e4efe5!important;color:#285039!important}.pill.r{background:#f7e9e7!important;color:#9b4141!important}.pill.m,.tag.on{background:#e0f1e5!important;color:#176b45!important}
-.bottom{background:rgba(17,63,43,.97)!important;border-top:1px solid #d9bd78!important}.bottom .nav{color:#e5eee7!important}.bottom .nav.on{background:#d9bd78!important;color:#173d2b!important}
-.rail{background:linear-gradient(180deg,#123d2b,#0d3022)!important;border-right:1px solid rgba(217,189,120,.55)!important}.rail .nav{color:#e5eee7!important}.rail .nav.on{background:linear-gradient(135deg,#d9bd78,#f0dfae)!important;color:#173d2b!important;box-shadow:0 4px 14px rgba(0,0,0,.15)!important}
-.empty{color:#718477!important}.empty strong{color:#214b32!important}
-[id*="board"],[class*="board"],[id*="tablic"],[class*="tablic"]{border-color:#dce8dc}
-[id*="board"] .panel,[class*="board"] .panel,[id*="tablic"] .panel,[class*="tablic"] .panel,[id*="board"] .card,[class*="board"] .card,[id*="tablic"] .card,[class*="tablic"] .card{border:1px solid #dce8dc!important;background:linear-gradient(145deg,#fff,#f1f6f0)!important;box-shadow:0 5px 16px rgba(24,67,42,.055)}
-@media(max-width:760px){.chat,.col,.members{background-color:#f2f6f2}.col>.ch,.ch{border-radius:0!important}.compose{border-radius:18px 18px 0 0!important}}
+<style id="nx-christmas-all-rooms-v2">
+/* Świąteczny wygląd ograniczony do właściwych elementów czatu i listy pokojów; bez zmian układu i działania. */
+.chat{background:#edf4ee!important}.chat .col{background:transparent!important}
+.chat .ch{background:linear-gradient(105deg,#123d2b,#1b6040 52%,#123d2b)!important;color:#fff!important;border-bottom:1px solid #d5b66b!important}
+.chat .ch .ct{color:#fff!important}.chat .ch .pin{color:#f3e5bf!important}
+.chat .ch .ghost{color:#fff!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.12)!important}
+.chat .ch .ghost:hover{background:rgba(255,255,255,.18)!important}
+.chat .box{background-color:#f4f8f3!important;background-image:radial-gradient(circle at 13px 13px,rgba(21,91,59,.055) 1px,transparent 1.5px)!important;background-size:26px 26px!important;border:0!important;border-radius:0!important}
+.chat .msg .bubble{box-shadow:0 2px 7px rgba(20,54,34,.09)}
+.chat .msg:not(.mine) .bubble{background:#fff!important;color:#23372b!important;border:1px solid #dce8dd!important}
+.chat .msg.mine .bubble{background:linear-gradient(135deg,#d9eee0,#c6e4d1)!important;color:#173c29!important;border:1px solid #b7d8c1!important}
+.chat .mh,.chat .mh>span:last-child{color:#718477!important}.chat .nk{color:#176b45!important}.chat .nk.f{color:#a34848!important}
+.chat .quote{background:#edf4ed!important;border-left-color:#c5a65f!important;color:#4b6252!important}
+.chat .compose{background:linear-gradient(180deg,#f3f8f2,#e6f0e6)!important;border-top:1px solid #d3e2d5!important;box-shadow:0 -4px 14px rgba(20,54,34,.06)!important}
+.chat .compose textarea.field{background:#fff!important;border:1px solid #d4e2d5!important;color:#23372b!important}
+.chat .compose textarea.field::placeholder{color:#829287!important}
+.chat .compose #send{background:linear-gradient(135deg,#1b7048,#145333)!important;box-shadow:0 3px 10px rgba(20,83,51,.18)!important}
+.chat .emojis{background:#edf4ed!important}.chat .emojis button{background:#fff!important;border:1px solid #dce8dd!important}
+.chat .members{background:linear-gradient(180deg,#f6f8f4,#edf4ed)!important;border-left:1px solid #d9e5da!important}
+.chat .members h3{color:#214b32!important}.chat .mem{color:#284333!important}.chat .mem:hover{background:#dfece1!important}
+.chat .dot{border-color:#f2f6f1!important}
+.cards .room{background:linear-gradient(145deg,#fff,#f0f6ef)!important;border:1px solid #dce8dc!important;border-left:3px solid var(--ac,#1b7048)!important;box-shadow:0 4px 13px rgba(24,67,42,.06)!important}
+.cards .room h3{color:#214b32!important}.cards .room p{color:#718477!important}.cards .room .c{color:#a34848!important}
+.cards .room .rb{border:1px solid rgba(21,91,59,.08)!important}
+@media(max-width:760px){.chat .members{background:linear-gradient(180deg,#f6f8f4,#edf4ed)!important}.chat .compose{border-radius:18px 18px 0 0!important}}
 </style>
 
 </body>
