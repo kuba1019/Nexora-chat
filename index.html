@@ -4113,7 +4113,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')document.getElementById('nxCommandBackdrop')?.remove();
 });
 
-function setView(v){if(me?.is_anonymous&&v!=='rooms'){toast('Ta funkcja jest dostępna po założeniu konta. Możesz nadal korzystać z czatu i przeglądać profile.');openAuth('register');return}if(!T[v])v='feed';roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
+function setView(v){if(me?.is_anonymous&&!['rooms','feed'].includes(v)){toast('Ta funkcja jest dostępna po założeniu konta. Możesz nadal korzystać ze strony głównej, czatu i przeglądać profile.');openAuth('register');return}if(!T[v])v='feed';roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
  ({explore:renderExplore,reels:renderReels,rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
