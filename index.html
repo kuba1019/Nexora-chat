@@ -2010,7 +2010,7 @@ function nxOpenReelMusicSearch(){
 }
 async function nxSearchReelMusic(query){
  const box=$('nxReelMusicResults');if(box)box.innerHTML='<small class="muted">Wyszukiwanie…</small>';
- try{nxReelMusicResults=await nxSearchMusicCatalog(query);if(box)box.innerHTML=nxReelMusicResults.map((x,i)=>'<div class="nx-music-result">'+(x.art?'<img src="'+esc(x.art)+'" alt="">':'')+'<div><b>'+esc(x.name)+'</b><small>'+esc(x.artist)+'</small></div><button type="button" onclick="nxPreviewMusicResult('+i+',\'reel\')">▶</button><button type="button" onclick="nxSelectMusicResult('+i+',\'reel\')">Dodaj</button></div>').join('')||'<small class="muted">Brak wyników z podglądem audio.</small>'}
+ try{nxReelMusicResults=await nxSearchMusicCatalog(query);if(box)box.innerHTML=nxMusicResultRows(nxReelMusicResults,'reel')||'<small class="muted">Brak wyników.</small>'}
  catch(e){if(box)box.innerHTML='<small class="muted">'+esc(e.message||'Błąd wyszukiwania')+'</small>'}
 }
 function nxUpdateStoryDraftPreview(){
