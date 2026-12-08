@@ -3500,7 +3500,7 @@ window.nxOpenCommand=function(){
   const html='<button class="ghost" onclick="setView(\'extras\')">← Więcej funkcji</button><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>👥 Grupy społeczności</h2><p class="muted">Publiczne grupy zainteresowań NEXORA.</p></div><button class="action" id="nxCreateGroup">＋ Utwórz grupę</button></div><div class="cards">'+(g.data||[]).map(x=>{
    const n=members.filter(y=>y.group_id===x.id).length+(x.owner_id?1:0),mine=joined.has(x.id);
    return '<div class="panel"><div class="row" style="justify-content:space-between"><strong>'+escx(x.name)+'</strong><span class="pill">👥 '+n+'</span></div><p class="muted">'+escx(x.description||'Brak opisu')+'</p><small class="muted">Autor: '+escx(cache[x.owner_id]?.p?.nickname||'Użytkownik')+'</small><div class="row" style="margin-top:10px"><button class="'+(mine?'ghost':'action')+'" data-nx-group="'+x.id+'" data-joined="'+(mine?'1':'0')+'">'+(mine?'Opuść grupę':'Dołącz do grupy')+'</button>'+(x.owner_id===me.id?'<span class="pill">Twoja grupa</span>':'')+'</div></div>';
-  }).join('')||'<div class="empty">Nie ma jeszcze grup. Utwórz pierwszą.</div>')+'</div>';
+  }).join('')||'<div class="empty">Nie ma jeszcze grup. Utwórz pierwszą.</div>'+'</div>';
   htmlView(html);
   document.getElementById('nxCreateGroup').onclick=()=>nxForm('＋ Utwórz grupę',[{k:'name',label:'Nazwa grupy (3–60 znaków)',max:60},{k:'description',label:'Opis (maks. 500 znaków)',type:'textarea',max:500,rows:4}],'Utwórz',async v=>{
    if(v.name.length<3)return 'Nazwa musi mieć co najmniej 3 znaki.';
