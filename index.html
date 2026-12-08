@@ -3457,6 +3457,82 @@ window.nxOpenCommand=function(){
 })();
 </script>
 
+<script id="nx-community-modules-v1">
+(function(){
+ if(window.__nxCommunityModules)return;window.__nxCommunityModules=true;
+ const escx=s=>String(s||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ async function inject(){
+  document.getElementById('nxCommunityQuickCards')?.remove();
+  document.getElementById('nxCommunityEvents')?.remove();
+  const cards=document.querySelector('.content .cards');
+  if(cards){
+   const wrap=document.createElement('div');wrap.id='nxCommunityQuickCards';wrap.className='cards';
+   wrap.innerHTML='<button class="room" type="button" id="nxOpenGroupsCard"><div class="rb">👥</div><h3>Grupy społeczności</h3><p>Dołączaj do grup i twórz własne</p></button><button class="room" type="button" id="nxOpenCreatorCard"><div class="rb">📈</div><h3>Panel twórcy</h3><p>Statystyki publikacji, polubień i komentarzy</p></button>';
+   cards.after(wrap);
+   document.getElementById('nxOpenGroupsCard').onclick=window.nxOpenGroups;
+   document.getElementById('nxOpenCreatorCard').onclick=window.nxOpenCreator;
+  }
+  if(!window.me)return;
+  const {data:events}=await db.from('nexora_events').select('id,title,description,starts_at,user_id').gte('starts_at',new Date().toISOString()).order('starts_at').limit(8);
+  const ids=(events||[]).map(x=>x.id);
+  const {data:rsvps}=ids.length?await db.from('nexora_event_rsvps').select('event_id,user_id,response').in('event_id',ids):{data:[]};
+  const box=document.createElement('div');box.id='nxCommunityEvents';box.className='panel';box.style.marginTop='12px';
+  box.innerHTML='<h3>📅 Wydarzenia społeczności — zapisy</h3>'+((events||[]).map(e=>{
+   const list=(rsvps||[]).filter(x=>x.event_id===e.id),mine=list.find(x=>x.user_id===me.id);
+   return '<div class="person"><div style="flex:1;min-width:0"><strong>'+escx(e.title)+'</strong><small>'+new Date(e.starts_at).toLocaleString('pl-PL')+'</small><span>'+escx(e.description||'')+'</span><small>👥 '+list.filter(x=>x.response==='going').length+' uczestników · '+list.filter(x=>x.response==='interested').length+' zainteresowanych</small></div><button class="'+(mine?'ghost':'action')+'" data-nx-rsvp="'+e.id+'">'+(mine?'Anuluj zapis':'Wezmę udział')+'</button></div>';
+  }).join('')||'<p class="muted">Brak nadchodzących wydarzeń.</p>');
+  const old=document.querySelector('.content .panel:last-of-type');if(old)old.after(box);else document.querySelector('.content')?.append(box);
+  box.querySelectorAll('[data-nx-rsvp]').forEach(b=>b.onclick=()=>window.nxToggleEvent(b.dataset.nxRsvp));
+ }
+ window.nxToggleEvent=async function(id){
+  if(!me)return openAuth();
+  const {data,error}=await db.from('nexora_event_rsvps').select('response').eq('event_id',id).eq('user_id',me.id).maybeSingle();
+  if(error)return toast(error.message);
+  const r=data?await db.from('nexora_event_rsvps').delete().eq('event_id',id).eq('user_id',me.id):await db.from('nexora_event_rsvps').insert({event_id:id,user_id:me.id,response:'going'});
+  if(r.error)return toast(r.error.message);toast(data?'Zapis na wydarzenie anulowany.':'Zapisano Cię na wydarzenie.');await inject();
+ };
+ window.nxOpenGroups=async function(){
+  if(!me)return openAuth();
+  const [g,m]=await Promise.all([db.from('nexora_groups').select('id,owner_id,name,description,created_at').order('created_at',{ascending:false}).limit(80),db.from('nexora_group_members').select('group_id,user_id,role')]);
+  if(g.error)return toast(g.error.message);if(m.error)return toast(m.error.message);
+  const members=m.data||[],joined=new Set(members.filter(x=>x.user_id===me.id).map(x=>x.group_id));
+  await prefetch((g.data||[]).map(x=>x.owner_id));
+  const html='<button class="ghost" onclick="setView(\\'extras\\')">← Więcej funkcji</button><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>👥 Grupy społeczności</h2><p class="muted">Publiczne grupy zainteresowań NEXORA.</p></div><button class="action" id="nxCreateGroup">＋ Utwórz grupę</button></div><div class="cards">'+(g.data||[]).map(x=>{
+   const n=members.filter(y=>y.group_id===x.id).length+(x.owner_id?1:0),mine=joined.has(x.id);
+   return '<div class="panel"><div class="row" style="justify-content:space-between"><strong>'+escx(x.name)+'</strong><span class="pill">👥 '+n+'</span></div><p class="muted">'+escx(x.description||'Brak opisu')+'</p><small class="muted">Autor: '+escx(cache[x.owner_id]?.p?.nickname||'Użytkownik')+'</small><div class="row" style="margin-top:10px"><button class="'+(mine?'ghost':'action')+'" data-nx-group="'+x.id+'" data-joined="'+(mine?'1':'0')+'">'+(mine?'Opuść grupę':'Dołącz do grupy')+'</button>'+(x.owner_id===me.id?'<span class="pill">Twoja grupa</span>':'')+'</div></div>';
+  }).join('')||'<div class="empty">Nie ma jeszcze grup. Utwórz pierwszą.</div>')+'</div>';
+  htmlView(html);
+  document.getElementById('nxCreateGroup').onclick=()=>nxForm('＋ Utwórz grupę',[{k:'name',label:'Nazwa grupy (3–60 znaków)',max:60},{k:'description',label:'Opis (maks. 500 znaków)',type:'textarea',max:500,rows:4}],'Utwórz',async v=>{
+   if(v.name.length<3)return 'Nazwa musi mieć co najmniej 3 znaki.';
+   const {error}=await db.from('nexora_groups').insert({owner_id:me.id,name:v.name,description:v.description});
+   if(error)return error.message;toast('Utworzono grupę.');nxOpenGroups();
+  });
+  document.querySelectorAll('[data-nx-group]').forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.nxGroup,has=b.dataset.joined==='1';
+   const r=has?await db.from('nexora_group_members').delete().eq('group_id',id).eq('user_id',me.id):await db.from('nexora_group_members').insert({group_id:id,user_id:me.id,role:'member'});
+   if(r.error)return toast(r.error.message);toast(has?'Opuszczono grupę.':'Dołączono do grupy.');nxOpenGroups();
+  });
+ };
+ window.nxOpenCreator=async function(){
+  if(!me)return openAuth();
+  const [p,c]=await Promise.all([
+   db.from('feed_posts').select('id,content,created_at').eq('user_id',me.id).order('created_at',{ascending:false}).limit(40),
+   db.from('feed_comments').select('id',{count:'exact',head:true}).eq('user_id',me.id)
+  ]);
+  if(p.error)return toast(p.error.message);const posts=p.data||[],ids=posts.map(x=>x.id);
+  const [likes,comments]=ids.length?await Promise.all([db.from('feed_post_likes').select('post_id').in('post_id',ids),db.from('feed_comments').select('post_id').in('post_id',ids)]):[{data:[]},{data:[]}];
+  const totalLikes=(likes.data||[]).length,totalComments=(comments.data||[]).length;
+  htmlView('<button class="ghost" onclick="setView(\\'extras\\')">← Więcej funkcji</button><h2>📈 Panel twórcy</h2><p class="muted">Statystyki Twoich ostatnich 40 publikacji. NEXORA nie zlicza tu jeszcze unikalnych wyświetleń.</p><div class="cards"><div class="panel"><strong>Publikacje</strong><h2>'+posts.length+'</h2></div><div class="panel"><strong>Polubienia</strong><h2>'+totalLikes+'</h2></div><div class="panel"><strong>Komentarze pod wpisami</strong><h2>'+totalComments+'</h2></div><div class="panel"><strong>Twoje komentarze</strong><h2>'+(c.count||0)+'</h2></div></div><div class="panel" style="margin-top:12px"><h3>Ostatnie publikacje</h3>'+posts.map(x=>{
+   const l=(likes.data||[]).filter(y=>y.post_id===x.id).length,k=(comments.data||[]).filter(y=>y.post_id===x.id).length;
+   return '<div class="person"><div style="flex:1"><strong>'+escx((x.content||'Publikacja').slice(0,100))+'</strong><small>'+new Date(x.created_at).toLocaleString('pl-PL')+' · ❤️ '+l+' · 💬 '+k+'</small></div></div>';
+  }).join('')||'<p class="muted">Nie masz jeszcze publikacji.</p>'+'</div>');
+ };
+ function htmlView(markup){const el=document.querySelector('.content');if(el)el.innerHTML=markup;document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v==='extras'))}
+ const original=window.renderExtras;
+ if(typeof original==='function')window.renderExtras=async function(){await original.apply(this,arguments);await inject()};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.view==='extras')inject()});
+})();
+</script>
 </body></html>
 \n<style id="nx-instagram-finish">.feed-tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:3px 1px 9px}.feed-tabs::-webkit-scrollbar{display:none}.feed-tabs button{white-space:nowrap;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:var(--panel, #171322);color:var(--text);font-size:12px}.feed-tabs button.on{background:linear-gradient(110deg,#8b5cf6,#ec4899);border-color:transparent;color:#fff}.feed-post{overflow:hidden}.feed-post-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.feed-post-actions button{border:0;background:transparent;color:inherit;padding:7px 8px;border-radius:9px}.feed-post-actions button:active{transform:scale(.97)}.nx-save-post.on{color:#f4c6ff;background:#8b5cf622}.feed-compose textarea{min-height:88px;resize:vertical}.feed-post-media{display:block;width:100%;max-height:680px;object-fit:contain;background:#09080d}.feed-comment-form{display:flex;gap:7px;align-items:center}.feed-comment-form .field{min-width:0;flex:1}@media(max-width:600px){.feed-post-actions{gap:3px}.feed-post-actions button{font-size:12px;padding:7px 5px}.feed-post{border-radius:14px}.feed-post-media{max-height:68vh}}</style>\n<style id="nx-profile-tabs-2026">.nx-profile-tabs{display:flex;position:sticky;top:calc(var(--header-h,58px) + 4px);z-index:5;gap:5px;margin:14px 0 10px;padding:5px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--panel,#171322) 92%,transparent);backdrop-filter:blur(14px)}.nx-profile-tabs button{flex:1;min-width:0;padding:10px 7px;border:0;border-radius:10px;background:transparent;color:var(--g);font-weight:650;font-size:13px}.nx-profile-tabs button.on{color:#fff;background:linear-gradient(110deg,#7048cf,#cf398c)}.nx-profile-tab-panel[hidden]{display:none!important}.nx-profile-post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.nx-profile-post{min-width:0;aspect-ratio:1;border:0;border-radius:3px;overflow:hidden;padding:0;background:#111;position:relative}.nx-profile-post img,.nx-profile-post video{width:100%;height:100%;display:block;object-fit:cover}.nx-profile-post-caption{position:absolute;left:0;right:0;bottom:0;padding:18px 5px 5px;background:linear-gradient(transparent,#000a);color:white;font-size:10px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.nx-profile-section-head{padding:10px 2px}.nx-profile-publications{margin-top:5px}@media(max-width:420px){.nx-profile-tabs button{font-size:12px;padding:9px 3px}.nx-profile-post-grid{gap:2px}}</style>
 <style id="nx-dm-replies-2026">.nx-dm-message .macts{display:flex;justify-content:flex-end;gap:4px;opacity:.7}.nx-dm-message .macts button{border:0;background:transparent;color:inherit;padding:4px 7px;border-radius:8px}.nx-dm-quote{display:flex;flex-direction:column;gap:2px;margin:5px 0 8px;padding:7px 9px;border-left:3px solid #bd68ee;border-radius:5px;background:#a855f722;cursor:pointer;font-size:12px}.nx-dm-quote span{opacity:.82;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}.nx-dm-flash .bubble{outline:2px solid #c084fc;outline-offset:2px}.nx-dm-message .rx{display:flex;gap:3px;flex-wrap:wrap}</style>
