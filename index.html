@@ -3428,3 +3428,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .bottom{bottom:calc(10px + env(safe-area-inset-bottom))!important}
 }
 </style>
+
+
+<style id="nx-hide-empty-profile-bar-v1">
+/* Nie pokazuj pustego kontenera profilu na dole wysuwanego menu. */
+.nx-drawer #nxMe:empty{display:none!important}
+.nx-drawer #nxMe:not(:empty){min-height:64px}
+</style>
