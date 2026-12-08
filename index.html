@@ -3020,10 +3020,10 @@ async function renderRooms(){
    <h1 class="nx-home-welcome-title">NEXORA</h1>
    <div class="nx-home-welcome-tagline">Łączy nas rozmowa.</div>
    <p>Poznaj nowe osoby, rozmawiaj na żywo i dołączaj do pokoi tematycznych.</p>
-   <div class="nx-home-welcome-actions">
-     <button class="action" id="goMain">Wejdź na czat <span>→</span></button>
-     ${me?'':'<button class="ghost" id="goGuest">Wejdź jako gość</button>'}
-     <button class="ghost" id="goShare">Udostępnij</button>
+      <div class="nx-home-welcome-actions" aria-label="Szybki start">
+     <button class="action nx-home-cta-primary" id="goMain"><span aria-hidden="true">💬</span> Rozpocznij rozmowę <span class="nx-cta-arrow" aria-hidden="true">→</span></button>
+     ${me?'':'<button class="ghost nx-home-cta-secondary" id="goGuest"><span aria-hidden="true">👀</span> Przeglądaj jako gość</button>'}
+     <button class="ghost nx-home-cta-share" id="goShare"><span aria-hidden="true">↗</span> Zaproś znajomych</button>
    </div>
    <div class="nx-home-welcome-features"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
    <div class="nx-holiday-decor" aria-hidden="true"><span class="nx-snow nx-snow-a">❄</span><span class="nx-snow nx-snow-b">✦</span><span class="nx-snow nx-snow-c">❄</span><span class="nx-holiday-tree">🎄</span></div>
@@ -5248,4 +5248,18 @@ body:before{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 .portal-section-head:after{margin-top:5px}.portal-room{border-radius:13px!important}
 }
 @media(prefers-reduced-motion:reduce){.nx-tree-star,.nx-tree-lights i,body:before{animation:none!important}}
-</style></body></html>
+</style>
+<style id="nx-homepage-cta-refresh-v1">
+/* Przyciski szybkiego startu na stronie głównej */
+.nx-home-welcome-actions{display:flex!important;align-items:stretch!important;flex-wrap:wrap!important;gap:10px!important;margin-top:8px!important}
+.nx-home-welcome-actions button{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;min-height:48px!important;padding:12px 18px!important;border-radius:13px!important;font-size:13px!important;font-weight:800!important;letter-spacing:.1px!important;transition:transform .16s ease,box-shadow .16s ease,background .16s ease!important}
+.nx-home-welcome-actions button:active{transform:translateY(1px) scale(.985)!important}
+.nx-home-welcome-actions .nx-home-cta-primary{background:linear-gradient(110deg,#2878bd,#23845f)!important;color:#fff!important;border:1px solid #23845f!important;box-shadow:0 7px 17px #23845f2b!important}
+.nx-home-welcome-actions .nx-home-cta-primary:hover{box-shadow:0 9px 22px #23845f38!important;filter:brightness(1.04)}
+.nx-home-welcome-actions .nx-home-cta-secondary{background:#fff!important;color:#2878bd!important;border:1px solid #cfe0ee!important;box-shadow:0 3px 9px #294b6410!important}
+.nx-home-welcome-actions .nx-home-cta-share{background:#f1f8f3!important;color:#28734f!important;border:1px solid #d5e9dc!important;box-shadow:none!important}
+.nx-home-welcome-actions .nx-cta-arrow{font-size:17px!important;margin-left:2px!important}
+@media(max-width:600px){.nx-home-welcome-actions{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}.nx-home-welcome-actions button{width:100%!important;min-height:48px!important;justify-content:center!important}}
+</style>
+
+</body></html>
