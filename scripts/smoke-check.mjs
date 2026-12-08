@@ -71,4 +71,18 @@ assert.ok(visualFix.includes('@media(max-width:760px){.main>.nx-mobile-brand{dis
 assert.ok(visualFix.includes('#vc .portal-room:after'), 'Christmas decorations must target actual room cards');
 assert.ok(visualFix.includes('.chat .ch:after{content:none!important;display:none!important}'), 'Chat header pseudo-element must not disrupt header layout');
 
+
+const finalFixStart = html.indexOf('<style id="nx-final-visual-regression-guard-v9">');
+const finalFixEnd = html.indexOf('</style>', finalFixStart);
+const finalFix = finalFixStart >= 0 && finalFixEnd > finalFixStart ? html.slice(finalFixStart, finalFixEnd) : '';
+assert.ok(finalFix, 'Final visual regression guard missing');
+assert.ok(finalFixStart > html.indexOf('<style id="nx-christmas-characters-v7">'), 'Final visual guard must override legacy Christmas CSS');
+assert.ok(finalFix.includes('body:after{z-index:0!important;opacity:.22!important;pointer-events:none!important}'), 'Snow layer must stay behind the interface');
+assert.ok(finalFix.includes('.chat .ch:after{content:none!important;display:none!important}'), 'Chat header must not receive a layout-breaking pseudo-element');
+assert.ok(finalFix.includes('.chat .hmenu button.ghost{'), 'Private chat overflow menu must have explicit readable button styling');
+assert.ok(finalFix.includes('color:#fff4d8!important'), 'Private chat overflow menu text must have high contrast');
+assert.ok(finalFix.includes('#vc .portal-room:after{'), 'Christmas room decorations must target actual portal room cards');
+assert.ok(finalFix.includes('.nx-mobile-brand{display:none!important}'), 'Mobile brand must be hidden outside mobile breakpoint');
+assert.ok(finalFixStart < html.lastIndexOf('</body>'), 'Final visual guard must load before document close');
+
 console.log('NEXORA smoke checks passed: HTML structure, PWA manifest, ' + checked + ' inline scripts, service worker syntax and CSS braces.');
