@@ -3651,9 +3651,11 @@ async function nxDeleteStory(id){
 async function openMain(){setView('rooms')}
 async function renderRooms(){
  setChat(false);html('<div class="empty">Ładowanie pokojów…</div>');
- const [r,st,tp,ps]=await Promise.all([
+ const [r,st,tp,ps,nwQ,onQ]=await Promise.all([
   db.from('rooms').select('id,name,description,icon,color').order('name'),
-  db.rpc('room_stats'),db.rpc('top_today'),db.rpc('public_stats')
+  db.rpc('room_stats'),db.rpc('top_today'),db.rpc('public_stats'),
+  me?db.from('profiles').select('id,nickname,avatar_url,joined_at').order('joined_at',{ascending:false}).limit(6):Promise.resolve({data:[]}),
+  me?db.from('profiles').select('id,nickname,avatar_url,gender,last_seen').gte('last_seen',new Date(Date.now()-120000).toISOString()).limit(20):Promise.resolve({data:[]})
  ]);
  if(r.error)return note('Błąd: '+r.error.message);
  const stats={};(st.data||[]).forEach(x=>stats[x.room_id]=x);
@@ -3718,8 +3720,7 @@ async function renderRooms(){
  </section>`;
 
  const mini=(u,i,v)=>`<div class="mini" onclick="openProfile('${u.id||u.user_id}')"><b>${i}</b>${ava(u)}<span>${esc(u.nickname)}</span><em>${v}</em></div>`;
- const {data:nw}=me?await db.from('profiles').select('id,nickname,avatar_url,joined_at').order('joined_at',{ascending:false}).limit(6):{data:[]};
- const {data:on}=me?await db.from('profiles').select('id,nickname,avatar_url,gender,last_seen').gte('last_seen',new Date(Date.now()-120000).toISOString()).limit(20):{data:[]};
+ const nw=nwQ.data||[],on=onQ.data||[];
  const onl=me?`<div class="panel portal-panel" style="margin-top:16px"><h3>🟢 Użytkownicy online (${(on||[]).length})</h3><div class="strip">${(on||[]).map(u=>`<div class="st" onclick="openProfile('${u.id}')">${ava(u)}<span>${esc(u.nickname)}</span></div>`).join('')||'<span class="muted">Nikogo teraz nie ma — bądź pierwszy!</span>'}</div></div>`:'';
  h+=onl+`<div class="duo portal-lower"><div class="panel"><h3>🏆 Najaktywniejsi dzisiaj</h3>${((tp.data||[]).map((u,i)=>mini(u,i+1+'.',u.cnt)).join(''))||'<div class="muted">Jeszcze nikt dziś nie pisał.</div>'}</div><div class="panel"><h3>🆕 Ostatnio dołączyli</h3>${((nw||[]).map(u=>mini(u,'',new Date(u.joined_at).toLocaleDateString('pl-PL'))).join(''))||'<div class="muted">Zaloguj się, aby zobaczyć.</div>'}</div></div><footer class="portal-footer">NEXORA · Czat dla osób pełnoletnich · <a href="#" id="portalRules">Regulamin</a> · <a href="#" id="portalPrivacy">Prywatność</a></footer>`;
  html(h);nxInstallActivePeople();
