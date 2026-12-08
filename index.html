@@ -5499,4 +5499,31 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
 }
 </style>
 
+
+<style id="nx-mobile-drawer-below-brand-v6">
+/* Opened side menu begins below the NEXORA brand bar, never underneath it */
+@media(max-width:760px){
+  .nx-drawer{
+    position:fixed!important;
+    top:calc(env(safe-area-inset-top,0px) + 48px)!important;
+    bottom:0!important;
+    height:auto!important;
+    max-height:none!important;
+    z-index:9100!important;
+    margin-top:0!important;
+    overflow-y:auto!important;
+  }
+  .nx-drawer-backdrop{
+    position:fixed!important;
+    top:calc(env(safe-area-inset-top,0px) + 48px)!important;
+    right:0!important;bottom:0!important;left:0!important;
+    z-index:9099!important;
+  }
+  .nx-mobile-brand{
+    position:relative!important;
+    z-index:9101!important;
+  }
+}
+</style>
+
 </body></html>
