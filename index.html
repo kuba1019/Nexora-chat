@@ -1705,7 +1705,7 @@ function startLiveUpdates(){
   .subscribe();
 }
 async function afterLogin(){
- $('loginBtn').textContent=me.is_anonymous?'Gość · Załóż konto':'Wyloguj';document.body.classList.toggle('nx-guest',!!me.is_anonymous);
+ $('loginBtn').textContent=me.is_anonymous?'✎ Ustaw nick':'Wyloguj';document.body.classList.toggle('nx-guest',!!me.is_anonymous);
  const {data}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',me.id);blocked=(data||[]).map(x=>x.blocked_id);
  const mp=await getProfile(me.id,true);if(mp?.banned){toast('To konto zostało zablokowane.');await db.auth.signOut();me=null;$('loginBtn').textContent='Zaloguj';if(liveCh){db.removeChannel(liveCh);liveCh=null}return}
  if(mp&&mp.age_confirmed!==true){$('gate').classList.add('show');return}
@@ -1736,7 +1736,7 @@ $('aSub').onclick=async()=>{const email=$('email').value.trim(),pw=$('password')
    else toast('Wysłaliśmy link potwierdzający na e-mail.')}
   else{const {data,error}=await db.auth.signInWithPassword({email,password:pw});if(error)throw error;me=data.user;await ensureProfile();$('authM').classList.remove('show');await afterLogin();openMain()}
  }catch(e){toast(e.message||'Błąd.')}finally{$('aSub').disabled=false}};
-$('loginBtn').onclick=async()=>{if(me?.is_anonymous){openAuth('register');return}if(me){closeMiniDM();if(liveCh){db.removeChannel(liveCh);liveCh=null}await stopRandom();if(callChannel){db.removeChannel(callChannel);callChannel=null}callReset();await db.auth.signOut();me=null;clearInterval(btm);clearInterval(beat);blocked=[];$('loginBtn').textContent='Zaloguj';document.querySelectorAll('.adm').forEach(e=>e.classList.add('hidden'));setView('rooms')}else openAuth('login')};
+$('loginBtn').onclick=async()=>{if(me?.is_anonymous){const current=cache[me.id]?.p?.nickname||'Gość';const next=prompt('Wybierz swój nick (3–24 znaki):',current);if(next===null)return;const nickname=next.trim();if(nickname.length<3||nickname.length>24)return toast('Nick musi mieć od 3 do 24 znaków.');if(!/^[\\p{L}\\p{N}_. -]+$/u.test(nickname))return toast('Nick może zawierać litery, cyfry, kropkę, myślnik i podkreślenie.');const {error}=await db.from('profiles').update({nickname}).eq('id',me.id);if(error)return toast('Nie udało się zmienić nicku: '+error.message);if(cache[me.id]?.p)cache[me.id].p.nickname=nickname;toast('Nick został zmieniony.');$('loginBtn').textContent='✎ '+nickname;return}if(me){closeMiniDM();if(liveCh){db.removeChannel(liveCh);liveCh=null}await stopRandom();if(callChannel){db.removeChannel(callChannel);callChannel=null}callReset();await db.auth.signOut();me=null;clearInterval(btm);clearInterval(beat);blocked=[];$('loginBtn').textContent='Zaloguj';document.querySelectorAll('.adm').forEach(e=>e.classList.add('hidden'));setView('rooms')}else openAuth('login')};
 $('sw').onclick=e=>{e.preventDefault();authMode(reg?'login':'register')};
 $('fg').onclick=async e=>{e.preventDefault();const em=$('email').value.trim();if(!em)return toast('Wpisz najpierw e-mail.');const {error}=await db.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});toast(error?error.message:'Wysłano link do zmiany hasła.')};
 $('password').onkeydown=e=>{if(e.key==='Enter')$('aSub').click()};
