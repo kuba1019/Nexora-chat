@@ -85,4 +85,12 @@ assert.ok(finalFix.includes('#vc .portal-room:after{'), 'Christmas room decorati
 assert.ok(finalFix.includes('.nx-mobile-brand{display:none!important}'), 'Mobile brand must be hidden outside mobile breakpoint');
 assert.ok(finalFixStart < html.lastIndexOf('</body>'), 'Final visual guard must load before document close');
 
+
+const headCloseIndex = html.indexOf('</head>');
+const bodyCloseIndex = html.lastIndexOf('</body>');
+assert.ok(headCloseIndex > 0 && bodyCloseIndex > headCloseIndex, 'Document head/body boundaries are invalid');
+const lateStyles = [...html.slice(headCloseIndex + 7, bodyCloseIndex).matchAll(/<style\\b/gi)];
+assert.equal(lateStyles.length, 0, 'Late CSS must not remain in the body');
+assert.ok(finalFixEnd < headCloseIndex, 'Final visual guard must load inside head before page content');
+
 console.log('NEXORA smoke checks passed: HTML structure, PWA manifest, ' + checked + ' inline scripts, service worker syntax and CSS braces.');
