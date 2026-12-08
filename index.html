@@ -3416,11 +3416,7 @@ async function renderExtras(){
  $('nxSetTopic').onclick=addNxTopic;
  document.querySelectorAll('[data-extra]').forEach(b=>b.onclick=()=>openNxExtra(b.dataset.extra));
 }
-async function saveNxAvailability(){
- const row={user_id:me.id,is_available:$('nxAvailable').checked,status_text:$('nxAvailableText').value.trim()||'Szukam rozmowy',updated_at:new Date().toISOString()};
- const {error}=await db.from('nexora_user_availability').upsert(row,{onConflict:'user_id'});
- if(error)return toast(error.message);toast('Zapisano status dostępności.');renderExtras();
-}
+
 /* ===== NEXORA: formularze i funkcje społecznościowe ===== */
 function nxForm(title,fields,btn,onSubmit){
  document.getElementById('nxM')?.remove();
