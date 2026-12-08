@@ -4398,5 +4398,32 @@ textarea.field{resize:vertical}
 @media(max-width:760px){.bottom{padding-top:8px!important}.bottom .nav{min-height:54px!important}.nx-drawer:before{font-size:15px;padding:8px}}
 </style>
 
+
+<style id="nx-menu-position-repair-v2">
+/* Naprawa panelu menu: zawsze niezależny panel przy lewej krawędzi ekranu. */
+#nxDrawer.nx-drawer{
+ position:fixed!important;
+ inset:0 auto 0 0!important;
+ width:min(380px,90vw)!important;
+ height:100dvh!important;
+ max-height:100dvh!important;
+ box-sizing:border-box!important;
+ z-index:9100!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ overscroll-behavior:contain!important;
+ -webkit-overflow-scrolling:touch;
+}
+#nxDrawerBackdrop.nx-drawer-backdrop{
+ position:fixed!important;
+ inset:0!important;
+ z-index:9099!important;
+}
+body.nx-menu-open{overflow:hidden!important}
+@media(max-width:760px){
+ #nxDrawer.nx-drawer{width:min(380px,90vw)!important}
+}
+</style>
+
 </body>
 </html>
