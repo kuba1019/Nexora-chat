@@ -5262,4 +5262,44 @@ body:before{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
 @media(max-width:600px){.nx-home-welcome-actions{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}.nx-home-welcome-actions button{width:100%!important;min-height:48px!important;justify-content:center!important}}
 </style>
 
+
+<style id="nx-christmas-navigation-stickers-v1">
+/* Świąteczna nawigacja — drobne naklejki i zimowe akcenty */
+.rail .nav,.bottom .nav,.nx-drawer-link{position:relative;overflow:hidden;isolation:isolate}
+.rail .nav[data-v="rooms"],.bottom .nav[data-v="rooms"],.nx-drawer-link[data-v="rooms"]{
+ background:linear-gradient(115deg,#fff 0%,#f0faf3 62%,#fff5e9 100%)!important;
+ border:1px solid #dcebe1!important;
+ box-shadow:0 3px 10px #245a3d0c!important;
+}
+.rail .nav[data-v="rooms"]:after,.bottom .nav[data-v="rooms"]:after,.nx-drawer-link[data-v="rooms"]:after{
+ content:"🎅";position:absolute;right:5px;top:1px;font-size:13px;line-height:1;
+ transform:rotate(9deg);filter:drop-shadow(0 1px 1px #8b5a3b22);pointer-events:none
+}
+.rail .nav[data-v="rooms"] b,.bottom .nav[data-v="rooms"] b,.nx-drawer-link[data-v="rooms"] b{filter:drop-shadow(0 1px 1px #d6aa5040)}
+.rail .nav:not([data-v="rooms"]):after,.bottom .nav:not([data-v="rooms"]):after{
+ content:"";position:absolute;right:8px;top:7px;width:5px;height:5px;border-radius:50%;
+ background:#c84e5a;box-shadow:0 0 0 2px #c84e5a18;opacity:.8;pointer-events:none
+}
+.rail .nav[data-v="rooms"].on,.bottom .nav[data-v="rooms"].on,.nx-drawer-link[data-v="rooms"].on{
+ background:linear-gradient(115deg,#eaf7ef,#fff7e9)!important;border-color:#c8e3d2!important;color:#216b4b!important
+}
+.nx-home-welcome-actions button{position:relative;overflow:hidden}
+.nx-home-welcome-actions .nx-home-cta-primary:after{content:"❄";position:absolute;right:8px;top:4px;color:#fff9;font-size:12px;pointer-events:none}
+.nx-home-welcome-actions .nx-home-cta-secondary:after{content:"✦";position:absolute;right:9px;top:5px;color:#d4a84e;font-size:12px;pointer-events:none}
+.nx-home-welcome-actions .nx-home-cta-share:after{content:"🎄";position:absolute;right:8px;top:3px;font-size:12px;pointer-events:none}
+.nx-drawer-head{background:linear-gradient(110deg,#f0faf3,#fff8eb)!important;border-bottom:1px solid #e6ecdf}
+.nx-drawer-section{color:#56836a!important}
+.nx-drawer-link{border-radius:13px!important;margin:3px 8px!important;transition:background .16s ease,border-color .16s ease}
+.nx-drawer-link:hover{background:#f1f8f2!important;border-color:#dcebe1!important}
+.rail .nav,.bottom .nav{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.rail .nav:active,.bottom .nav:active{transform:scale(.97)}
+.main>.head{background-image:linear-gradient(90deg,#c95661 0 24%,#2b966b 24% 49%,#d5aa51 49% 74%,#6aa8d6 74%)!important;background-size:100% 3px!important;background-repeat:no-repeat!important;background-position:left bottom!important}
+@media(max-width:680px){
+ .bottom .nav[data-v="rooms"]:after{right:4px;top:0;font-size:11px}
+ .bottom .nav:not([data-v="rooms"]):after{right:6px;top:5px;width:4px;height:4px}
+ .nx-home-welcome-actions .nx-home-cta-primary:after,.nx-home-welcome-actions .nx-home-cta-secondary:after,.nx-home-welcome-actions .nx-home-cta-share:after{right:6px;top:3px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.rail .nav,.bottom .nav,.nx-drawer-link{transition:none!important}}
+</style>
+
 </body></html>
