@@ -5391,4 +5391,31 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
   #loginBtn{padding:7px 9px!important;font-size:11px!important;white-space:nowrap!important}
 }
 </style>
+
+<style id="nx-mobile-remove-obstructing-brand-v2">
+/* Na telefonie usuwamy osobny pasek marki, który zabiera miejsce nad menu */
+@media(max-width:760px){
+  .nx-mobile-brand{display:none!important}
+  .app{
+    padding-top:0!important;
+    padding-top:env(safe-area-inset-top,0px)!important;
+    height:100dvh!important;min-height:100dvh!important;
+    box-sizing:border-box!important;
+  }
+  .main{
+    margin-top:0!important;
+    height:calc(100dvh - env(safe-area-inset-top,0px))!important;
+    max-height:none!important;
+    min-height:0!important;
+  }
+  .main>.head{
+    position:sticky!important;top:env(safe-area-inset-top,0px)!important;
+    z-index:40!important;width:100%!important;max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  .main>.head>.row{min-width:0!important}
+  .main>.head>.row:first-child{flex:1 1 auto!important}
+  .main>.head>.row:last-child{flex:0 1 auto!important}
+}
+</style>
 </body></html>
