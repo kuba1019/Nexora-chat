@@ -4944,4 +4944,67 @@ img,video,canvas{max-width:100%}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+
+<style id="nx-scroll-repair-v2">
+/* Naprawa przewijania całej aplikacji — poza widokiem aktywnej rozmowy */
+html,body{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;-webkit-overflow-scrolling:touch!important}
+body:not(:has(#vc.content.cm)){position:relative!important;overflow-y:auto!important}
+body:not(:has(#vc.content.cm)) .app{
+ display:flex!important;position:relative!important;align-items:stretch!important;
+ width:100%!important;height:auto!important;min-height:100dvh!important;max-height:none!important;
+ overflow:visible!important;padding-bottom:0!important;
+}
+body:not(:has(#vc.content.cm)) .main{
+ display:flex!important;position:relative!important;flex:1 1 auto!important;
+ flex-direction:column!important;width:auto!important;height:auto!important;
+ min-height:calc(100dvh - 70px)!important;max-height:none!important;
+ overflow:visible!important;padding-bottom:24px!important;
+}
+body:not(:has(#vc.content.cm)) #vc.content,
+body:not(:has(#vc.content.cm)) .content{
+ display:block!important;position:relative!important;flex:0 0 auto!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;overflow-y:visible!important;overflow-x:clip!important;
+ touch-action:pan-y!important;overscroll-behavior-y:auto!important;
+ -webkit-overflow-scrolling:touch!important;padding-bottom:30px!important;
+}
+body:not(:has(#vc.content.cm)) #nxStoriesBar{flex:0 0 auto!important;max-width:100%!important}
+body:not(:has(#vc.content.cm)) .bottom{
+ position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+ z-index:10020!important;
+}
+@media(max-width:900px){
+ body:not(:has(#vc.content.cm)){overflow-y:auto!important}
+ body:not(:has(#vc.content.cm)) .app{
+  display:block!important;height:auto!important;min-height:100dvh!important;
+  max-height:none!important;overflow:visible!important;
+  padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important;
+ }
+ body:not(:has(#vc.content.cm)) .main{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;height:auto!important;min-height:calc(100dvh - 136px)!important;
+  max-height:none!important;overflow:visible!important;padding:0 0 24px!important;
+ }
+ body:not(:has(#vc.content.cm)) .main>.head{
+  position:sticky!important;top:0!important;z-index:30!important;
+  flex:0 0 auto!important;width:100%!important;
+ }
+ body:not(:has(#vc.content.cm)) #nxStoriesBar{
+  display:flex!important;position:relative!important;flex:0 0 auto!important;
+  width:100%!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;
+ }
+ body:not(:has(#vc.content.cm)) #vc.content,
+ body:not(:has(#vc.content.cm)) .content{
+  flex:0 0 auto!important;height:auto!important;min-height:0!important;
+  max-height:none!important;overflow:visible!important;padding:12px 12px 28px!important;
+  touch-action:pan-y!important;
+ }
+ body:not(:has(#vc.content.cm)) .bottom{
+  display:flex!important;position:fixed!important;left:0!important;right:0!important;
+  bottom:0!important;z-index:10020!important;
+  padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
+</style>
 </body></html>
