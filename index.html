@@ -4715,5 +4715,37 @@ input::placeholder,textarea::placeholder{color:#a9c2bd!important}
 #vc:has(.nx-friends-search)>.person .nx-friend-identity{flex:1 1 180px;min-width:0}
 #vc:has(.nx-friends-search)>.person .pa button{touch-action:manipulation}
 </style>
+
+<style id="nx-mobile-viewport-layout-fix-v1">
+/* Mobile: main zajmuje pozostałą wysokość ekranu; dolny pasek jest wyłączony. */
+@media(max-width:760px){
+  .app{
+    display:flex!important;
+    flex-direction:column!important;
+    height:100dvh!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  .main{
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:100%!important;
+    flex:1 1 0!important;
+    overflow:hidden!important;
+  }
+  #vc.content{
+    flex:1 1 0!important;
+    min-height:0!important;
+    max-height:100%!important;
+  }
+  #vc.content.cm{
+    height:0!important;
+    max-height:100%!important;
+    flex:1 1 0!important;
+  }
+}
+</style>
+
 </body>
 </html>
