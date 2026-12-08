@@ -4126,9 +4126,9 @@ async function nxAcceptAge(){
 }
 $('gateY').onclick=nxAcceptAge;window.__nxReady=true;
 (async()=>{const {data}=await db.auth.getSession();me=data.session?.user||null;if(me){try{await ensureProfile()}catch(e){}await afterLogin()}else $('loginBtn').textContent='Zaloguj';
- const params=new URLSearchParams(location.search),requestedView=params.get('nx');
- const safeViews=['feed','notifications','private','rooms','reels','explore'];
- setView(safeViews.includes(requestedView)?requestedView:'feed')})();
+ // Każde zwykłe uruchomienie NEXORY zaczyna się na stronie głównej z choinką.
+ // Widok startowy nie zależy od poprzednio otwartej sekcji ani parametru ?nx.
+ setView('feed')})();
 </script>
 <div id="callScreen" style="display:none;position:fixed;inset:0;z-index:100000;background:#080812;color:#fff;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center">
  <div id="callTitle" style="font-size:23px;font-weight:800;margin:8px 0">Rozmowa</div>
