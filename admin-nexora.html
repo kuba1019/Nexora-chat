@@ -38,7 +38,7 @@ button.secondary{background:#292035;border:1px solid #493657}button.danger{backg
 <div class="tabs">
 <button class="active" data-tab="qs">Pytanie dnia / 18+</button><button data-tab="nxq">Pojedynek pytań</button><button data-tab="duo">Gra dla dwojga</button><button data-tab="guard">🛡️ AI GUARD</button>
 </div>
-<div id="tab-qs"><h2>Pytania do sekcji 18+</h2><textarea id="qsText" spellcheck="false"></textarea><div class="count" id="qsCount"></div></div>
+<div id="tab-qs"><h2>🎄 Pytanie dnia — bank losowań</h2><p>Jedno pytanie w każdej linii. NEXORA losuje z tej listy i publikuje codziennie automatyczny, świątecznie oznaczony wpis na Głównym czacie.</p><textarea id="dailyText" spellcheck="false" placeholder="Co najbardziej poprawia Ci humor w zimowy wieczór?"></textarea><div class="count" id="dailyCount"></div><hr><h2>Pytania do sekcji 18+</h2><textarea id="qsText" spellcheck="false"></textarea><div class="count" id="qsCount"></div></div>
 <div id="tab-nxq" class="hidden"><h2>Pytania do pojedynku 1 na 1</h2><textarea id="nxqText" spellcheck="false"></textarea><div class="count" id="nxqCount"></div></div>
 <div id="tab-duo" class="hidden"><h2>Zadania w grze dla dwojga</h2><p>Każdy poziom ma osobną listę. Wybierz poziom i edytuj zadania.</p><div class="row"><button class="secondary duoLevel active" data-level="Lekki flirt">Lekki flirt</button><button class="secondary duoLevel" data-level="Odważne">Odważne</button><button class="secondary duoLevel" data-level="Gorące">Gorące</button><button class="secondary duoLevel" data-level="Bez zahamowań">Bez zahamowań</button></div><label>Lista zadań — jedno na linię</label><textarea id="duoText" spellcheck="false"></textarea></div>
 <div id="tab-guard" class="hidden">
@@ -64,11 +64,11 @@ const SB_URL='https://cyajhoqsjiqbwpdycdtj.supabase.co';
 const SB_KEY='sb_publishable_T-WWba8IAQOiWDiR3XOvAQ_7qqreqlu';
 const db=window.supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
-let content={qs:[],nxq:[],duo:{}},level='Lekki flirt';
+let content={qs:[],daily:[],nxq:[],duo:{}},level='Lekki flirt';
 const status=(id,msg)=>$(id).textContent=msg;
 function lines(v){return v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
 function fill(){
- $('qsText').value=(content.qs||[]).join('\n');$('nxqText').value=(content.nxq||[]).join('\n');showDuo();
+ $('dailyText').value=(content.daily||[]).join('\n');$('dailyCount').textContent=(content.daily||[]).length+' pytań do automatycznego losowania';$('qsText').value=(content.qs||[]).join('\n');$('nxqText').value=(content.nxq||[]).join('\n');showDuo();
  $('qsCount').textContent=(content.qs||[]).length+' pytań';$('nxqCount').textContent=(content.nxq||[]).length+' pytań';
 }
 function showDuo(){$('duoText').value=(content.duo?.[level]||[]).join('\n');document.querySelectorAll('.duoLevel').forEach(b=>b.classList.toggle('active',b.dataset.level===level))}
@@ -100,7 +100,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
 document.querySelectorAll('.duoLevel').forEach(b=>b.onclick=()=>{content.duo[level]=lines($('duoText').value);level=b.dataset.level;showDuo()});
 $('reload').onclick=load;
 $('save').onclick=async()=>{
- content.qs=lines($('qsText').value);content.nxq=lines($('nxqText').value);
+ content.daily=lines($('dailyText').value);content.qs=lines($('qsText').value);content.nxq=lines($('nxqText').value);
  content.duo=content.duo||{};content.duo[level]=lines($('duoText').value);
  if(!content.qs.length||!content.nxq.length||!Object.values(content.duo).some(a=>Array.isArray(a)&&a.length)){status('saveStatus','Każdy bank musi zawierać przynajmniej jedno pytanie lub zadanie.');return}
  $('save').disabled=true;status('saveStatus','Zapisywanie…');
