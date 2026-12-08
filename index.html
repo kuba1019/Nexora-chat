@@ -2102,12 +2102,12 @@ function nxStoryUrl(story){return db.storage.from('nexora-stories').getPublicUrl
 function nxOpenStory(groupIndex,itemIndex=0){
  nxStoryGroupIndex=groupIndex;nxStoryItemIndex=itemIndex;nxRenderStory();
 }
-let nxStoryDeadline=0,nxStoryRemaining=6000,nxStoryPaused=false;
+let nxStoryDeadline=0,nxStoryRemaining=6000,nxStoryDuration=6000,nxStoryPaused=false;
 function nxStoryAdvance(){clearTimeout(nxStoryTimer);nxNextStory()}
 function nxRenderStory(){
  clearTimeout(nxStoryTimer);const g=nxStoryGroups[nxStoryGroupIndex],x=g?.items?.[nxStoryItemIndex];if(!x)return nxCloseStory();
  document.getElementById('nxStoryViewer')?.remove();nxStoryRemaining=6000;nxStoryPaused=false;
- const meta=nxStoryMeta(x),filter=({warm:'sepia(.25) saturate(1.25)',mono:'grayscale(1)',vivid:'saturate(1.55) contrast(1.08)',soft:'brightness(1.08) saturate(.8)'}[meta.filter]||'none'),mine=me&&me.id===x.user_id;
+ const meta=nxStoryMeta(x);nxStoryDuration=meta.music_path?15000:6000;nxStoryRemaining=nxStoryDuration;const filter=({warm:'sepia(.25) saturate(1.25)',mono:'grayscale(1)',vivid:'saturate(1.55) contrast(1.08)',soft:'brightness(1.08) saturate(.8)'}[meta.filter]||'none'),mine=me&&me.id===x.user_id;
  const box=document.createElement('div');box.id='nxStoryViewer';box.className='nx-story-viewer';
  const mediaEl=x.media_type==='video'?'<video class="nx-story-media" style="filter:'+filter+'" src="'+esc(nxStoryUrl(x))+'" autoplay playsinline></video>':'<img class="nx-story-media" style="filter:'+filter+'" src="'+esc(nxStoryUrl(x))+'" alt="Relacja">';
  const bars=g.items.map((it,i)=>'<span class="nx-story-segment"><i style="transform:scaleX('+(i<nxStoryItemIndex?1:0)+')"></i></span>').join('');
@@ -2128,7 +2128,7 @@ function nxStartStoryTimer(){
 function nxPauseStory(){
  if(nxStoryPaused)return;nxStoryPaused=true;
  if(nxStoryTimer){clearTimeout(nxStoryTimer);nxStoryTimer=null;nxStoryRemaining=Math.max(0,nxStoryDeadline-Date.now())}
- const bar=document.querySelector('#nxStoryViewer .nx-story-segment:last-child i');if(bar){bar.style.transition='none';bar.style.transform='scaleX('+(1-nxStoryRemaining/6000)+')'}
+ const bar=document.querySelector('#nxStoryViewer .nx-story-segment:last-child i');if(bar){bar.style.transition='none';bar.style.transform='scaleX('+(1-nxStoryRemaining/nxStoryDuration)+')'}
  const v=document.querySelector('#nxStoryViewer video');if(v&&!v.paused)v.pause();
 }
 function nxResumeStory(){
