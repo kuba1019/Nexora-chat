@@ -3015,28 +3015,48 @@ async function renderRooms(){
  const members=Number(ps.data?.members||0);
  const today=Object.values(stats).reduce((a,x)=>a+Number(x.today||0),0);
  let h=`
- <section class="nx-home-welcome">
-   <div class="nx-home-welcome-kicker"><span class="nx-home-welcome-dot"></span> NEXORA · CZAT I SPOŁECZNOŚĆ</div>
-   <div class="nx-holiday-label">🎄 Świąteczny klimat NEXORY</div>
-   <h1 class="nx-home-welcome-title">NEXORA</h1>
-   <div class="nx-home-welcome-tagline">Łączy nas rozmowa.</div>
-   <p>Poznaj nowe osoby, rozmawiaj na żywo i dołączaj do pokoi tematycznych.</p>
-      <div class="nx-home-welcome-actions" aria-label="Szybki start">
-     <button class="action nx-home-cta-primary" id="goMain"><span aria-hidden="true">💬</span> Rozpocznij rozmowę <span class="nx-cta-arrow" aria-hidden="true">→</span></button>
-     ${me?'':'<button class="ghost nx-home-cta-secondary" id="goGuest"><span aria-hidden="true">👀</span> Przeglądaj jako gość</button>'}
-     <button class="ghost nx-home-cta-share" id="goShare"><span aria-hidden="true">↗</span> Zaproś znajomych</button>
+ <section class="nx-home-v2">
+   <div class="nx-home-v2-snow" aria-hidden="true">❄　✦　❄　　✧　❄　　✦　❄</div>
+   <div class="nx-home-v2-copy">
+     <div class="nx-home-v2-eyebrow"><span class="nx-home-v2-live"></span> NEXORA · CZAT I SPOŁECZNOŚĆ</div>
+     <div class="nx-home-v2-season">🎄 ŚWIĄTECZNY CZAS, DOBRE ROZMOWY</div>
+     <h1>Witaj w <span>NEXORA</span></h1>
+     <div class="nx-home-v2-tagline">Łączy nas rozmowa.</div>
+     <p class="nx-home-v2-desc">Poznaj nowych ludzi, znajdź swoją społeczność i rozmawiaj na żywo. Dołącz do miejsca, w którym każda rozmowa może zacząć coś nowego.</p>
+     <div class="nx-home-v2-actions">
+       <button class="nx-home-v2-primary" id="goMain">💬 Rozpocznij rozmowę <b>→</b></button>
+       ${me?'':'<button class="nx-home-v2-secondary" id="goGuest">👀 Przeglądaj jako gość</button>'}
+       <button class="nx-home-v2-share" id="goShare">↗ Zaproś znajomych</button>
+     </div>
+     <div class="nx-home-v2-perks"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
    </div>
-   <div class="nx-home-welcome-features"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
-   <div class="nx-holiday-decor" aria-hidden="true"><span class="nx-snow nx-snow-a">❄</span><span class="nx-snow nx-snow-b">✦</span><span class="nx-snow nx-snow-c">❄</span><span class="nx-holiday-tree">🎄</span></div>
-   <div class="nx-big-christmas-tree" aria-hidden="true"><div class="nx-tree-star">★</div><div class="nx-tree-top"></div><div class="nx-tree-mid"></div><div class="nx-tree-low"></div><div class="nx-tree-garland nx-tree-garland-a"></div><div class="nx-tree-garland nx-tree-garland-b"></div><div class="nx-tree-lights"><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i></div><div class="nx-tree-trunk"></div><div class="nx-tree-gifts"><span>🎁</span><span>🎁</span><span>🎁</span></div></div>
-   <div class="nx-welcome-art" aria-hidden="true"><div class="nx-art-orbit"></div><div class="nx-art-bubble nx-art-bubble-one"><i></i><i></i><i></i></div><div class="nx-art-bubble nx-art-bubble-two"><span>Hej! 👋</span><b>Miło Cię poznać</b></div><div class="nx-art-avatar">N</div><div class="nx-art-spark nx-art-spark-one">✦</div><div class="nx-art-spark nx-art-spark-two">✧</div></div>
+   <div class="nx-home-v2-scene" aria-hidden="true">
+     <div class="nx-home-v2-moon"></div><div class="nx-home-v2-glow"></div>
+     <div class="nx-home-v2-tree"><div class="nx-home-v2-star">★</div><div class="nx-home-v2-layer one"></div><div class="nx-home-v2-layer two"></div><div class="nx-home-v2-layer three"></div><div class="nx-home-v2-trunk"></div><i class="l1">●</i><i class="l2">●</i><i class="l3">●</i><i class="l4">●</i><i class="l5">●</i><i class="l6">●</i><i class="l7">●</i><i class="l8">●</i></div>
+     <div class="nx-home-v2-gift gift-a">🎁</div><div class="nx-home-v2-gift gift-b">🎁</div>
+     <div class="nx-home-v2-chat-bubble">💬 <span>Miło Cię poznać!</span></div>
+     <div class="nx-home-v2-spark spark-a">✦</div><div class="nx-home-v2-spark spark-b">❄</div><div class="nx-home-v2-spark spark-c">✧</div>
+   </div>
+   <div class="nx-home-v2-bottom"><span>❄</span> ZNAJDŹ SWOJE MIEJSCE W NEXORZE <span>❄</span></div>
  </section>
- <section class="portal-stats"><div><strong>🟢 ${online}</strong><span>online teraz</span></div><div><strong>👥 ${members}</strong><span>użytkowników</span></div><div><strong>💬 ${today}</strong><span>wiadomości dzisiaj</span></div><div><strong>🔞 18+</strong><span>strefa dorosłych</span></div></section>
- <section class="portal-rooms-section"><div class="portal-section-head"><div><div class="portal-kicker">ZNAJDŹ SWOJĄ ROZMOWĘ</div><h2>Wybierz pokój</h2><p>Dołącz do rozmowy, która najbardziej Ci odpowiada.</p></div><span class="portal-room-total">${rooms.length} ${rooms.length===1?'pokój':'pokojów'}</span></div>
- <div class="portal-room-grid">`+
+ <section class="nx-home-v2-stats" aria-label="Statystyki społeczności">
+   <div><strong>🟢 ${online}</strong><span>online teraz</span></div>
+   <div><strong>👥 ${members}</strong><span>użytkowników</span></div>
+   <div><strong>💬 ${today}</strong><span>wiadomości dzisiaj</span></div>
+   <div><strong>🔞 18+</strong><span>strefa dorosłych</span></div>
+ </section>
+ <section class="portal-rooms-section nx-home-v2-rooms">
+   <div class="portal-section-head"><div><div class="portal-kicker">WYBIERZ SWOJĄ PRZESTRZEŃ</div><h2>Gdzie dziś rozmawiamy?</h2><p>Wybierz pokój i dołącz do rozmowy z innymi użytkownikami.</p></div><span class="portal-room-total">${rooms.length} ${rooms.length===1?'pokój':'pokojów'}</span></div>
+   <div class="portal-room-grid">`+
  rooms.map((x,i)=>`<button class="portal-room" data-r="${x.id}" style="--room-accent:${esc(x.color||'#81c2ea')}"><span class="portal-room-icon">${esc(x.icon||'💬')}</span><span class="portal-room-copy"><strong>${esc(x.name)}</strong><small>${esc(x.description||'Dołącz do rozmowy')}</small><span class="portal-room-online"><i></i>${Number(stats[x.id]?.online||0)} online <b>·</b> ${Number(stats[x.id]?.today||0)} dziś</span></span><span class="portal-room-enter">Wchodzę <b>→</b></span></button>`).join('')+
- `</div></section>
- <section class="portal-info-grid"><article class="portal-info-card"><span>💬</span><div><h3>Rozmowy na żywo</h3><p>Wskocz do pokoju i rozmawiaj z osobami, które są teraz online.</p></div></article><article class="portal-info-card"><span>❤️</span><div><h3>Nowe znajomości</h3><p>Poznaj ludzi, wymieniaj wiadomości i rozwijaj ciekawe rozmowy.</p></div></article><article class="portal-info-card"><span>📱</span><div><h3>Wygodnie na telefonie</h3><p>NEXORA działa w przeglądarce — bez instalowania dodatkowego programu.</p></div></article></section>`;
+ `</div>
+ </section>
+ <section class="nx-home-v2-benefits">
+   <div class="nx-home-v2-benefit"><span>💬</span><div><b>Rozmawiaj na żywo</b><small>Dołącz do aktywnych pokojów i poznawaj ludzi.</small></div></div>
+   <div class="nx-home-v2-benefit"><span>❤️</span><div><b>Twórz znajomości</b><small>Rozwijaj rozmowy i buduj swoją społeczność.</small></div></div>
+   <div class="nx-home-v2-benefit"><span>📱</span><div><b>Zawsze pod ręką</b><small>Korzystaj wygodnie na telefonie i komputerze.</small></div></div>
+ </section>`;
+
  const mini=(u,i,v)=>`<div class="mini" onclick="openProfile('${u.id||u.user_id}')"><b>${i}</b>${ava(u)}<span>${esc(u.nickname)}</span><em>${v}</em></div>`;
  const {data:nw}=me?await db.from('profiles').select('id,nickname,avatar_url,joined_at').order('joined_at',{ascending:false}).limit(6):{data:[]};
  const {data:on}=me?await db.from('profiles').select('id,nickname,avatar_url,gender,last_seen').gte('last_seen',new Date(Date.now()-120000).toISOString()).limit(20):{data:[]};
@@ -5882,5 +5902,89 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
     height:calc(116px + env(safe-area-inset-top,0px))!important;
     width:100%!important;
   }
+}
+</style>
+
+
+<style id="nx-home-christmas-complete-redesign-v1">
+/* Kompletny nowy ekran startowy NEXORA — świąteczny, responsywny i bez ingerencji w funkcje czatu */
+.nx-home-v2{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(270px,.92fr);align-items:center;gap:18px;min-height:390px;margin:4px 0 18px;padding:clamp(24px,4vw,48px);overflow:hidden;border:1px solid rgba(220,190,117,.45);border-radius:26px;background:radial-gradient(ellipse at 78% 48%,rgba(53,126,82,.48),transparent 42%),radial-gradient(ellipse at 12% 0%,rgba(46,111,76,.32),transparent 42%),linear-gradient(125deg,#09291d 0%,#10432d 48%,#09271d 100%);color:#fff;box-shadow:0 18px 44px rgba(9,43,27,.18)}
+.nx-home-v2:before,.nx-home-v2:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.nx-home-v2:before{inset:10px;border:1px solid rgba(244,220,166,.18);border-radius:19px}
+.nx-home-v2:after{width:260px;height:260px;right:9%;top:12%;border:1px solid rgba(255,255,255,.09);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02)}
+.nx-home-v2-snow{position:absolute;inset:12px 4%;height:18px;color:#e9f5ef;opacity:.5;font-size:13px;letter-spacing:16px;white-space:nowrap;pointer-events:none}
+.nx-home-v2-copy{position:relative;z-index:3;max-width:620px}
+.nx-home-v2-eyebrow{display:flex;align-items:center;gap:9px;color:#d7e9dc;font-size:10px;font-weight:900;letter-spacing:2px}
+.nx-home-v2-live{width:8px;height:8px;border-radius:50%;background:#79e0a5;box-shadow:0 0 12px #79e0a5}
+.nx-home-v2-season{display:inline-flex;margin-top:22px;padding:7px 12px;border:1px solid rgba(232,207,147,.42);border-radius:999px;background:rgba(255,255,255,.08);color:#f3dfae;font-size:10px;font-weight:900;letter-spacing:1px}
+.nx-home-v2 h1{margin:16px 0 0;color:#fff;font-size:clamp(36px,5vw,62px);font-weight:950;letter-spacing:-2.5px;line-height:1.04}
+.nx-home-v2 h1 span{color:#f2d89a;text-shadow:0 4px 22px rgba(242,216,154,.16)}
+.nx-home-v2-tagline{margin-top:8px;color:#d8eadd;font-size:clamp(18px,2.4vw,25px);font-weight:750;letter-spacing:.2px}
+.nx-home-v2-desc{max-width:510px;margin:15px 0 0;color:#d2e2d7;font-size:14px;line-height:1.75}
+.nx-home-v2-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}
+.nx-home-v2-actions button{min-height:44px;padding:0 16px;border-radius:13px;font:inherit;font-size:12px;font-weight:850;cursor:pointer;transition:transform .18s,filter .18s}
+.nx-home-v2-actions button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.nx-home-v2-primary{display:flex;align-items:center;gap:12px;border:1px solid #f1d99f;background:linear-gradient(120deg,#f3dfae,#d8b86e);color:#183d2a;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.nx-home-v2-primary b{font-size:17px}
+.nx-home-v2-secondary,.nx-home-v2-share{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.09);color:#fff}
+.nx-home-v2-perks{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:22px;color:#d5e8dc;font-size:10px;font-weight:700}
+.nx-home-v2-scene{position:relative;z-index:2;min-height:305px;display:flex;align-items:center;justify-content:center}
+.nx-home-v2-moon{position:absolute;top:17px;right:23%;width:55px;height:55px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff5d5,#e8ca80 62%,#bd9651);box-shadow:0 0 35px rgba(243,218,156,.25)}
+.nx-home-v2-glow{position:absolute;bottom:16px;width:270px;height:54px;border-radius:50%;background:rgba(0,0,0,.24);filter:blur(16px)}
+.nx-home-v2-tree{position:relative;width:240px;height:270px;filter:drop-shadow(0 10px 20px rgba(0,0,0,.24))}
+.nx-home-v2-star{position:absolute;z-index:4;top:0;left:calc(50% - 17px);color:#f8df98;font-size:34px;text-shadow:0 0 20px #f8df98}
+.nx-home-v2-layer{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#26764b,#0d5032 70%,#073b27);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 4px 5px #061e14)}
+.nx-home-v2-layer.one{top:35px;width:112px;height:105px}
+.nx-home-v2-layer.two{top:80px;width:174px;height:140px}
+.nx-home-v2-layer.three{top:132px;width:235px;height:126px}
+.nx-home-v2-trunk{position:absolute;bottom:0;left:calc(50% - 14px);width:28px;height:35px;border-radius:3px;background:linear-gradient(90deg,#754629,#b17a43,#684027)}
+.nx-home-v2-tree i{position:absolute;z-index:3;color:#f5d98e;font-size:14px;font-style:normal;text-shadow:0 0 10px #ffe7a9}
+.nx-home-v2-tree .l1{top:67px;left:119px}.nx-home-v2-tree .l2{top:113px;left:76px;color:#e88e8e}.nx-home-v2-tree .l3{top:128px;left:151px}.nx-home-v2-tree .l4{top:165px;left:43px;color:#8fd7ec}.nx-home-v2-tree .l5{top:177px;left:184px}.nx-home-v2-tree .l6{top:205px;left:90px;color:#e88e8e}.nx-home-v2-tree .l7{top:211px;left:145px;color:#8fd7ec}.nx-home-v2-tree .l8{top:151px;left:112px}
+.nx-home-v2-gift{position:absolute;z-index:4;bottom:8px;font-size:39px;filter:drop-shadow(0 6px 7px rgba(0,0,0,.3))}
+.nx-home-v2-gift.gift-a{left:8%}.nx-home-v2-gift.gift-b{right:7%;font-size:32px}
+.nx-home-v2-chat-bubble{position:absolute;top:56px;right:0;display:flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid rgba(255,255,255,.45);border-radius:14px;background:rgba(255,255,255,.94);color:#17412c;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);transform:rotate(3deg)}
+.nx-home-v2-chat-bubble span{font-size:10px;font-weight:850}
+.nx-home-v2-spark{position:absolute;color:#f4dfaa;font-size:22px}.nx-home-v2-spark.spark-a{top:22%;left:10%}.nx-home-v2-spark.spark-b{top:47%;right:5%}.nx-home-v2-spark.spark-c{bottom:15%;left:22%}
+.nx-home-v2-bottom{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;padding-top:13px;border-top:1px solid rgba(255,255,255,.14);color:#e8d5a5;font-size:9px;font-weight:900;letter-spacing:2px}
+.nx-home-v2-bottom span{font-size:13px}
+.nx-home-v2-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 28px}
+.nx-home-v2-stats>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:15px 16px;border:1px solid #e4eadf;border-radius:15px;background:linear-gradient(145deg,#fff,#f6faf5);box-shadow:0 5px 16px rgba(22,61,39,.045)}
+.nx-home-v2-stats strong{color:#194c31;font-size:18px;font-weight:950}.nx-home-v2-stats span{color:#718074;font-size:11px;font-weight:650}
+.nx-home-v2-rooms{margin-top:0}
+.nx-home-v2-rooms .portal-section-head h2{color:#183d2a}
+.nx-home-v2-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.nx-home-v2-benefit{display:flex;align-items:center;gap:13px;padding:17px;border:1px solid #e5ebe3;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(20,54,34,.04)}
+.nx-home-v2-benefit>span{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;background:#edf6ee;font-size:21px}
+.nx-home-v2-benefit div{display:flex;flex-direction:column;gap:5px}.nx-home-v2-benefit b{color:#244832;font-size:12px}.nx-home-v2-benefit small{color:#758278;font-size:10px;line-height:1.5}
+@media(max-width:760px){
+ .nx-home-v2{grid-template-columns:1fr;gap:4px;min-height:0;margin:3px 0 14px;padding:24px 19px 15px;border-radius:19px}
+ .nx-home-v2:before{inset:7px;border-radius:14px}
+ .nx-home-v2-season{margin-top:17px;font-size:9px}
+ .nx-home-v2 h1{font-size:43px;letter-spacing:-1.8px;margin-top:13px}
+ .nx-home-v2-desc{font-size:12px;line-height:1.65;margin-top:10px}
+ .nx-home-v2-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:17px}
+ .nx-home-v2-actions button{padding:0 10px;min-height:43px;font-size:10px}
+ .nx-home-v2-primary{grid-column:1/-1;justify-content:center}
+ .nx-home-v2-perks{gap:7px 11px;margin-top:15px;font-size:9px}
+ .nx-home-v2-scene{min-height:235px;margin-top:0}
+ .nx-home-v2-tree{transform:scale(.82);transform-origin:center center}
+ .nx-home-v2-moon{top:9px;right:25%;width:43px;height:43px}
+ .nx-home-v2-chat-bubble{top:31px;right:1%;padding:8px 10px}
+ .nx-home-v2-chat-bubble span{font-size:9px}
+ .nx-home-v2-gift{bottom:3px;font-size:31px}
+ .nx-home-v2-gift.gift-b{font-size:27px}
+ .nx-home-v2-bottom{font-size:8px;letter-spacing:1px;padding-top:10px}
+ .nx-home-v2-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:22px}
+ .nx-home-v2-stats>div{padding:12px}
+ .nx-home-v2-stats strong{font-size:16px}
+ .nx-home-v2-stats span{font-size:10px}
+ .nx-home-v2-benefits{grid-template-columns:1fr;gap:8px;margin:17px 0}
+ .nx-home-v2-benefit{padding:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .nx-home-v2-tree{animation:nxTreeFloat 5s ease-in-out infinite}
+ .nx-home-v2-moon{animation:nxMoonGlow 4s ease-in-out infinite alternate}
+ @keyframes nxTreeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+ @keyframes nxMoonGlow{from{box-shadow:0 0 22px rgba(243,218,156,.18)}to{box-shadow:0 0 42px rgba(243,218,156,.42)}}
 }
 </style>
