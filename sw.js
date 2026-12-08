@@ -26,7 +26,7 @@ self.addEventListener('fetch',event=>{
    const cache=await caches.open(NX_CACHE);
    try{
     const response=await fetch(request);
-    if(response&&response.ok)cache.put('/',response.clone());
+    if(response&&response.ok)await cache.put('/',response.clone());
     return response;
    }catch(_){return (await cache.match('/'))||new Response('Brak połączenia. Połącz się z internetem i odśwież NEXORĘ.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
   })());
@@ -35,7 +35,7 @@ self.addEventListener('fetch',event=>{
  if(/\.(?:css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname)){
   event.respondWith((async()=>{
    const cache=await caches.open(NX_CACHE),cached=await cache.match(request);
-   const network=fetch(request,{cache:'no-cache'}).then(response=>{if(response&&response.ok)cache.put(request,response.clone());return response;}).catch(()=>null);
+   const network=fetch(request,{cache:'no-cache'}).then(async response=>{if(response&&response.ok)await cache.put(request,response.clone());return response;}).catch(()=>null);
    return await network||cached||new Response('',{status:504});
   })());
  }
