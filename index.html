@@ -4515,5 +4515,123 @@ body.nx-menu-open{overflow:hidden!important;overscroll-behavior:none!important}
  #nxDrawer.nx-drawer,#nxDrawerBackdrop.nx-drawer-backdrop{transition:none!important}
 }
 </style>
+
+
+<style id="nx-christmas-total-polish-v4">
+/* Całościowa, spójna oprawa świąteczna NEXORA — bez zmian w logice aplikacji. */
+:root{
+ --nx-xmas-gold:#f4d995;--nx-xmas-cream:#fff5df;--nx-xmas-red:#a83c4b;
+ --nx-xmas-green:#176047;--nx-xmas-ice:#b9e8ed;
+}
+html,body{background-color:#071b25!important}
+body{
+ background-image:
+  radial-gradient(ellipse at 12% 0%,#1d75502b,transparent 34%),
+  radial-gradient(ellipse at 92% 18%,#b33b4b17,transparent 30%),
+  linear-gradient(160deg,#071b25,#0b2932 55%,#071923)!important;
+}
+.app,.main{background:transparent!important}
+.main{position:relative;isolation:isolate}
+.main:before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.34;
+ background-image:
+  radial-gradient(circle at 8% 12%,#fff 0 1px,transparent 1.8px),
+  radial-gradient(circle at 78% 24%,#dff8ff 0 1px,transparent 2px),
+  radial-gradient(circle at 32% 67%,#fff 0 1px,transparent 2px),
+  radial-gradient(circle at 92% 82%,#fff 0 1px,transparent 2px);
+ background-size:145px 155px,190px 180px,220px 205px,170px 190px;
+ animation:nxHolidaySnow 18s linear infinite;
+}
+@keyframes nxHolidaySnow{from{background-position:0 -180px,0 -220px,0 -260px,0 -200px}to{background-position:0 260px,0 300px,0 340px,0 280px}}
+.main>*{position:relative;z-index:1}
+.nx-mobile-brand,.head{
+ background:linear-gradient(100deg,#123f35 0%,#164d48 42%,#123c53 76%,#102d3c 100%)!important;
+ border-bottom:1px solid #e8cf91!important;
+ box-shadow:0 5px 20px #0004,inset 0 1px #ffffff18!important;
+}
+.nx-mobile-brand{position:relative!important}
+.nx-mobile-brand:after{
+ content:"❄  ✦  🎄  ✦  ❄";position:absolute;right:12px;bottom:2px;
+ color:#f2d995;font-size:10px;letter-spacing:2px;opacity:.85;pointer-events:none
+}
+.head h2,.nx-mobile-word strong{color:#fff1c8!important;text-shadow:0 2px 9px #0008}
+.nx-mobile-word small{color:#d7e9db!important}
+#nxStoriesBar{background:linear-gradient(90deg,#103a32,#123a4a)!important;border-bottom:1px solid #dfc47b88!important}
+.content:not(.cm){background-image:radial-gradient(ellipse at 50% 0%,#d8bd6b0a,transparent 55%)}
+.panel,.feed-post,.feed-compose,.nx-inbox,.room,.person,.card,.stat,.profile-card,
+.nx-card,.nx-panel,.modal,.dialog,.settings-card,.notice,.empty,.nx-empty{
+ border-color:#d8bf7b66!important;
+ box-shadow:0 8px 24px #0003,inset 0 1px #ffffff12!important;
+}
+.panel,.feed-compose,.nx-inbox,.nx-card,.nx-panel,.settings-card{
+ background:linear-gradient(145deg,#123b3b 0%,#102f3c 58%,#102a38 100%)!important;
+}
+.feed-post,.room,.person,.profile-card,.stat{
+ background:linear-gradient(145deg,#153b42,#102e3b)!important;
+}
+.room,.person,.feed-post,.panel,.feed-compose,.nx-inbox,.nx-card,.nx-panel{
+ border:1px solid #d8bf7b55!important;border-radius:16px!important;
+}
+.room:hover,.person:hover,.feed-post:hover{border-color:#e8cf91!important;box-shadow:0 10px 26px #0005,0 0 0 1px #e8cf9122!important}
+h1,h2,h3,.section-title,.title{ text-shadow:0 2px 10px #0005}
+button,.btn,.primary,.action{
+ transition:filter .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+button:not(.ghost):not(.nav),.btn,.primary{
+ border-color:#e0c47e88!important;
+}
+button:not(.ghost):not(.nav):not(.close),.btn.primary,.primary{
+ background-image:linear-gradient(120deg,#1d694d,#20566a)!important;
+ box-shadow:0 4px 13px #0003,inset 0 1px #ffffff20!important;
+}
+button:not(:disabled):active,.btn:active{filter:brightness(1.12)}
+input.field,textarea.field,select.field,.field,input,textarea,select{
+ border-color:#c5d8c766!important;
+ background-color:#0b2632!important;color:#f5f4e9!important;
+}
+input::placeholder,textarea::placeholder{color:#a9c2bd!important}
+.feed-compose,.compose{border-color:#d8bf7b66!important}
+.avatar,.room .rb{box-shadow:0 0 0 2px #e0c47e66,0 4px 12px #0005}
+.badge,.pill,.tag{border-color:#e4c77e88!important}
+.toast{border:1px solid #e4c77e!important;box-shadow:0 8px 28px #0007!important}
+.modal,.dialog{background:linear-gradient(145deg,#123b3b,#0c2633)!important}
+.modal:before,.dialog:before{
+ content:"✦  ❄  🎄  ❄  ✦";display:block;text-align:center;padding:5px;
+ color:#f2d995;background:linear-gradient(90deg,#8d3341,#145640 50%,#8d3341);
+ border-radius:10px 10px 0 0;letter-spacing:3px
+}
+.nx-home-v2{
+ border:1px solid #e6cb85!important;
+ background:
+  radial-gradient(circle at 50% 0%,#f2d99524,transparent 40%),
+  linear-gradient(145deg,#103e35,#123f50 62%,#0b2937)!important;
+ box-shadow:0 18px 42px #0005,inset 0 1px #fff3!important;
+}
+.nx-home-v2 h1{color:#ffe8b1!important;text-shadow:0 4px 16px #0009!important}
+.nx-home-v2-desc{color:#e1eee5!important}
+.nx-home-v2-bottom{color:#e8d49f!important}
+.nx-home-v2-scene{filter:drop-shadow(0 8px 14px #0005)}
+.nx-room-tools{border:1px solid #d8bf7b66!important;background:linear-gradient(110deg,#123e38,#12394a)!important;border-radius:16px!important}
+.chat .ch{box-shadow:0 4px 15px #0004!important}
+.chat .compose{background:linear-gradient(90deg,#0e332f,#102d3c)!important;border-top:1px solid #d8bf7b!important}
+.chat .compose #send{background:linear-gradient(145deg,#267a54,#1d5968)!important;border:1px solid #f0d58f!important;box-shadow:0 3px 12px #0005!important}
+.nx-drawer:after{
+ content:"🎁  Wesołych Świąt  🎁";display:block;position:sticky;bottom:0;
+ padding:13px 8px;text-align:center;color:#ffe7aa;font-size:12px;font-weight:900;
+ letter-spacing:1px;background:linear-gradient(90deg,#7f293b,#145b46 50%,#7f293b);
+ border-top:1px solid #f1d58e88;text-shadow:0 2px 7px #0008;pointer-events:none
+}
+.bottom{box-shadow:0 -8px 28px #0006!important}
+.bottom:after{
+ content:"❄";position:absolute;right:12%;top:-12px;color:#f2d995;font-size:14px;
+ text-shadow:0 1px 7px #000;pointer-events:none
+}
+@media(max-width:600px){
+ .nx-mobile-brand:after{font-size:8px;right:8px}
+ .nx-home-v2{box-shadow:0 12px 30px #0006,inset 0 1px #fff3!important}
+}
+@media(prefers-reduced-motion:reduce){.main:before{animation:none!important}}
+</style>
+
 </body>
 </html>
