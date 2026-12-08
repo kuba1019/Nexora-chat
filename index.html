@@ -5352,4 +5352,43 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
 }
 </style>
 
+
+<style id="nx-mobile-topbar-clear-v1">
+/* Telefon: kompaktowy pasek marki, bez zasłaniania pełnego paska menu */
+@media(max-width:760px){
+  .nx-mobile-brand{
+    height:40px!important;min-height:40px!important;
+    padding:4px 10px!important;gap:8px!important;
+    overflow:hidden!important;
+  }
+  .nx-mobile-mark{
+    width:29px!important;height:29px!important;flex:0 0 29px!important;
+    border-radius:9px!important;font-size:17px!important;
+  }
+  .nx-mobile-mark:after{inset:5px!important;border-radius:6px!important}
+  .nx-mobile-word{display:none!important}
+  .nx-mobile-live{margin-left:auto!important;font-size:9px!important;padding:4px 8px!important}
+  .app{padding-top:40px!important}
+  .main{
+    height:calc(100dvh - 40px)!important;
+    max-height:calc(100dvh - 40px)!important;
+    min-height:0!important;
+  }
+  .main>.head{
+    min-height:52px!important;height:auto!important;
+    padding:7px 9px!important;gap:6px!important;
+    flex-wrap:nowrap!important;overflow:visible!important;
+  }
+  .main>.head>.row{min-width:0!important;gap:5px!important}
+  .main>.head>.row:first-child{flex:1 1 auto!important;overflow:hidden!important}
+  .main>.head>.row:last-child{flex:0 1 auto!important;gap:4px!important}
+  .main>.head h2{font-size:15px!important;white-space:nowrap!important}
+  .main>.head .sub{display:none!important}
+  #nxQuickSearch{min-width:34px!important;padding:7px!important}
+  #nxQuickSearch span,#nxQuickSearch kbd{display:none!important}
+  #stU{display:none!important}
+  #stO{font-size:9px!important;padding:5px 7px!important;white-space:nowrap!important}
+  #loginBtn{padding:7px 9px!important;font-size:11px!important;white-space:nowrap!important}
+}
+</style>
 </body></html>
