@@ -2060,7 +2060,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
 <nav class="bottom" aria-label="Szybka nawigacja">
 <button class="nav" data-v="rooms"><b>🏠</b><span>Start</span></button>
-<button class="nav" data-v="feed"><b>⌂</b><span>Start</span></button><button class="nav" data-v="explore"><b>⌕</b><span>Odkrywaj</span></button>
+<button class="nav" data-v="feed"><b>⌂</b><span>Tablica</span></button><button class="nav" data-v="explore"><b>⌕</b><span>Odkrywaj</span></button>
 <button class="nav" data-v="private"><b>✉</b><span>Wiadomości</span><span class="badge hidden dmB"></span></button>
 <button class="nav" data-v="friends"><b>♧</b><span>Znajomi</span></button>
 <button class="nav" id="nxBottomMenuOpen" type="button"><b>☰</b><span>Menu</span></button>
@@ -3638,17 +3638,54 @@ if(window.__nxDP){window.__nxDP.prompt();await window.__nxDP.userChoice;window._
 else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari): Udostępnij → Dodaj do ekranu początkowego.')});
 </script>
 
-<script>
+<script id="nx-menu-controller-v2">
 (()=>{
- const open=document.getElementById('nxMenuOpen'),bottomOpen=document.getElementById('nxBottomMenuOpen'),close=document.getElementById('nxMenuClose'),back=document.getElementById('nxDrawerBackdrop'),drawer=document.getElementById('nxDrawer');
- if(!drawer||!back)return;
- const show=()=>{document.body.classList.add('nx-menu-open');drawer.setAttribute('aria-hidden','false');back.setAttribute('aria-hidden','false');if(open)open.setAttribute('aria-expanded','true');if(typeof renderMeBar==='function')renderMeBar().catch(e=>console.warn('Nie udało się odświeżyć paska konta:',e));close?.focus()};
- const hide=()=>{document.body.classList.remove('nx-menu-open');drawer.setAttribute('aria-hidden','true');back.setAttribute('aria-hidden','true');if(open)open.setAttribute('aria-expanded','false')};
- open?.addEventListener('click',show);bottomOpen?.addEventListener('click',show);close?.addEventListener('click',hide);back.addEventListener('click',hide);
- drawer.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{if(typeof setView==='function')setView(b.dataset.v);hide()}));
- document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
- const original=window.setView;
- if(typeof original==='function')window.setView=function(v){const out=original(v);hide();drawer.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));return out};
+ const open=document.getElementById('nxMenuOpen');
+ const bottomOpen=document.getElementById('nxBottomMenuOpen');
+ const close=document.getElementById('nxMenuClose');
+ const back=document.getElementById('nxDrawerBackdrop');
+ const drawer=document.getElementById('nxDrawer');
+ if(!drawer||!back||drawer.dataset.controllerReady==='1')return;
+ drawer.dataset.controllerReady='1';
+ let previousFocus=null;
+ const show=()=>{
+  if(document.body.classList.contains('nx-menu-open'))return;
+  previousFocus=document.activeElement;
+  document.body.classList.add('nx-menu-open');
+  drawer.setAttribute('aria-hidden','false');
+  back.setAttribute('aria-hidden','false');
+  open?.setAttribute('aria-expanded','true');
+  Promise.resolve().then(()=>typeof renderMeBar==='function'?renderMeBar():null)
+   .catch(err=>console.warn('Nie udało się odświeżyć paska konta:',err));
+  requestAnimationFrame(()=>close?.focus());
+ };
+ const hide=()=>{
+  if(!document.body.classList.contains('nx-menu-open'))return;
+  document.body.classList.remove('nx-menu-open');
+  drawer.setAttribute('aria-hidden','true');
+  back.setAttribute('aria-hidden','true');
+  open?.setAttribute('aria-expanded','false');
+  if(previousFocus?.isConnected)previousFocus.focus();
+ };
+ open?.addEventListener('click',show);
+ bottomOpen?.addEventListener('click',show);
+ close?.addEventListener('click',hide);
+ back.addEventListener('click',hide);
+ /* Jedna obsługa nawigacji: istniejący globalny handler data-v zmienia widok.
+    Menu zamykamy w fazie capture, bez drugiego wywołania setView. */
+ drawer.addEventListener('click',e=>{
+  if(e.target.closest('button[data-v]'))hide();
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')hide();
+  if(e.key==='Tab'&&document.body.classList.contains('nx-menu-open')){
+   const items=[...drawer.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+   if(!items.length)return;
+   const first=items[0],last=items[items.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+ });
 })();
 </script>
 
@@ -4425,5 +4462,58 @@ body.nx-menu-open{overflow:hidden!important}
 }
 </style>
 
+<style id="nx-menu-final-layout-v3">
+/* Jedna spójna warstwa nawigacji — nadpisuje wcześniejsze, sprzeczne reguły menu. */
+#nxDrawer.nx-drawer{
+ position:fixed!important;top:0!important;right:auto!important;bottom:0!important;left:0!important;
+ inset:0 auto 0 0!important;width:min(380px,calc(100vw - 42px))!important;
+ max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+ box-sizing:border-box!important;z-index:30001!important;
+ display:block!important;overflow-x:hidden!important;overflow-y:auto!important;
+ overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+ transform:translate3d(-105%,0,0)!important;visibility:hidden!important;
+ pointer-events:none!important;transition:transform .24s ease,visibility .24s ease!important;
+ border-radius:0 20px 20px 0!important;
+}
+body.nx-menu-open #nxDrawer.nx-drawer{
+ transform:translate3d(0,0,0)!important;visibility:visible!important;pointer-events:auto!important;
+}
+#nxDrawerBackdrop.nx-drawer-backdrop{
+ position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;
+ z-index:30000!important;opacity:0!important;visibility:hidden!important;
+ pointer-events:none!important;transition:opacity .2s ease,visibility .2s ease!important;
+}
+body.nx-menu-open #nxDrawerBackdrop.nx-drawer-backdrop{
+ opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+body.nx-menu-open{overflow:hidden!important;overscroll-behavior:none!important}
+#nxDrawer .nx-drawer-head{position:sticky!important;top:0!important;z-index:2!important}
+#nxDrawer .nx-drawer-link{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#nxDrawer .nx-drawer-link span{min-width:0!important;flex:1 1 auto!important}
+#nxDrawer .nx-drawer-link small{white-space:normal!important}
+.nx-menu-trigger{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;white-space:nowrap!important}
+@media(min-width:761px){
+ .bottom{display:none!important}
+ .rail{display:none!important}
+}
+@media(max-width:760px){
+ .bottom{
+  display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;min-height:68px!important;z-index:100!important;
+  box-sizing:border-box!important;justify-content:space-around!important;align-items:stretch!important;
+  gap:2px!important;padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;
+  border-radius:0!important;overflow:hidden!important;
+ }
+ .bottom .nav{display:flex!important;flex:1 1 0!important;min-width:0!important;min-height:54px!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:2px!important;padding:4px 1px!important;white-space:normal!important}
+ .bottom .nav span{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ .bottom .nav b{display:block!important;line-height:1.15!important}
+ #nxDrawer.nx-drawer{width:min(380px,calc(100vw - 34px))!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #nxDrawer.nx-drawer,#nxDrawerBackdrop.nx-drawer-backdrop{transition:none!important}
+}
+</style>
 </body>
 </html>
