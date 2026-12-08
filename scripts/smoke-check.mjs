@@ -10,7 +10,7 @@ const pushFunction = readFileSync('supabase/functions/send-push/index.ts', 'utf8
 assert.match(html, /<html\b/i, 'HTML root missing');
 assert.match(html, /<head\b[\s\S]*<\/head>/i, 'HTML head missing');
 assert.match(html, /<body\b[\s\S]*<\/body>/i, 'HTML body missing');
-const imageTags = [...html.matchAll(/<img\b[^>]*>/gi)].map(([, tag]) => tag);
+const imageTags = [...html.matchAll(/<img\b[^>]*>/gi)].map(match => match[0]);
 assert.ok(imageTags.every(tag => /\balt\s*=/.test(tag)), 'Every image must have accessible alt text');
 assert.match(html.trimEnd(), /<\/body>\s*<\/html>$/i, 'HTML must end with body/html close tags');
 assert.ok(html.includes('nexora-modern.css'), 'Modern stylesheet is not linked');
