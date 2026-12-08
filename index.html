@@ -3407,3 +3407,15 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .bottom .nav:not(b){line-height:1.2}
 }
 </style>
+
+<style id="nx-android-systembar-clearance-v1">
+/* Odsunięcie dolnej nawigacji NEXORA od systemowego paska Androida */
+@media(max-width:760px){
+  .bottom{bottom:calc(26px + env(safe-area-inset-bottom))!important;left:8px!important;right:8px!important;width:auto!important;border:1px solid #ffffff20!important;border-radius:18px!important;box-shadow:0 8px 28px #0009!important;min-height:68px!important}
+  .bottom .nav{min-height:50px!important}
+  .content:not(.cm){padding-bottom:112px!important}
+}
+@media(display-mode:standalone) and (max-width:760px){
+  .bottom{bottom:calc(10px + env(safe-area-inset-bottom))!important}
+}
+</style>
