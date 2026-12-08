@@ -1562,6 +1562,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 /* NEXORA GUEST ACCESS RULES v1 */
 body.nx-guest #nxStoriesBar{display:none!important}
 .nx-guest-note{margin:12px 0;padding:12px 14px;border:1px solid rgba(220,70,145,.28);border-radius:14px;background:linear-gradient(120deg,rgba(160,45,110,.12),rgba(70,80,170,.12));font-size:13px}
+/* NEXORA SEARCH ICON FIX */
+.nx-quick-search .nx-search-icon{display:block!important;width:18px!important;height:18px!important;flex:0 0 18px!important;color:#fff!important;overflow:visible}
+.nx-quick-search{color:#fff!important}
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -1577,7 +1580,7 @@ body.nx-guest #nxStoriesBar{display:none!important}
 <button class="nav hidden adm" data-v="admin"><b>🛡️</b>Admin</button>
 <button class="nav" data-v="privacy"><b>🔐</b>Prywatność</button><div class="grow"></div><a href="#" class="rl" id="rulesL">Regulamin</a><a href="#" class="rl" id="privL">Prywatność</a></nav>
 <main class="main"><div class="head"><div class="row" style="min-width:0"><button class="ghost nx-menu-trigger" id="nxMenuOpen" type="button" aria-label="Otwórz menu" aria-expanded="false">☰ <span>Menu</span></button><div><h2 id="vt">Start</h2><div class="sub" id="vs"></div></div></div>
-<div class="row"><button class="nx-quick-search" id="nxQuickSearch" type="button" aria-label="Szukaj w NEXORA">⌕ <span>Szukaj</span><kbd>Ctrl K</kbd></button><span class="tag on" id="stO">● online</span><span class="tag" id="stU">18+</span><button class="ghost" id="loginBtn">Zaloguj</button></div></div>
+<div class="row"><button class="nx-quick-search" id="nxQuickSearch" type="button" aria-label="Szukaj w NEXORA"><svg class="nx-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Szukaj</span><kbd>Ctrl K</kbd></button><span class="tag on" id="stO">● online</span><span class="tag" id="stU">18+</span><button class="ghost" id="loginBtn">Zaloguj</button></div></div>
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
 <nav class="bottom" aria-label="Szybka nawigacja">
 <button class="nav" data-v="rooms"><b>▣</b><span>Czaty</span></button>
