@@ -6217,5 +6217,116 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
 @media(max-width:760px){.chat .members{background:linear-gradient(180deg,#f6f8f4,#edf4ed)!important}.chat .compose{border-radius:18px 18px 0 0!important}}
 </style>
 
+
+<style id="nx-chat-full-width-xmas-v3">
+/* Naprawa szerokości rozmów i spójny świąteczny wygląd czatów oraz pokoi */
+#vc.content.cm{
+  display:block!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  flex:1 1 0!important;min-height:0!important;height:auto!important;
+  padding:0!important;overflow:hidden!important;
+}
+#vc.content.cm>.chat,body.fs #vc>.chat{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 280px!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:100%!important;min-height:0!important;margin:0!important;
+  box-sizing:border-box!important;
+}
+#vc.content.cm>.chat>.col,body.fs #vc>.chat>.col{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  min-height:0!important;flex:1 1 auto!important;overflow:hidden!important;
+}
+#vc.content.cm>.chat>.col>.box,body.fs #vc>.chat>.col>.box{
+  flex:1 1 0!important;width:100%!important;max-width:none!important;
+  min-width:0!important;min-height:0!important;overflow-y:auto!important;
+}
+#vc.content.cm>.chat>.members,body.fs #vc>.chat>.members{
+  width:280px!important;min-width:0!important;max-width:100%!important;
+}
+#vc.content.cm>.chat .compose,body.fs #vc>.chat .compose{
+  width:100%!important;max-width:none!important;box-sizing:border-box!important;
+}
+#vc.content.cm>.chat .compose textarea.field,body.fs #vc>.chat .compose textarea.field{
+  min-width:0!important;
+}
+@media(max-width:760px){
+  #vc.content.cm{width:100vw!important;max-width:100vw!important}
+  #vc.content.cm>.chat,body.fs #vc>.chat{
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    height:100%!important;min-height:0!important;
+  }
+  #vc.content.cm>.chat>.col,body.fs #vc>.chat>.col{
+    grid-column:1!important;width:100%!important;max-width:100%!important;
+    min-width:0!important;min-height:0!important;
+  }
+  #vc.content.cm>.chat>.members,body.fs #vc>.chat>.members{
+    position:absolute!important;right:0!important;top:0!important;bottom:0!important;
+    width:min(82vw,340px)!important;max-width:100%!important;
+    z-index:20!important;display:none!important;
+  }
+  #vc.content.cm>.chat>.members.show,body.fs #vc>.chat>.members.show{
+    display:block!important;
+  }
+  #vc.content.cm>.chat .compose,body.fs #vc>.chat .compose{
+    flex:0 0 auto!important;margin:0!important;
+    padding:9px 10px calc(10px + env(safe-area-inset-bottom,0px))!important;
+    border-radius:16px 16px 0 0!important;
+  }
+  #vc.content.cm>.chat .emojis,body.fs #vc>.chat .emojis{
+    max-width:100%!important;overflow-x:auto!important;
+  }
+}
+/* Świąteczne detale — bez zmiany funkcji i szerokości elementów */
+#vc.content.cm>.chat{background:#edf5ee!important;border:1px solid #dce9dd!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 26px rgba(20,65,39,.09)!important}
+#vc.content.cm>.chat>.col>.ch{
+  position:relative!important;
+  background:linear-gradient(105deg,#103c2a,#1b6743 55%,#123d2b)!important;
+  border-bottom:2px solid #d5b66b!important;color:#fff!important;
+}
+#vc.content.cm>.chat>.col>.ch:after{
+  content:"✦  ❄  🎄";position:absolute;right:12px;top:50%;
+  transform:translateY(-50%);font-size:11px;letter-spacing:4px;
+  opacity:.72;pointer-events:none;
+}
+#vc.content.cm>.chat>.col>.box{
+  background-color:#f5faf5!important;
+  background-image:radial-gradient(circle at 14px 14px,rgba(33,112,70,.09) 1px,transparent 1.7px),radial-gradient(circle at 80% 75%,rgba(198,78,88,.07) 1px,transparent 1.7px)!important;
+  background-size:34px 34px,46px 46px!important;
+}
+#vc.content.cm>.chat>.col>.compose{
+  background:linear-gradient(180deg,#f5faf5,#e8f2e9)!important;
+  border-top:1px solid #d6e5d8!important;
+}
+#vc.content.cm>.chat>.col>.members{
+  background:linear-gradient(180deg,#f8fbf7,#edf5ee)!important;
+  border-left:1px solid #d9e7da!important;
+}
+#vc.content.cm .msg .bubble{box-shadow:0 2px 7px rgba(24,66,42,.09)!important}
+#vc.content.cm .msg:not(.mine) .bubble{background:#fff!important;color:#253b2d!important;border:1px solid #dce9dd!important}
+#vc.content.cm .msg.mine .bubble{background:linear-gradient(135deg,#d9eee0,#c6e4d1)!important;color:#173c29!important;border:1px solid #b7d8c1!important}
+#vc.content.cm .compose textarea.field{background:#fff!important;border:1px solid #d3e3d5!important;color:#23372b!important}
+#vc.content.cm .compose #send{background:linear-gradient(135deg,#1b7048,#145333)!important;box-shadow:0 3px 10px rgba(20,83,51,.18)!important}
+#vc:not(.cm) .cards .room{
+  position:relative!important;overflow:hidden!important;
+  border:1px solid #dce8dc!important;border-left:4px solid var(--ac,#23845f)!important;
+  border-radius:16px!important;
+  background:linear-gradient(115deg,#fff 0%,#f3f9f3 72%,#fff8ed 100%)!important;
+  box-shadow:0 5px 16px rgba(24,67,42,.07)!important;
+}
+#vc:not(.cm) .cards .room:after{
+  content:"❄";position:absolute;right:13px;top:10px;
+  color:#8eb9a0;font-size:15px;opacity:.72;pointer-events:none;
+}
+#vc:not(.cm) .cards .room h3{color:#214b32!important}
+#vc:not(.cm) .cards .room .c{color:#a34848!important}
+@media(prefers-reduced-motion:no-preference){
+  #vc.content.cm>.chat>.col>.ch{background-size:180% 100%!important;animation:nxChatXmasGlow 12s ease-in-out infinite alternate}
+  @keyframes nxChatXmasGlow{from{background-position:0 50%}to{background-position:100% 50%}}
+}
+</style>
+
 </body>
 </html>
