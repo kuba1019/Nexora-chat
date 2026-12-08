@@ -3472,7 +3472,7 @@ window.nxOpenCommand=function(){
    document.getElementById('nxOpenGroupsCard').onclick=window.nxOpenGroups;
    document.getElementById('nxOpenCreatorCard').onclick=window.nxOpenCreator;
   }
-  if(!window.me)return;
+  if(typeof me==='undefined'||!me)return;
   const {data:events}=await db.from('nexora_events').select('id,title,description,starts_at,user_id').gte('starts_at',new Date().toISOString()).order('starts_at').limit(8);
   const ids=(events||[]).map(x=>x.id);
   const {data:rsvps}=ids.length?await db.from('nexora_event_rsvps').select('event_id,user_id,response').in('event_id',ids):{data:[]};
