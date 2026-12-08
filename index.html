@@ -2337,7 +2337,7 @@ async function renderRooms(){
 }
 function nxChatMenuOutside(e){const menu=$('hMenu');if(menu&&!menu.classList.contains('hidden')&&!menu.contains(e.target)&&e.target!==$('moB'))menu.classList.add('hidden')}
 function shell(back,id,ph,send,o={}){
- html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back" title="${back}">←</button><b class="ct">${esc($('vt').textContent)}</b><span class="pin">${o.pin||''}</span>${id==="dm"?'<button class="ghost" id="nxExpiryBtn" title="Ustaw znikające wiadomości">⏳</button><button class="ghost" id="miniDmBtn" title="Zminimalizuj rozmowę">▱</button>':''}<button class="ghost" id="shB" title="Zaproś znajomych">🔗</button><button class="ghost" id="qsB" title="Szukaj">🔍</button><button class="ghost" id="bellB" title="Powiadomienia">🔔</button>${o.side?'<button class="ghost" id="memB" title="Osoby">👥</button>':''}<button class="ghost" id="moB" title="Więcej">⋯</button><div class="hmenu hidden" id="hMenu"><button class="ghost" id="cl">📞 Rozmowa głosowa</button><button class="ghost" id="cv">📹 Rozmowa wideo</button><button class="ghost" id="fsB">⛶ Pełny ekran</button></div></div>${o.pinned?`<div class="pinbar">📌 ${esc(o.pinned)}</div>`:''}<input class="field hidden" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
+ html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back" title="${back}">←</button><b class="ct">${esc($('vt').textContent)}</b><span class="pin">${o.pin||''}</span>${id==="dm"?'<button class="ghost" id="nxExpiryBtn" title="Ustaw znikające wiadomości">⏳</button><button class="ghost" id="miniDmBtn" title="Zminimalizuj rozmowę">▱</button>':''}<button class="ghost" id="shB" title="Zaproś znajomych">🔗</button><button class="ghost" id="qsB" title="Szukaj">🔍</button><button class="ghost" id="bellB" title="Powiadomienia">🔔</button>${o.side?'<button class="ghost" id="memB" title="Osoby">👥</button>':''}<button class="ghost" id="moB" title="Więcej">⋯</button><div class="hmenu hidden" id="hMenu"><button class="ghost" id="cl">📞 Rozmowa głosowa</button><button class="ghost" id="cv">📹 Rozmowa wideo</button><button class="ghost" id="fsB">⛶ Pełny ekran</button></div></div><div class="nx-holiday-banner" aria-hidden="true"><span class="nx-holiday-figure">☃️</span><span class="nx-holiday-copy"><b>✨ ${id==="dm"?"ŚWIĄTECZNA ROZMOWA":"ŚWIĄTECZNY POKÓJ"} ✨</b><small>❄️ Niech rozmowa ma magiczny klimat ❄️</small></span><span class="nx-holiday-figure">🎅</span><span class="nx-holiday-figure">🎄</span></div>${o.pinned?`<div class="pinbar">📌 ${esc(o.pinned)}</div>`:''}<input class="field hidden" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
  <div class="compose"><button class="ghost" id="vcB" title="Nagraj głos">🎙️</button><textarea class="field" id="inp" rows="1" maxlength="1500" placeholder="${ph}"></textarea><button class="ghost" id="camB" title="Aparat">📷</button><button class="ghost" id="phB" title="Galeria">🖼️</button><input type="file" id="phF" accept="image/jpeg,image/png,image/webp,image/gif" hidden><button class="ghost" id="gfB" title="GIF" style="font-size:13px;font-weight:800">GIF</button><button class="ghost" id="qB" title="Losowe pytanie">🎲</button><button class="ghost" id="emB" title="Emoji">😊</button><button class="action" id="send" title="Wyślij">➤</button></div>
  <div class="emojis hidden">${EMO.map(e=>`<button type="button">${e}</button>`).join('')}</div></div>${o.side?'<aside class="members" id="members"><input class="field" id="memQ" placeholder="Szukaj użytkowników…"><div class="tabs2"><button id="tabOn" class="on" onclick="memTab=\'on\';loadMembers()">● Online</button><button id="tabRec" onclick="memTab=\'rec\';loadMembers()">🕒 Ostatnio aktywni</button></div><div id="memL"></div></aside>':''}</div>`);
  document.querySelectorAll('.emojis button').forEach(b=>b.onclick=()=>{$('inp').value+=b.textContent;$('inp').focus()});
@@ -4113,101 +4113,63 @@ textarea.field{resize:vertical}
 
 </style>
 
-<style id="nx-christmas-chat-decor-v1">
-/* Świąteczne dekoracje tła rozmów — warstwa wizualna, bez zmian logiki czatu */
+
+<style id="nx-christmas-chat-decor-v2">
+.chat .col{position:relative!important;min-width:0}
+.chat .nx-holiday-banner{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(8px,2vw,20px)!important;
+ min-height:76px!important;margin:0!important;padding:9px 14px!important;box-sizing:border-box!important;
+ color:#fff5d8!important;text-align:center!important;position:relative!important;overflow:hidden!important;
+ background:linear-gradient(105deg,#0d493b 0%,#145b4c 38%,#123c53 72%,#0b3040 100%)!important;
+ border-top:1px solid #e8d18c88!important;border-bottom:2px solid #d6b96b!important;
+ box-shadow:0 5px 18px #0005,inset 0 1px #ffffff25!important;
+}
+.chat .nx-holiday-banner:before{
+ content:"";position:absolute;inset:0;pointer-events:none;opacity:.65;
+ background:repeating-linear-gradient(120deg,transparent 0 24px,#ffffff0b 25px 26px,transparent 27px 48px),
+ radial-gradient(circle at 8% 30%,#fff9 0 1px,transparent 2px),
+ radial-gradient(circle at 92% 70%,#fff9 0 1px,transparent 2px);
+}
+.chat .nx-holiday-copy{display:flex;flex-direction:column;gap:4px;position:relative;z-index:1}
+.chat .nx-holiday-copy b{font-size:clamp(12px,2vw,16px);letter-spacing:1.6px;color:#ffe7a7;text-shadow:0 2px 8px #0008}
+.chat .nx-holiday-copy small{font-size:11px;color:#f0f7f2;letter-spacing:.3px}
+.chat .nx-holiday-figure{font-size:clamp(25px,4vw,38px);line-height:1;position:relative;z-index:1;filter:drop-shadow(0 3px 4px #0007)}
 .chat .box#rm,.chat .box#dm{
-  position:relative;
-  isolation:isolate;
-  background-color:#091c27!important;
-  background-image:
-    radial-gradient(circle at 12% 18%,#dceff51a 0 1px,transparent 2px),
-    radial-gradient(circle at 82% 72%,#dceff514 0 1.5px,transparent 2.5px),
-    radial-gradient(ellipse at 50% 100%,#1d66502b,transparent 55%),
-    linear-gradient(145deg,#0b202b,#0c2930 58%,#102b35)!important;
-  background-size:34px 34px,47px 47px,auto,auto!important;
+ position:relative!important;isolation:isolate!important;
+ background-color:#09232c!important;
+ background-image:
+ radial-gradient(circle at 12px 15px,#ffffffa6 0 1px,transparent 2px),
+ radial-gradient(circle at 40px 42px,#d9f3ff88 0 1.4px,transparent 2.5px),
+ radial-gradient(ellipse at 50% 100%,#1a805044,transparent 60%),
+ linear-gradient(145deg,#09242e 0%,#103b40 52%,#102b40 100%)!important;
+ background-size:58px 58px,83px 83px,auto,auto!important;
 }
-.chat .box#rm:before,.chat .box#dm:before{
-  content:"";
-  position:absolute;
-  z-index:0;
-  pointer-events:none;
-  inset:10px;
-  border:1px solid #d9c17b16;
-  border-radius:15px;
+.chat .box#rm:after,.chat .box#dm:after{
+ content:"☃️　　 🎁　　 🎄";position:sticky;display:block;float:right;clear:both;
+ width:100%;height:0;overflow:visible;text-align:right;padding:0 18px 0 0;
+ box-sizing:border-box;pointer-events:none;z-index:0;
+ font-size:clamp(38px,8vw,76px);line-height:1;opacity:.25;
+ filter:drop-shadow(0 4px 8px #0008);transform:translateY(-1.3em);
 }
-.chat .box#rm:after{
-  content:"☃️";
-  position:absolute;
-  z-index:0;
-  pointer-events:none;
-  right:clamp(12px,5vw,58px);
-  bottom:clamp(14px,4vh,42px);
-  font-size:clamp(82px,15vw,158px);
-  line-height:1;
-  opacity:.105;
-  filter:drop-shadow(0 8px 18px #0008);
+.chat .box#dm:after{content:"🎅　　 💝　　 ❄️"}
+.chat .box#rm .msg,.chat .box#dm .msg{position:relative;z-index:1}
+.chat .box#rm .msg.mine .bubble,.chat .box#dm .nx-dm-message.mine .bubble{
+ background:linear-gradient(135deg,#237456,#205c70)!important;border:1px solid #b2e2ad88!important;
+ box-shadow:0 5px 18px #0004,inset 0 1px #ffffff20!important;
 }
-.chat .box#dm:after{
-  content:"🎅";
-  position:absolute;
-  z-index:0;
-  pointer-events:none;
-  right:clamp(12px,5vw,58px);
-  bottom:clamp(14px,4vh,42px);
-  font-size:clamp(82px,15vw,158px);
-  line-height:1;
-  opacity:.105;
-  filter:drop-shadow(0 8px 18px #0008);
+.chat .box#rm .msg:not(.mine):not(.system) .bubble,.chat .box#dm .nx-dm-message:not(.mine) .bubble{
+ background:linear-gradient(135deg,#1b4550,#203b4b)!important;border:1px solid #d8e9e522!important;
+ box-shadow:0 5px 18px #0004,inset 0 1px #ffffff12!important;
 }
-.chat .box#rm>.msg,.chat .box#dm>.msg,
-.chat .box#rm>.loadold,.chat .box#dm>.loadold,
-.chat .box#rm>.empty,.chat .box#dm>.empty{position:relative;z-index:1}
-.chat .box#rm .bubble,.chat .box#dm .bubble{
-  backdrop-filter:blur(7px);
-  box-shadow:0 7px 22px #0003,0 1px 0 #ffffff0a inset;
-}
-.chat .box#rm .msg.mine .bubble{
-  background:linear-gradient(135deg,#246b5cF2,#20556aF2)!important;
-  border-color:#83c9a255!important;
-}
-.chat .box#rm .msg:not(.mine):not(.system) .bubble{
-  background:linear-gradient(135deg,#193b46F2,#17333eF2)!important;
-}
-.chat .box#dm .nx-dm-message.mine .bubble{
-  background:linear-gradient(135deg,#286e5bF2,#245c70F2)!important;
-  border-color:#a6d9bb66!important;
-}
-.chat .box#dm .nx-dm-message:not(.mine) .bubble{
-  background:linear-gradient(135deg,#1c3c49F2,#243746F2)!important;
-  border-color:#b7d9e01c!important;
-}
-.chat .box#rm .nx-dm-day,.chat .box#dm .nx-dm-day{
-  color:#e4d39d;
-}
-.chat .box#rm .nx-dm-day:before,.chat .box#rm .nx-dm-day:after,
-.chat .box#dm .nx-dm-day:before,.chat .box#dm .nx-dm-day:after{
-  background:linear-gradient(90deg,transparent,#d9c17b66,transparent);
-}
-.chat .ch{
-  background-image:linear-gradient(105deg,#16463e,#123744 60%,#173b42),radial-gradient(circle at 95% 0%,#ffffff18,transparent 30%)!important;
-}
-.chat .ch:after{
-  content:"❄  ✦";
-  color:#f0d99e;
-  font-size:12px;
-  letter-spacing:5px;
-  opacity:.78;
-  pointer-events:none;
-  white-space:nowrap;
-}
-@media(max-width:760px){
-  .chat .ch:after{font-size:10px;letter-spacing:2px}
-  .chat .box#rm:after,.chat .box#dm:after{right:12px;bottom:18px;font-size:92px;opacity:.085}
-}
-@media(prefers-reduced-motion:no-preference){
-  .chat .box#rm,.chat .box#dm{scroll-behavior:smooth}
+.chat .ch{background:linear-gradient(100deg,#0e5947,#12485a 65%,#15503e)!important;border-bottom:1px solid #e1c77d!important}
+@media(max-width:600px){
+ .chat .nx-holiday-banner{min-height:64px;padding:7px 8px;gap:8px}
+ .chat .nx-holiday-copy small{font-size:10px}
+ .chat .nx-holiday-figure{font-size:26px}
+ .chat .box#rm:after,.chat .box#dm:after{font-size:38px;padding-right:10px}
 }
 </style>
+
 
 </body>
 </html>
