@@ -1,5 +1,5 @@
 /* NEXORA service worker — safe app-shell caching; never cache private API/auth traffic */
-const NX_CACHE='nexora-shell-v3';
+const NX_CACHE='nexora-shell-v4';
 const NX_SHELL=['/','/manifest.json','/nexora-modern.css','/icon-192.png','/icon-512.png'];
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{
@@ -35,8 +35,8 @@ self.addEventListener('fetch',event=>{
  if(/\.(?:css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname)){
   event.respondWith((async()=>{
    const cache=await caches.open(NX_CACHE),cached=await cache.match(request);
-   const network=fetch(request).then(response=>{if(response&&response.ok)cache.put(request,response.clone());return response;}).catch(()=>null);
-   return cached||await network||new Response('',{status:504});
+   const network=fetch(request,{cache:'no-cache'}).then(response=>{if(response&&response.ok)cache.put(request,response.clone());return response;}).catch(()=>null);
+   return await network||cached||new Response('',{status:504});
   })());
  }
 });
