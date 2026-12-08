@@ -17,12 +17,12 @@ assert.equal(manifest.start_url, '/', 'PWA start_url must remain root');
 assert.equal(manifest.scope, '/', 'PWA scope must remain root');
 assert.ok(manifest.icons?.some(icon => icon.sizes === '192x192'), 'PWA 192px icon missing');
 
-assert.ok(!/<nav\\s+class=["']bottom["']/i.test(html), 'Duplicate bottom navigation must stay removed');
+assert.ok(!/<nav\s+class=["']bottom["']/i.test(html), 'Duplicate bottom navigation must stay removed');
 assert.match(html, /class=["']nx-drawer["']/i, 'Slide-out navigation drawer missing');
 assert.match(html, /class=["']nx-xmas-greeting["']/i, 'Christmas greeting banner missing');
 assert.equal(existsSync('send-push.ts'), false, 'Obsolete root push function source must not return');
 
-const declarations = [...html.matchAll(/(?:async\\s+)?function\\s+([A-Za-z_$][\\w$]*)\\s*\\(/g)].map(([, name]) => name);
+const declarations = [...html.matchAll(/(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(([, name]) => name);
 const duplicates = [...new Set(declarations.filter((name, index) => declarations.indexOf(name) !== index))];
 assert.deepEqual(duplicates, [], 'Duplicate global function declarations: ' + duplicates.join(', '));
 
@@ -31,7 +31,7 @@ for (const table of ['direct_messages', 'private_messages', 'messages', 'notific
 }
 assert.ok(pushFunction.includes('x-push-webhook-secret'), 'Push webhook authentication is missing');
 assert.ok(pushFunction.includes('SUPABASE_SERVICE_ROLE_KEY'), 'Push function must use server-side service role credentials');
-assert.ok(!/Bearer\\s+eyJ[A-Za-z0-9._-]+/.test(pushFunction), 'A service-role JWT must never be hardcoded in source');
+assert.ok(!/Bearer\s+eyJ[A-Za-z0-9._-]+/.test(pushFunction), 'A service-role JWT must never be hardcoded in source');
 
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 let checked = 0;
