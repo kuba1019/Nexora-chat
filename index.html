@@ -2325,6 +2325,96 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
  .portal-hero-full .portal-benefits{gap:8px 11px!important}
 }
 </style>
+
+<style id="nx-mobile-room-fix-v4">
+/* NEXORA mobile room: real viewport, unobstructed composer and readable empty state */
+.empty{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;min-height:142px!important;margin:12px 2px!important;padding:24px 18px!important;
+ text-align:center!important;color:#c9c1df!important;
+ background:linear-gradient(145deg,#211832 0%,#171321 100%)!important;
+ border:1px solid rgba(185,143,255,.28)!important;border-radius:20px!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+.empty strong{
+ display:block!important;margin:0!important;color:#fff!important;font-size:19px!important;
+ font-weight:800!important;letter-spacing:-.35px!important;line-height:1.25!important;
+}
+.empty strong:before{
+ content:"✦";display:grid;place-items:center;width:38px;height:38px;margin:0 auto 10px;
+ border-radius:13px;color:#e6caff;font-size:19px;
+ background:linear-gradient(135deg,#9b6cff55,#e16cff38);
+ border:1px solid #c49bff55;
+}
+.empty:not(strong){line-height:1.5!important;font-size:13px!important}
+@media(max-width:760px){
+ html,body{width:100%!important;min-height:100%!important;height:100%!important;overflow:hidden!important}
+ body{min-height:100dvh!important;overscroll-behavior:none!important}
+ .app{
+  display:block!important;width:100%!important;height:100dvh!important;min-height:0!important;
+  padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+ }
+ .nx-mobile-brand{
+  position:fixed!important;top:env(safe-area-inset-top,0px)!important;left:0!important;right:0!important;
+  height:58px!important;min-height:58px!important;z-index:10050!important;
+ }
+ .main{
+  display:flex!important;flex-direction:column!important;width:100%!important;
+  height:100%!important;min-height:0!important;max-height:100%!important;
+  padding-top:0!important;margin:0!important;overflow:hidden!important;
+ }
+ .head{flex:0 0 auto!important;position:relative!important;top:auto!important}
+ .content{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:hidden!important;padding:8px 9px 5px!important;
+ }
+ .content>.chat{display:flex!important;flex:1 1 0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+ .chat>.col{display:flex!important;flex:1 1 0!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;padding:0!important}
+ .chat .ch{flex:0 0 auto!important;min-height:48px!important;gap:5px!important;padding:6px 7px!important}
+ .chat .ch .ct{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:14px!important}
+ .chat .box{
+  display:block!important;flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;
+  padding:12px 10px 16px!important;border-radius:0 0 14px 14px!important;
+ }
+ .chat .typing{flex:0 0 18px!important}
+ .chat .replybar{flex:0 0 auto!important}
+ .chat .compose{
+  position:relative!important;z-index:6!important;display:flex!important;flex:0 0 auto!important;
+  width:100%!important;gap:5px!important;margin:0!important;
+  padding:8px 7px 9px!important;
+  background:linear-gradient(180deg,#171220,#100d17)!important;
+  border-top:1px solid #ffffff18!important;box-shadow:0 -5px 18px #0004!important;
+ }
+ .chat .compose textarea.field{
+  min-width:0!important;min-height:46px!important;max-height:112px!important;
+  padding:11px 12px!important;font-size:16px!important;line-height:1.35!important;
+  border-radius:15px!important;
+ }
+ .chat .compose .ghost,.chat .compose .action{
+  flex:0 0 40px!important;width:40px!important;min-width:40px!important;
+  min-height:44px!important;height:44px!important;padding:5px!important;
+  border-radius:13px!important;
+ }
+ .bottom{
+  position:fixed!important;left:0!important;right:0!important;
+  bottom:env(safe-area-inset-bottom,0px)!important;z-index:10020!important;
+  height:64px!important;min-height:64px!important;max-height:64px!important;
+  padding:5px 5px 4px!important;margin:0!important;border-radius:0!important;
+  display:flex!important;align-items:stretch!important;
+ }
+ .bottom .nav{min-width:0!important;flex:1 1 0!important;padding:4px 2px!important}
+}
+@media(max-width:390px){
+ .chat .compose{gap:4px!important;padding-left:5px!important;padding-right:5px!important}
+ .chat .compose .ghost,.chat .compose .action{flex-basis:36px!important;width:36px!important;min-width:36px!important}
+ .chat .compose textarea.field{padding:10px!important}
+ .chat .ch .ghost{padding:5px 7px!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
