@@ -2,7 +2,7 @@
 <html lang="pl"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b070b">
+<meta name="theme-color" content="#30245f">
 <meta name="description" content="NEXORA — darmowy czat 18+ bez rejestracji. Główny czat, pokoje, prywatne wiadomości ze zdjęciami i losowe rozmowy.">
 <meta property="og:type" content="website"><meta property="og:title" content="NEXORA — darmowy czat 18+"><meta property="og:description" content="Wejdź jako gość, bez rejestracji. Główny czat, pokoje, prywatne wiadomości ze zdjęciami i losowe rozmowy."><meta property="og:image" content="https://nexora-chat-wous.onrender.com/og.png"><meta property="og:url" content="https://nexora-chat-wous.onrender.com/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
@@ -2193,11 +2193,46 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
  .portal-info-card{padding:13px!important}
 }
 </style>
+
+<style id="nx-brand-identity-v1">
+/* NEXORA — spójna identyfikacja marki */
+:root{--nx-brand-ink:#251b45;--nx-brand-violet:#7654dc;--nx-brand-pink:#df4386;--nx-brand-cyan:#54c9c4;--nx-brand-gradient:linear-gradient(128deg,#7654dc 0%,#b14ec2 48%,#ed6b91 100%)}
+.nx-rail-brand{display:flex;align-items:center;gap:11px;min-height:62px;margin:0 0 23px 4px;padding:4px 5px}
+.nx-rail-brand .logo,.nx-drawer-head .logo,.modal .logo{position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;margin:0!important;overflow:hidden;border:1px solid #ffffff80!important;border-radius:16px!important;background:var(--nx-brand-gradient)!important;color:#fff!important;font-family:Inter,system-ui,sans-serif!important;font-size:26px!important;font-weight:950!important;letter-spacing:-2px!important;box-shadow:0 8px 22px #7654dc45, inset 0 1px 0 #ffffff66!important;text-shadow:0 2px 5px #34205b55}
+.nx-rail-brand .logo:before,.nx-drawer-head .logo:before,.modal .logo:before{content:"";position:absolute;z-index:-1;width:34px;height:34px;border:1px solid #ffffff65;border-radius:11px;transform:rotate(45deg);background:linear-gradient(135deg,#ffffff22,transparent)}
+.nx-rail-brand .logo:after,.nx-drawer-head .logo:after,.modal .logo:after{content:"";position:absolute;right:7px;top:7px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+.nx-rail-brand-copy,.nx-drawer-brand-copy{display:flex;min-width:0;flex-direction:column;gap:4px}
+.nx-rail-brand-copy strong,.nx-drawer-brand-copy strong{font-size:19px;line-height:1;font-weight:950;letter-spacing:.13em;color:#292044}
+.nx-rail-brand-copy span{font-size:8px;line-height:1.2;font-weight:850;letter-spacing:1.05px;color:#9290a5;white-space:nowrap}
+.nx-drawer-head .nx-drawer-brand-copy strong{font-size:20px;letter-spacing:.15em;color:#fff}
+.nx-drawer-head .nx-drawer-brand-copy .sub{margin-top:3px;color:#eee7ff;font-size:11px;letter-spacing:.015em}
+.portal-brand-title{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:0!important;max-width:100%;font-size:clamp(48px,7vw,86px)!important;line-height:.92!important;letter-spacing:-.075em!important;font-weight:950!important}
+.portal-brand-title .nx-wordmark{position:relative;display:inline-block;padding:0 0 13px;background:linear-gradient(100deg,#fff 0%,#f8d7f0 45%,#ffc3d5 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;letter-spacing:-.065em!important}
+.portal-brand-title .nx-wordmark:after{content:"";position:absolute;left:2px;bottom:0;width:clamp(72px,12vw,132px);height:4px;border-radius:8px;background:linear-gradient(90deg,#d9b8ff,#ff9cbd,#ffc78e);box-shadow:0 0 18px #ee9bc866}
+.portal-brand-title .nx-brand-tagline{margin-top:13px!important;font-size:clamp(18px,2.4vw,27px)!important;line-height:1.2!important;letter-spacing:-.025em!important;font-weight:760!important;color:#ffe0ed!important}
+.portal-hero-copy>p{max-width:570px!important;font-size:clamp(14px,1.3vw,16px)!important;line-height:1.75!important;color:#f5efff!important}
+.portal-kicker{display:inline-flex!important;align-items:center!important;gap:9px!important;padding:8px 12px!important;border:1px solid #ffffff2c!important;border-radius:999px!important;background:#ffffff12!important;backdrop-filter:blur(10px)!important;font-size:9px!important;font-weight:850!important;letter-spacing:1.4px!important}
+.portal-cta-row{gap:10px!important}
+.portal-primary{border:1px solid #ffffff55!important;background:linear-gradient(110deg,#fff,#f8eaff)!important;color:#493276!important;box-shadow:0 10px 28px #100a293d!important;font-weight:850!important}
+.portal-primary:hover{transform:translateY(-2px);box-shadow:0 14px 32px #100a294d!important}
+.portal-guest,.portal-share{border:1px solid #ffffff55!important;background:#ffffff14!important;color:#fff!important;backdrop-filter:blur(10px)!important}
+.portal-benefits{gap:8px!important}
+.portal-benefits span{padding:8px 11px!important;border:1px solid #ffffff25!important;border-radius:999px!important;background:#ffffff10!important;color:#fff!important;font-size:10px!important}
+.nx-drawer-head .logo{box-shadow:0 8px 24px #21134255,inset 0 1px 0 #ffffff66!important}
+@media(max-width:760px){
+ .nx-rail-brand{display:none!important}
+ .portal-brand-title{font-size:clamp(45px,13vw,64px)!important;letter-spacing:-.07em!important}
+ .portal-brand-title .nx-brand-tagline{font-size:20px!important}
+ .portal-hero-copy>p{font-size:14px!important;line-height:1.65!important}
+}
+@media(prefers-reduced-motion:no-preference){.nx-rail-brand .logo,.nx-drawer-head .logo{transition:transform .22s ease,box-shadow .22s ease}.nx-rail-brand:hover .logo{transform:translateY(-2px) rotate(-3deg);box-shadow:0 12px 28px #7654dc55,inset 0 1px 0 #ffffff66!important}}
+</style>
+
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
-<nav class="rail"><div class="logo">N</div>
+<nav class="rail"><div class="nx-rail-brand" aria-label="NEXORA"><div class="logo" aria-hidden="true">N</div><div class="nx-rail-brand-copy"><strong>NEXORA</strong><span>POZNAWAJ · ROZMAWIAJ</span></div></div>
 <button class="nav" data-v="rooms"><b>💬</b>Czaty</button>
 <button class="nav on" data-v="feed"><b>⌂</b>Strona główna</button>
 <button class="nav" data-v="private"><b>✉️</b>Prywatne<span class="badge hidden dmB"></span></button>
@@ -2219,7 +2254,7 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 </nav>
 <div class="nx-drawer-backdrop" id="nxDrawerBackdrop" aria-hidden="true"></div>
 <aside class="nx-drawer" id="nxDrawer" aria-label="Menu NEXORA" aria-hidden="true">
- <div class="nx-drawer-head"><div class="row"><div class="logo">N</div><div><strong>NEXORA</strong><div class="sub">Menu społeczności</div></div></div><button class="ghost" id="nxMenuClose" type="button" aria-label="Zamknij menu">✕</button></div>
+ <div class="nx-drawer-head"><div class="row"><div class="logo" aria-hidden="true">N</div><div class="nx-drawer-brand-copy"><strong>NEXORA</strong><div class="sub">Twoja przestrzeń do rozmów</div></div></div><button class="ghost" id="nxMenuClose" type="button" aria-label="Zamknij menu">✕</button></div>
  <div class="nx-drawer-section">NAWIGACJA</div>
  <button class="nx-drawer-link" data-v="rooms"><b>💬</b><span><strong>Czaty</strong><small>Główny czat i pokoje tematyczne</small></span></button>
  <button class="nx-drawer-link" data-v="explore"><b>⌕</b><span><strong>Odkrywaj</strong><small>Profile, zdjęcia i filmy</small></span></button><button class="nx-drawer-link" data-v="reels"><b>▶</b><span><strong>Rolki</strong><small>Krótkie filmy społeczności</small></span></button><button class="nx-drawer-link on" data-v="feed"><b>⌂</b><span><strong>Strona główna</strong><small>Wpisy i aktywność społeczności</small></span></button>
@@ -2629,7 +2664,7 @@ async function renderRooms(){
    </div>
    <div class="portal-hero-copy">
      <div class="portal-kicker"><span class="portal-live-dot"></span> POLSKI CZAT • TYLKO DLA DOROSŁYCH</div>
-     <h1 class="portal-brand-title">NEXORA<span>Rozmowy zaczynają się tutaj.</span></h1>
+     <h1 class="portal-brand-title"><span class="nx-wordmark">NEXORA</span><span class="nx-brand-tagline">Łączy nas rozmowa.</span></h1>
      <p>Wejdź do świata rozmów na żywo, poznawaj nowych ludzi i wybieraj pokoje dopasowane do Twojego nastroju. Bez zbędnych formalności.</p>
      <div class="portal-cta-row"><button class="action portal-primary" id="goMain">Wejdź na czat <span>→</span></button> ${me?'':'<button class="ghost portal-guest" id="goGuest">Wejdź jako gość</button>'} <button class="ghost portal-share" id="goShare">Udostępnij</button></div>
      <div class="portal-benefits"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
