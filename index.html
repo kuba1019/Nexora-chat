@@ -3208,7 +3208,7 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
 (()=>{
  const open=document.getElementById('nxMenuOpen'),bottomOpen=document.getElementById('nxBottomMenuOpen'),close=document.getElementById('nxMenuClose'),back=document.getElementById('nxDrawerBackdrop'),drawer=document.getElementById('nxDrawer');
  if(!drawer||!back)return;
- const show=()=>{document.body.classList.add('nx-menu-open');drawer.setAttribute('aria-hidden','false');back.setAttribute('aria-hidden','false');if(open)open.setAttribute('aria-expanded','true');close?.focus()};
+ const show=()=>{document.body.classList.add('nx-menu-open');drawer.setAttribute('aria-hidden','false');back.setAttribute('aria-hidden','false');if(open)open.setAttribute('aria-expanded','true');if(typeof renderMeBar==='function')renderMeBar().catch(e=>console.warn('Nie udało się odświeżyć paska konta:',e));close?.focus()};
  const hide=()=>{document.body.classList.remove('nx-menu-open');drawer.setAttribute('aria-hidden','true');back.setAttribute('aria-hidden','true');if(open)open.setAttribute('aria-expanded','false')};
  open?.addEventListener('click',show);bottomOpen?.addEventListener('click',show);close?.addEventListener('click',hide);back.addEventListener('click',hide);
  drawer.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{if(typeof setView==='function')setView(b.dataset.v);hide()}));
@@ -3430,8 +3430,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 
 
-<style id="nx-hide-empty-profile-bar-v1">
-/* Nie pokazuj pustego kontenera profilu na dole wysuwanego menu. */
-.nx-drawer #nxMe:empty{display:none!important}
-.nx-drawer #nxMe:not(:empty){min-height:64px}
+<style id="nx-restore-profile-bar-v2">
+/* Dolny pasek konta pozostaje widoczny i zachowuje swój układ. */
+.nx-drawer #nxMe{display:flex!important;min-height:64px;flex:0 0 auto}
 </style>
