@@ -60,4 +60,13 @@ assert.ok(sw.includes('return await network||cached'), 'Cached static assets mus
 assert.ok(sw.includes("await cache.put('/',response.clone())"), 'Navigation cache writes must finish before the response is returned');
 assert.ok(sw.includes('await cache.put(request,response.clone())'), 'Static asset cache writes must finish before the response is returned');
 assert.ok(sw.includes("url.pathname.startsWith('/auth/')"), 'Service worker must not cache auth endpoints');
+
+const visualFix = html.match(/<style id="nx-visual-audit-fix-v8">([\\s\\S]*?)<\\/style>/);
+assert.ok(visualFix, 'Visual audit fix stylesheet missing');
+assert.match(visualFix[1], /body:after\\s*\\{[^}]*z-index:0!important/i, 'Snow must remain behind the app');
+assert.match(visualFix[1], /\\.nx-mobile-brand\\{display:none!important\\}/, 'Mobile brand must be hidden by default');
+assert.match(visualFix[1], /@media\\(max-width:760px\\)\\{\\.main>\\.nx-mobile-brand\\{display:flex!important\\}\\}/, 'Mobile brand must only display on mobile');
+assert.match(visualFix[1], /#vc \\.portal-room:after/, 'Christmas decorations must target actual room cards');
+assert.match(visualFix[1], /\\.chat \\.ch:after\\{content:none!important;display:none!important\\}/, 'Chat header pseudo-element must not disrupt header layout');
+
 console.log('NEXORA smoke checks passed: HTML structure, PWA manifest, ' + checked + ' inline scripts, service worker syntax and CSS braces.');
