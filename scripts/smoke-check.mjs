@@ -61,12 +61,14 @@ assert.ok(sw.includes("await cache.put('/',response.clone())"), 'Navigation cach
 assert.ok(sw.includes('await cache.put(request,response.clone())'), 'Static asset cache writes must finish before the response is returned');
 assert.ok(sw.includes("url.pathname.startsWith('/auth/')"), 'Service worker must not cache auth endpoints');
 
-const visualFix = html.match(/<style id="nx-visual-audit-fix-v8">([\\s\\S]*?)<\\/style>/);
+const visualFixStart = html.indexOf('<style id="nx-visual-audit-fix-v8">');
+const visualFixEnd = html.indexOf('</style>', visualFixStart);
+const visualFix = visualFixStart >= 0 && visualFixEnd > visualFixStart ? html.slice(visualFixStart, visualFixEnd) : '';
 assert.ok(visualFix, 'Visual audit fix stylesheet missing');
-assert.match(visualFix[1], /body:after\\s*\\{[^}]*z-index:0!important/i, 'Snow must remain behind the app');
-assert.match(visualFix[1], /\\.nx-mobile-brand\\{display:none!important\\}/, 'Mobile brand must be hidden by default');
-assert.match(visualFix[1], /@media\\(max-width:760px\\)\\{\\.main>\\.nx-mobile-brand\\{display:flex!important\\}\\}/, 'Mobile brand must only display on mobile');
-assert.match(visualFix[1], /#vc \\.portal-room:after/, 'Christmas decorations must target actual room cards');
-assert.match(visualFix[1], /\\.chat \\.ch:after\\{content:none!important;display:none!important\\}/, 'Chat header pseudo-element must not disrupt header layout');
+assert.ok(visualFix.includes('body:after{z-index:0!important;opacity:.22!important}'), 'Snow must remain behind the app');
+assert.ok(visualFix.includes('.nx-mobile-brand{display:none!important}'), 'Mobile brand must be hidden by default');
+assert.ok(visualFix.includes('@media(max-width:760px){.main>.nx-mobile-brand{display:flex!important}}'), 'Mobile brand must only display on mobile');
+assert.ok(visualFix.includes('#vc .portal-room:after'), 'Christmas decorations must target actual room cards');
+assert.ok(visualFix.includes('.chat .ch:after{content:none!important;display:none!important}'), 'Chat header pseudo-element must not disrupt header layout');
 
 console.log('NEXORA smoke checks passed: HTML structure, PWA manifest, ' + checked + ' inline scripts, service worker syntax and CSS braces.');
