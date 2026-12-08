@@ -1559,6 +1559,9 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
  body.fs .bottom{display:none!important}
 }
 
+/* NEXORA GUEST ACCESS RULES v1 */
+body.nx-guest #nxStoriesBar{display:none!important}
+.nx-guest-note{margin:12px 0;padding:12px 14px;border:1px solid rgba(220,70,145,.28);border-radius:14px;background:linear-gradient(120deg,rgba(160,45,110,.12),rgba(70,80,170,.12));font-size:13px}
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -1699,7 +1702,7 @@ function startLiveUpdates(){
   .subscribe();
 }
 async function afterLogin(){
- $('loginBtn').textContent='Wyloguj';
+ $('loginBtn').textContent=me.is_anonymous?'Gość · Załóż konto':'Wyloguj';document.body.classList.toggle('nx-guest',!!me.is_anonymous);
  const {data}=await db.from('user_blocks').select('blocked_id').eq('blocker_id',me.id);blocked=(data||[]).map(x=>x.blocked_id);
  const mp=await getProfile(me.id,true);if(mp?.banned){toast('To konto zostało zablokowane.');await db.auth.signOut();me=null;$('loginBtn').textContent='Zaloguj';if(liveCh){db.removeChannel(liveCh);liveCh=null}return}
  if(mp&&mp.age_confirmed!==true){$('gate').classList.add('show');return}
@@ -1711,7 +1714,7 @@ async function afterLogin(){
  }catch(e){console.warn('NEXORA: komunikat wejścia pominięty:',e?.message||e)}
  const [a,m]=await Promise.all([db.rpc('is_admin'),db.rpc('is_mod')]);isA=!!a.data;isM=!!m.data;
  document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('hidden',!(isA||isM)));
- clearInterval(btm);clearInterval(beat);startLiveUpdates();btm=setInterval(()=>{if(!document.hidden){badges();stats()}},20000);nxLoadStories();
+ clearInterval(btm);clearInterval(beat);startLiveUpdates();btm=setInterval(()=>{if(!document.hidden){badges();stats()}},20000);if(me.is_anonymous){const sb=$('nxStoriesBar');if(sb)sb.style.display='none'}else nxLoadStories();
  const ping=()=>{if(cache[me.id]?.p?.show_online===false)return;db.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',me.id).then(()=>{})};ping();beat=setInterval(()=>{if(!document.hidden)ping()},120000);badges();stats();if(!me.is_anonymous){checkDevice();if(cache[me.id]?.p?.is_guest)db.rpc('upgrade_guest')}initCallSignals()}
 $('guestBtn').onclick=async()=>{
  if(!nxAgeAccepted)return toast('Najpierw potwierdź ukończenie 18 lat.');
@@ -1730,7 +1733,7 @@ $('aSub').onclick=async()=>{const email=$('email').value.trim(),pw=$('password')
    else toast('Wysłaliśmy link potwierdzający na e-mail.')}
   else{const {data,error}=await db.auth.signInWithPassword({email,password:pw});if(error)throw error;me=data.user;await ensureProfile();$('authM').classList.remove('show');await afterLogin();openMain()}
  }catch(e){toast(e.message||'Błąd.')}finally{$('aSub').disabled=false}};
-$('loginBtn').onclick=async()=>{if(me){closeMiniDM();if(liveCh){db.removeChannel(liveCh);liveCh=null}await stopRandom();if(callChannel){db.removeChannel(callChannel);callChannel=null}callReset();await db.auth.signOut();me=null;clearInterval(btm);clearInterval(beat);blocked=[];$('loginBtn').textContent='Zaloguj';document.querySelectorAll('.adm').forEach(e=>e.classList.add('hidden'));setView('rooms')}else openAuth('login')};
+$('loginBtn').onclick=async()=>{if(me?.is_anonymous){openAuth('register');return}if(me){closeMiniDM();if(liveCh){db.removeChannel(liveCh);liveCh=null}await stopRandom();if(callChannel){db.removeChannel(callChannel);callChannel=null}callReset();await db.auth.signOut();me=null;clearInterval(btm);clearInterval(beat);blocked=[];$('loginBtn').textContent='Zaloguj';document.querySelectorAll('.adm').forEach(e=>e.classList.add('hidden'));setView('rooms')}else openAuth('login')};
 $('sw').onclick=e=>{e.preventDefault();authMode(reg?'login':'register')};
 $('fg').onclick=async e=>{e.preventDefault();const em=$('email').value.trim();if(!em)return toast('Wpisz najpierw e-mail.');const {error}=await db.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});toast(error?error.message:'Wysłano link do zmiany hasła.')};
 $('password').onkeydown=e=>{if(e.key==='Enter')$('aSub').click()};
@@ -1999,7 +2002,7 @@ async function openProfile(id){const p=await getProfile(id,true);if(!p)return to
  <div class="panel nx-public-about" style="margin-top:12px"><h3>O mnie</h3><p style="white-space:pre-wrap;margin:0">${esc(p.bio||'Brak opisu.')}</p>${p.interests?`<div style="margin-top:10px"><b>Zainteresowania:</b>${tagChips(p.interests)}</div>`:''}${p.location?'<p>📍 '+esc(p.location)+'</p>':''}<small class="muted">Dołączył: ${p.joined_at?new Date(p.joined_at).toLocaleDateString('pl-PL'):'—'}</small></div>
  <div class="panel" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">📷 Galeria zdjęć (${galleryLocked?'🔒':photos.length})</h3>${mine?'<label class="action" for="galleryUpload" style="cursor:pointer">＋ Dodaj zdjęcie</label><input id="galleryUpload" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onchange="uploadGalleryPhoto(event)">':''}</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:12px">${galleryCards}</div></div>
  <section class="nx-profile-publications nx-public-posts"><div class="nx-profile-section-head"><h3>Publikacje</h3><span class="muted">Ostatnie wpisy</span></div><div class="nx-profile-post-grid">${publicationCards}</div></section>
- ${mine?'':`<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="action" onclick="openDM('${id}')">✉ Napisz</button><button class="feed-follow ${followingMe.data?'on':''}" onclick="toggleFeedFollow('${id}');openProfile('${id}')">${followingMe.data?'✓ Obserwujesz':'＋ Obserwuj'}</button>${relationship.data?.status==='accepted'?`<button class="ghost" onclick="removeFriend('${id}')">✓ Znajomi · Usuń</button>`:relationship.data?.status==='pending'&&relationship.data.requester_id===me.id?`<button class="ghost" onclick="cancelFriend('${relationship.data.id}')">Zaproszenie wysłane · Anuluj</button>`:relationship.data?.status==='pending'?`<button class="ghost" onclick="friendReq('${id}')">Akceptuj zaproszenie</button>`:`<button class="ghost" onclick="friendReq('${id}')">＋ Dodaj do znajomych</button>`}<button class="ghost" onclick="kiss('${id}')">💋 Buziak</button><button class="danger" onclick="blockUser('${id}')">Zablokuj</button><button class="ghost" onclick="reportUser('${id}')">⚑ Zgłoś</button>${isA||isM?`<button class="ghost" onclick="muteUser('${id}')">🔇 Wycisz</button>`:''}${isA?`<button class="danger" onclick="banUser('${id}',${!p.banned})">${p.banned?'Odbanuj':'Zbanuj'}</button>`:''}</div>`}`)}
+ ${mine?'':me?.is_anonymous?'<div class="notice" style="margin-top:14px">Załóż konto, aby nawiązywać kontakty i wysyłać prywatne wiadomości. <button class="action" onclick="openAuth(\'register\')">Utwórz konto</button></div>':`<div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="action" onclick="openDM('${id}')">✉ Napisz</button><button class="feed-follow ${followingMe.data?'on':''}" onclick="toggleFeedFollow('${id}');openProfile('${id}')">${followingMe.data?'✓ Obserwujesz':'＋ Obserwuj'}</button>${relationship.data?.status==='accepted'?`<button class="ghost" onclick="removeFriend('${id}')">✓ Znajomi · Usuń</button>`:relationship.data?.status==='pending'&&relationship.data.requester_id===me.id?`<button class="ghost" onclick="cancelFriend('${relationship.data.id}')">Zaproszenie wysłane · Anuluj</button>`:relationship.data?.status==='pending'?`<button class="ghost" onclick="friendReq('${id}')">Akceptuj zaproszenie</button>`:`<button class="ghost" onclick="friendReq('${id}')">＋ Dodaj do znajomych</button>`}<button class="ghost" onclick="kiss('${id}')">💋 Buziak</button><button class="danger" onclick="blockUser('${id}')">Zablokuj</button><button class="ghost" onclick="reportUser('${id}')">⚑ Zgłoś</button>${isA||isM?`<button class="ghost" onclick="muteUser('${id}')">🔇 Wycisz</button>`:''}${isA?`<button class="danger" onclick="banUser('${id}',${!p.banned})">${p.banned?'Odbanuj':'Zbanuj'}</button>`:''}</div>`}`)}
 async function compressGalleryImage(file){
  const bitmap=await createImageBitmap(file);let w=bitmap.width,h=bitmap.height;const maxSide=1400,scale=Math.min(1,maxSide/Math.max(w,h));w=Math.round(w*scale);h=Math.round(h*scale);
  const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bitmap,0,0,w,h);bitmap.close?.();
@@ -2822,7 +2825,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')document.getElementById('nxCommandBackdrop')?.remove();
 });
 
-function setView(v){if(!T[v])v='rooms';view=v;roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
+function setView(v){if(me?.is_anonymous&&v!=='rooms'){toast('Ta funkcja jest dostępna po założeniu konta. Możesz nadal korzystać z czatu i przeglądać profile.');openAuth('register');return}if(!T[v])v='rooms';roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
  ({explore:renderExplore,reels:renderReels,rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
