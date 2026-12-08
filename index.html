@@ -2613,8 +2613,8 @@ body.nx-menu-open .nx-drawer{box-shadow:24px 0 80px rgba(16,22,42,.22)!important
 <aside class="nx-drawer" id="nxDrawer" aria-label="Menu NEXORA" aria-hidden="true">
  <div class="nx-drawer-head"><div class="row"><div class="logo" aria-hidden="true">N</div><div class="nx-drawer-brand-copy"><strong>NEXORA</strong><div class="sub">Twoja przestrzeń do rozmów</div></div></div><button class="ghost" id="nxMenuClose" type="button" aria-label="Zamknij menu">✕</button></div>
  <div class="nx-drawer-section">NAWIGACJA</div>
- <button class="nx-drawer-link" data-v="rooms"><b>🏠</b><span><strong>Start</strong><small>Strona startowa i pokoje tematyczne</small></span></button>
- <button class="nx-drawer-link" data-v="explore"><b>⌕</b><span><strong>Odkrywaj</strong><small>Profile, zdjęcia i filmy</small></span></button><button class="nx-drawer-link" data-v="reels"><b>▶</b><span><strong>Rolki</strong><small>Krótkie filmy społeczności</small></span></button><button class="nx-drawer-link on" data-v="feed"><b>⌂</b><span><strong>Strona główna</strong><small>Wpisy i aktywność społeczności</small></span></button>
+ <button class="nx-drawer-link on" data-v="rooms"><b>🏠</b><span><strong>Start</strong><small>Strona startowa i pokoje tematyczne</small></span></button>
+ <button class="nx-drawer-link" data-v="explore"><b>⌕</b><span><strong>Odkrywaj</strong><small>Profile, zdjęcia i filmy</small></span></button><button class="nx-drawer-link" data-v="reels"><b>▶</b><span><strong>Rolki</strong><small>Krótkie filmy społeczności</small></span></button><button class="nx-drawer-link" data-v="feed"><b>⌂</b><span><strong>Aktualności</strong><small>Wpisy i aktywność społeczności</small></span></button>
  <button class="nx-drawer-link" data-v="private"><b>✉️</b><span><strong>Prywatne wiadomości</strong><small>Twoje rozmowy</small></span></button>
  <button class="nx-drawer-link" data-v="random"><b>🎲</b><span><strong>Losowe rozmowy</strong><small>Poznaj nowe osoby</small></span></button>
  <button class="nx-drawer-link" data-v="friends"><b>👥</b><span><strong>Znajomi</strong><small>Kontakty i zaproszenia</small></span></button>
@@ -5300,6 +5300,56 @@ body:before{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;o
  .nx-home-welcome-actions .nx-home-cta-primary:after,.nx-home-welcome-actions .nx-home-cta-secondary:after,.nx-home-welcome-actions .nx-home-cta-share:after{right:6px;top:3px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){.rail .nav,.bottom .nav,.nx-drawer-link{transition:none!important}}
+</style>
+
+
+<style id="nx-christmas-drawer-fix-v1">
+/* Menu boczne: spójny świąteczny wygląd, poprawny aktywny Start i czytelny układ */
+.nx-drawer{
+ width:min(390px,92vw)!important;
+ padding:0 14px calc(22px + env(safe-area-inset-bottom))!important;
+ background:linear-gradient(180deg,#fbfefb 0%,#f5faf7 58%,#fffaf1 100%)!important;
+ color:#294638!important;border:1px solid #dcebe1!important;
+ box-shadow:18px 0 55px #183d2c30!important;
+}
+.nx-drawer-head{
+ position:sticky!important;top:0!important;z-index:5!important;
+ margin:0 -14px 10px!important;padding:18px 16px!important;
+ background:linear-gradient(115deg,#1d704e 0%,#2d8a60 58%,#b58a43 150%)!important;
+ border:0!important;border-bottom:3px solid #e1bd70!important;color:#fff!important;
+}
+.nx-drawer-head .logo{background:linear-gradient(140deg,#e6bd67,#fff0c4)!important;color:#246246!important;border:1px solid #fff4d5!important;box-shadow:0 5px 16px #103d2c55!important}
+.nx-drawer-head .nx-drawer-brand-copy strong{color:#fff!important}
+.nx-drawer-head .nx-drawer-brand-copy .sub{color:#e4f4e9!important}
+.nx-drawer-head #nxMenuClose{background:#ffffff20!important;border:1px solid #ffffff55!important;color:#fff!important}
+.nx-drawer-section{padding:15px 8px 6px!important;color:#668b72!important;font-size:9px!important;letter-spacing:1.4px!important}
+.nx-drawer-link{
+ position:relative!important;display:flex!important;align-items:center!important;
+ min-height:53px!important;margin:3px 0!important;padding:7px 10px!important;
+ border:1px solid #e5eee7!important;border-radius:13px!important;
+ background:#ffffffd9!important;color:#365443!important;
+ box-shadow:0 2px 7px #31513c08!important;overflow:hidden!important;
+}
+.nx-drawer-link>b{background:linear-gradient(145deg,#edf7ef,#fff5e5)!important;color:#39805b!important}
+.nx-drawer-link strong{color:#365443!important;font-size:12px!important}
+.nx-drawer-link small{color:#829488!important}
+.nx-drawer-link.on{
+ background:linear-gradient(110deg,#e8f6ec,#fff8e9)!important;
+ border-color:#bcdcc8!important;color:#216b49!important;
+ box-shadow:inset 3px 0 #2b966b,0 4px 12px #2b966b12!important;
+}
+.nx-drawer-link.on>b{background:linear-gradient(145deg,#2b966b,#1e704e)!important;color:#fff!important}
+.nx-drawer-link[data-v="rooms"]:after{content:"🎅"!important;position:absolute!important;right:9px!important;top:5px!important;font-size:14px!important;line-height:1!important;pointer-events:none!important}
+.nx-drawer-link:hover{background:#f0f8f1!important;border-color:#cfe4d5!important;transform:translateX(1px)!important}
+.nx-drawer-foot{margin:14px 0 8px!important;padding:14px 8px 8px!important;border-top:1px solid #dce9df!important;color:#789080!important}
+.nx-drawer .nx-me{border:1px solid #dfebe2!important;background:#fff!important;border-radius:14px!important}
+.nx-drawer-backdrop{background:rgba(20,42,30,.38)!important;backdrop-filter:blur(3px)!important}
+body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
+@media(max-width:600px){
+ .nx-drawer{width:min(370px,90vw)!important;padding:0 12px calc(18px + env(safe-area-inset-bottom))!important}
+ .nx-drawer-head{margin:0 -12px 8px!important;padding:16px 13px!important}
+ .nx-drawer-link{min-height:50px!important;padding:6px 9px!important}
+}
 </style>
 
 </body></html>
