@@ -2038,6 +2038,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 </style>
 
+
+<style id="nx-visual-audit-fix-v8">
+/* Poprawki po audycie: śnieg za interfejsem, logo tylko na telefonie, ozdoby na faktycznych kartach pokoi. */
+body:after{z-index:0!important;opacity:.22!important}
+.app{position:relative!important;z-index:1!important}
+.main>.head{position:relative!important}
+.nx-mobile-brand{display:none!important}
+@media(max-width:760px){.main>.nx-mobile-brand{display:flex!important}}
+#vc .room:after{content:none!important;display:none!important}
+#vc .portal-room{position:relative!important;padding-right:42px!important}
+#vc .portal-room:after{
+ content:"❄️"!important;position:absolute!important;right:11px!important;top:8px!important;
+ display:block!important;font-size:17px!important;line-height:1!important;
+ opacity:1!important;pointer-events:none!important
+}
+#vc .portal-room:nth-of-type(3n):after{content:"🎄"!important}
+#vc .portal-room:nth-of-type(3n + 1):after{content:"🎁"!important}
+#vc .portal-room:nth-of-type(3n + 2):after{content:"⛄"!important}
+.chat .ch:after{content:none!important;display:none!important}
+.chat .box#rm:after,.chat .box#dm:after{content:none!important;display:none!important}
+.nx-drawer-head{position:relative!important;padding-bottom:38px!important}
+.nx-drawer-head:after{
+ position:absolute!important;left:8px!important;right:8px!important;bottom:5px!important;
+ display:block!important;padding:0!important;line-height:1!important;
+ text-align:center!important;pointer-events:none!important
+}
+@media(prefers-reduced-motion:reduce){body:after{animation:none!important}}
+</style>
+
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
