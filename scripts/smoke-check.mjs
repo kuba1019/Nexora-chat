@@ -54,7 +54,7 @@ new Function(sw);
 let depth = 0;
 for (const char of css) { if (char === '{') depth++; else if (char === '}') depth--; assert.ok(depth >= 0, 'CSS has an unexpected closing brace'); }
 assert.equal(depth, 0, 'CSS braces are unbalanced');
-assert.ok(sw.includes("const NX_CACHE='nexora-shell-v4'"), 'Service worker cache must be versioned to v4 after the cache fix');
+assert.ok(sw.includes("const NX_CACHE='nexora-shell-v5'"), 'Service worker cache must be versioned to v5 after the cache refresh');
 assert.ok(sw.includes("fetch(request,{cache:'no-cache'})"), 'Static assets must be refreshed from the network when online');
 assert.ok(sw.includes('return await network||cached'), 'Cached static assets must only be used as an offline fallback');
 assert.ok(sw.includes("await cache.put('/',response.clone())"), 'Navigation cache writes must finish before the response is returned');
