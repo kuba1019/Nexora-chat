@@ -1743,7 +1743,70 @@ img,video,iframe{max-width:100%}
 .chat .hmenu.hidden{display:none}
 .chat .hmenu button{text-align:left;width:100%;padding:9px 11px}
 .feed-comment-tools,.feed-post-tools{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.feed-post-tools{margin-left:auto;align-items:center}.feed-post-tools button,.feed-comment-tools button{font-size:11px;padding:5px 8px}
-</style></head>
+</style><style id="nx-messenger-complete-v1">
+/* NEXORA private messaging: Messenger-inspired complete visual layer */
+:root{--nx-msg-blue:#0866ff;--nx-msg-blue2:#1877f2;--nx-msg-surface:#fff;--nx-msg-canvas:#f0f2f5;--nx-msg-ink:#17202b;--nx-msg-muted:#687386}
+.nx-inbox{max-width:1120px!important;margin:0 auto!important;padding:clamp(10px,2vw,22px)!important;border:1px solid #293247;border-radius:22px;background:#111827;box-shadow:0 18px 55px #0003}
+.nx-inbox-head{margin:2px 0 16px!important}.nx-inbox-head .eb{color:#8bb8ff;letter-spacing:1.8px}.nx-inbox-head h2{font-size:clamp(23px,3vw,30px)!important;letter-spacing:-.7px}
+.nx-inbox-search{height:46px!important;border:0!important;border-radius:24px!important;background:#252e3d!important;padding:0 18px!important;color:#f8fafc!important}
+.nx-inbox-tabs{border:0!important;gap:7px!important;margin:5px 0 12px!important}.nx-inbox-tabs button{border:0!important;border-radius:20px!important;padding:9px 16px!important;background:#222d3e!important;color:#c5d0e0!important}.nx-inbox-tabs button.on{background:#193b70!important;color:#9cc5ff!important}
+.nx-inbox-list{gap:5px!important}.nx-inbox-row{border:0!important;border-radius:15px!important;background:transparent!important;padding:12px!important;transition:background .16s}.nx-inbox-row:hover{background:#202b3b!important}.nx-inbox-name strong{color:#f8fafc;font-size:15px}.nx-inbox-name time{color:#9ba9bd!important}.nx-inbox-preview{color:#aab7ca!important;font-size:13px!important}.nx-inbox-avatar img,.nx-inbox-avatar .av{box-shadow:0 0 0 2px #334155}
+.nx-inbox-row:has(.nx-inbox-preview b){background:#1b2c47!important}
+.chat:has(#dm){display:block!important;height:100%!important;min-height:0!important;background:#f0f2f5!important;border:1px solid #dce2eb;border-radius:0!important;overflow:hidden}
+.chat:has(#dm)>.col{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:0!important;background:#f0f2f5!important;gap:0!important}
+.chat:has(#dm) .ch{flex:0 0 auto!important;min-height:66px!important;padding:9px 16px!important;gap:10px!important;background:#fff!important;border-bottom:1px solid #e4e8ef!important;color:#17202b!important;box-shadow:0 2px 8px #1f29370a!important}
+.chat:has(#dm) .ch .ct{font-size:15px!important;font-weight:750!important;color:#17202b!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45vw}
+.nx-dm-head-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center}.nx-dm-head-avatar .avatar,.nx-dm-head-avatar img,.nx-dm-head-avatar .av{width:42px!important;height:42px!important;flex-basis:42px!important;border-radius:50%!important}
+.nx-dm-head-status{font-size:11px;color:#748195!important;margin-left:-7px;align-self:center;white-space:nowrap}
+.chat:has(#dm) .ch .ghost{background:#eef4ff!important;color:#0866ff!important;border-radius:50%!important;width:38px;height:38px;display:grid;place-items:center;padding:0!important;font-size:17px!important}
+.chat:has(#dm) .ch .pin{display:none!important}
+.chat:has(#dm) .box#dm{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:18px clamp(12px,4vw,48px) 20px!important;border:0!important;border-radius:0!important;background:#f0f2f5!important;background-image:none!important;scrollbar-width:thin}
+.chat:has(#dm) .nx-dm-day{margin:18px auto 14px!important;color:#788397!important;font-size:11px!important;font-weight:650!important;max-width:360px}
+.chat:has(#dm) .nx-dm-day:before,.chat:has(#dm) .nx-dm-day:after{background:#d7dde6!important}
+.chat:has(#dm) .nx-dm-message{display:flex!important;width:100%!important;margin:3px 0!important;align-items:flex-end!important;gap:7px!important}
+.chat:has(#dm) .nx-dm-message .bubble{position:relative!important;max-width:min(76%,620px)!important;margin:0 0 3px!important;padding:10px 14px!important;border:0!important;border-radius:19px!important;box-shadow:none!important;background:#e4e6eb!important;color:#17202b!important;font-size:15px!important;line-height:1.42!important;overflow-wrap:anywhere!important}
+.chat:has(#dm) .nx-dm-message.mine{justify-content:flex-end!important}
+.chat:has(#dm) .nx-dm-message.mine .bubble{background:#0866ff!important;color:#fff!important;border-radius:19px 19px 5px 19px!important}
+.chat:has(#dm) .nx-dm-message:not(.mine) .bubble{background:#fff!important;color:#17202b!important;border-radius:19px 19px 19px 5px!important;box-shadow:0 1px 2px #17202b12!important}
+.chat:has(#dm) .nx-dm-message .mh{display:flex!important;align-items:center!important;gap:7px!important;margin:0 0 3px!important;color:#6b7788!important;font-size:10px!important}
+.chat:has(#dm) .nx-dm-message .mh b{display:none!important}.chat:has(#dm) .nx-dm-message .mh>span:last-child{position:static!important;margin-left:auto!important;color:inherit!important;font-size:10px!important}
+.chat:has(#dm) .nx-dm-message.mine .mh{color:#dceaff!important}.chat:has(#dm) .nx-dm-message.mine .mh>span:last-child{color:#dceaff!important}
+.chat:has(#dm) .nx-dm-message .tk{color:#dceaff!important}.chat:has(#dm) .nx-dm-message .tk.r{color:#fff!important}
+.chat:has(#dm) .nx-dm-message .nx-dm-quote{background:#d8e2f0!important;color:#243248!important;border-left-color:#0866ff!important;border-radius:10px!important}
+.chat:has(#dm) .nx-dm-message.mine .nx-dm-quote{background:#0757d7!important;color:#fff!important;border-left-color:#fff!important}
+.chat:has(#dm) .nx-dm-message .macts{position:static!important;display:flex!important;justify-content:flex-end!important;gap:2px!important;margin-top:5px!important;padding:0!important;background:transparent!important;opacity:.72}
+.chat:has(#dm) .nx-dm-message .macts button{color:inherit!important;border-radius:8px!important;padding:3px 7px!important}
+.chat:has(#dm) .nx-dm-message .rx{margin-top:5px!important}.chat:has(#dm) .nx-dm-message .rx button{background:#fff!important;color:#26364b!important;border:1px solid #d9e0ea!important}
+.chat:has(#dm) .nx-dm-message.mine .rx button{background:#0757d7!important;color:#fff!important;border-color:#78a9ff!important}
+.chat:has(#dm) .nx-dm-message .pic{border-radius:16px!important;max-width:min(100%,360px)!important;max-height:42vh!important;background:#dce2eb!important}
+.chat:has(#dm) .nx-dm-message audio{filter:none!important;max-width:100%!important}
+.chat:has(#dm) .typing{flex:0 0 18px!important;padding:0 18px!important;background:#f0f2f5!important;color:#66758a!important}
+.chat:has(#dm) .replybar{flex:0 0 auto!important;margin:0 12px 5px!important;border-radius:12px!important;background:#e4edfb!important;color:#24364e!important}
+.chat:has(#dm) .compose{flex:0 0 auto!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;margin:0!important;padding:10px 12px max(12px,env(safe-area-inset-bottom))!important;border:0!important;border-top:1px solid #e1e6ee!important;border-radius:0!important;background:#fff!important}
+.chat:has(#dm) .compose textarea.field{order:0!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:44px!important;max-height:125px!important;padding:12px 16px!important;border:0!important;border-radius:22px!important;background:#f0f2f5!important;color:#17202b!important;font-size:15px!important;box-shadow:none!important}
+.chat:has(#dm) .compose textarea.field:focus{box-shadow:inset 0 0 0 1px #b8c8df!important}
+.chat:has(#dm) .compose .ghost{min-width:38px!important;width:38px!important;height:40px!important;min-height:40px!important;padding:0!important;border-radius:50%!important;background:transparent!important;color:#0866ff!important;font-size:19px!important}
+.chat:has(#dm) .compose #send{flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;margin:0!important;border-radius:50%!important;padding:0!important;background:#0866ff!important;color:#fff!important;box-shadow:none!important}
+.chat:has(#dm) .emojis{flex:0 0 auto!important;background:#fff!important;border-top:1px solid #e7ebf1!important;margin:0!important;padding:7px 12px!important}
+.chat:has(#dm) .emojis button{background:#f0f2f5!important;border-radius:50%!important}
+.chat:has(#dm) .empty{color:#758196!important}.chat:has(#dm) .empty strong{color:#26364b!important}
+@media(min-width:761px){.chat:has(#dm){max-width:1100px!important;margin:0 auto!important;height:calc(100dvh - 105px)!important;min-height:500px!important;border-radius:18px!important;box-shadow:0 12px 45px #0003!important}.chat:has(#dm) .ch{border-radius:18px 18px 0 0!important}}
+@media(max-width:760px){
+ .chat:has(#dm){position:fixed!important;z-index:12!important;inset:0!important;width:100vw!important;height:100dvh!important;border:0!important}
+ .chat:has(#dm) .ch{padding:8px 9px!important;min-height:60px!important;padding-top:max(8px,env(safe-area-inset-top))!important}
+ .chat:has(#dm) .ch .ct{max-width:38vw!important;font-size:14px!important}
+ .chat:has(#dm) .nx-dm-head-avatar,.chat:has(#dm) .nx-dm-head-avatar .avatar,.chat:has(#dm) .nx-dm-head-avatar img,.chat:has(#dm) .nx-dm-head-avatar .av{width:36px!important;height:36px!important;flex-basis:36px!important}
+ .chat:has(#dm) .ch .ghost{width:34px!important;height:34px!important;flex:0 0 34px!important}
+ .chat:has(#dm) .box#dm{padding:12px 10px 16px!important}
+ .chat:has(#dm) .nx-dm-message .bubble{max-width:84%!important;padding:9px 12px!important;font-size:15px!important}
+ .chat:has(#dm) .compose{padding:7px 7px max(8px,env(safe-area-inset-bottom))!important;gap:2px!important}
+ .chat:has(#dm) .compose .ghost{width:33px!important;min-width:33px!important;height:38px!important;font-size:17px!important}
+ .chat:has(#dm) .compose textarea.field{min-height:42px!important;padding:10px 12px!important;font-size:16px!important}
+ .chat:has(#dm) .compose #send{width:39px!important;min-width:39px!important;height:39px!important;flex-basis:39px!important}
+}
+@media(max-width:380px){.chat:has(#dm) .ch{gap:5px!important}.chat:has(#dm) .ch .ghost{width:30px!important;height:30px!important;flex-basis:30px!important}.chat:has(#dm) .nx-dm-head-status{display:none!important}.chat:has(#dm) .compose .ghost{width:29px!important;min-width:29px!important}}
+</style>
+</head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
 <div class="app">
@@ -2436,7 +2499,7 @@ async function openDM(id){if(!needLogin())return;if(blocked.includes(id))return 
  if(p.dm_privacy==='nobody')return toast('Ta osoba nie przyjmuje wiadomości prywatnych.');
  if(p.dm_privacy==='friends'){const {data:rel}=await db.from('friendships').select('id').eq('status','accepted').or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`).maybeSingle();if(!rel)return toast('Ta osoba przyjmuje wiadomości tylko od znajomych.')}
  peer=id;roomId='';clear();setChat(true);$('vt').textContent='Rozmowa z '+p.nickname;$('vs').textContent='Wiadomość prywatna • zdjęcia widzą tylko rozmówcy';
- shell('Skrzynka','dm','Napisz prywatną wiadomość…',sendDM,{photo:1});$('back').onclick=()=>setView('private');openTyp('d'+[me.id,id].sort().join(''));await loadDM();rpoll=setInterval(()=>{if(!document.hidden)loadDM()},20000);rtOn('direct_messages','receiver_id=eq.'+me.id,loadDM)}
+ shell('Skrzynka','dm','Napisz wiadomość…',sendDM,{photo:1});const dmHead=document.querySelector('.chat .ch');if(dmHead){const dmAv=document.createElement('span');dmAv.className='nx-dm-head-avatar';dmAv.innerHTML=ava(p);dmHead.insertBefore(dmAv,dmHead.querySelector('.ct'));const dmStatus=document.createElement('small');dmStatus.className='nx-dm-head-status';dmStatus.textContent=dotc(p)==='on'?'Aktywny':'Prywatna rozmowa';dmHead.querySelector('.ct')?.after(dmStatus)}$('back').onclick=()=>setView('private');openTyp('d'+[me.id,id].sort().join(''));await loadDM();rpoll=setInterval(()=>{if(!document.hidden)loadDM()},20000);rtOn('direct_messages','receiver_id=eq.'+me.id,loadDM)}
 async function loadDM(){const box=$('dm');if(!peer||!me||!box)return;
  const {data,error}=await db.from('direct_messages').select('id,sender_id,content,message_type,media_path,created_at,read_at,reply_to_id,expires_at').or(`and(sender_id.eq.${me.id},receiver_id.eq.${peer}),and(sender_id.eq.${peer},receiver_id.eq.${me.id})`).or('expires_at.is.null,expires_at.gt.'+new Date().toISOString()).order('created_at',{ascending:false}).limit(100);
  if(error){box.innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
