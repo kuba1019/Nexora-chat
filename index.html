@@ -3330,6 +3330,7 @@ const setChat=on=>{$('vc').classList.toggle('cm',!!on);document.body.classList.t
 const clear=()=>{clearInterval(rpoll);clearInterval(mpoll);clearTimeout(nxRoomRefreshTimer);nxRoomRefreshTimer=null;rpoll=mpoll=null;if(typCh){db.removeChannel(typCh);typCh=null}if(rtCh){db.removeChannel(rtCh);rtCh=null}};
 async function prefetch(ids){const need=[...new Set(ids)].filter(i=>i&&!(cache[i]&&Date.now()-cache[i].t<60000));if(!need.length)return;
  const {data}=await db.from('profiles').select('*').in('id',need);(data||[]).forEach(p=>cache[p.id]={p,t:Date.now()})}
+async function prefetchFriendCards(ids){const need=[...new Set(ids)].filter(i=>i&&!(cache[i]&&Date.now()-cache[i].t<60000));if(!need.length)return;const {data,error}=await db.from('profiles').select('id,nickname,avatar_url,last_seen,is_guest,badge,gender,verified').in('id',need);if(error)throw error;(data||[]).forEach(p=>cache[p.id]={p:{...(cache[p.id]?.p||{}),...p},t:Date.now()})}
 async function getProfile(id,f){if(f)delete cache[id];await prefetch([id]);return cache[id]?.p||null}
 
 /* AUTH */
@@ -4077,7 +4078,7 @@ async function renderFriends(){
  const renderSeq=++nxFriendsRenderSeq;
  const vc=$('vc'),savedScroll=vc?.scrollTop||0;
  const savedSearch=$('uS')?.value??nxFriendsSearchValue;
- const {data,error}=await db.from('friendships').select('*')
+ const {data,error}=await db.from('friendships').select('id,requester_id,addressee_id,status,created_at')
   .or(`requester_id.eq.${me.id},addressee_id.eq.${me.id}`)
   .order('created_at',{ascending:false});
  if(renderSeq!==nxFriendsRenderSeq)return;
@@ -4087,7 +4088,7 @@ async function renderFriends(){
  const sent=rows.filter(x=>x.requester_id===me.id&&x.status==='pending');
  const oth=f=>f.requester_id===me.id?f.addressee_id:f.requester_id;
  const acc=rows.filter(x=>x.status==='accepted'&&!blocked.includes(oth(x)));
- await prefetch([...inc.map(f=>f.requester_id),...sent.map(f=>f.addressee_id),...acc.map(oth)]);
+ await prefetchFriendCards([...inc.map(f=>f.requester_id),...sent.map(f=>f.addressee_id),...acc.map(oth)]);
  if(renderSeq!==nxFriendsRenderSeq||view!=='friends')return;
  let h='<div class="nx-friends-search"><input class="field" id="uS" type="search" autocomplete="off" placeholder="Szukaj po nicku…"><button class="action" id="uG" type="button">Szukaj</button></div><div id="uR" class="nx-friends-results" aria-live="polite"></div><h3>Zaproszenia do Ciebie</h3>'+(inc.length?'':'<div class="muted">Brak nowych zaproszeń.</div>');
  inc.forEach(f=>{const p=cache[f.requester_id]?.p;if(p)h+=`<div class="person"><div class="nx-friend-identity">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>Wysłano Ci zaproszenie</small></div></div><div class="pa"><button class="action" onclick="ansFriend('${f.id}','accepted','${f.requester_id}')">Akceptuj</button><button class="ghost" onclick="ansFriend('${f.id}','rejected','${f.requester_id}')">Odrzuć</button><button class="ghost" onclick="openProfile('${f.requester_id}')">Profil</button></div></div>`});
