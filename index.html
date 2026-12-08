@@ -3027,6 +3027,7 @@ async function renderRooms(){
    </div>
    <div class="nx-home-welcome-features"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
    <div class="nx-holiday-decor" aria-hidden="true"><span class="nx-snow nx-snow-a">❄</span><span class="nx-snow nx-snow-b">✦</span><span class="nx-snow nx-snow-c">❄</span><span class="nx-holiday-tree">🎄</span></div>
+   <div class="nx-big-christmas-tree" aria-hidden="true"><div class="nx-tree-star">★</div><div class="nx-tree-top"></div><div class="nx-tree-mid"></div><div class="nx-tree-low"></div><div class="nx-tree-garland nx-tree-garland-a"></div><div class="nx-tree-garland nx-tree-garland-b"></div><div class="nx-tree-lights"><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i><i>●</i></div><div class="nx-tree-trunk"></div><div class="nx-tree-gifts"><span>🎁</span><span>🎁</span><span>🎁</span></div></div>
    <div class="nx-welcome-art" aria-hidden="true"><div class="nx-art-orbit"></div><div class="nx-art-bubble nx-art-bubble-one"><i></i><i></i><i></i></div><div class="nx-art-bubble nx-art-bubble-two"><span>Hej! 👋</span><b>Miło Cię poznać</b></div><div class="nx-art-avatar">N</div><div class="nx-art-spark nx-art-spark-one">✦</div><div class="nx-art-spark nx-art-spark-two">✧</div></div>
  </section>
  <section class="portal-stats"><div><strong>🟢 ${online}</strong><span>online teraz</span></div><div><strong>👥 ${members}</strong><span>użytkowników</span></div><div><strong>💬 ${today}</strong><span>wiadomości dzisiaj</span></div><div><strong>🔞 18+</strong><span>strefa dorosłych</span></div></section>
@@ -5164,5 +5165,52 @@ body:not(:has(#vc.content.cm)) .bottom{
  .portal-room:after{right:8px;top:8px}
 }
 @media(prefers-reduced-motion:reduce){.portal-room:after{animation:none!important}}
+</style>
+
+<style id="nx-full-christmas-experience-v2">
+:root{--nx-xmas-red:#c94e5b;--nx-xmas-green:#23845f;--nx-xmas-gold:#d5a94e}
+body{background-image:radial-gradient(circle at 8% 12%,#e9f5ff 0,transparent 23%),radial-gradient(circle at 94% 28%,#fff3e8 0,transparent 20%)!important}
+body:before{content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;opacity:.38;background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#a9d2ee 0 1px,transparent 2px),radial-gradient(circle,#fff 0 1.5px,transparent 2.5px);background-size:113px 137px,173px 191px,227px 179px;background-position:0 0,45px 70px,90px 20px;animation:nxChristmasSnow 22s linear infinite}
+@keyframes nxChristmasSnow{to{background-position:0 500px,45px 570px,90px 420px}}
+.nx-mobile-brand,.main>.head{position:relative}
+.nx-mobile-brand:after,.main>.head:after{content:"";position:absolute;left:8px;right:8px;bottom:-2px;height:5px;pointer-events:none;background:radial-gradient(circle at 5% 50%,#cf5962 0 2.5px,transparent 3.5px),radial-gradient(circle at 15% 50%,#2c9b70 0 2.5px,transparent 3.5px),radial-gradient(circle at 25% 50%,#d6ae55 0 2.5px,transparent 3.5px),radial-gradient(circle at 35% 50%,#cf5962 0 2.5px,transparent 3.5px),radial-gradient(circle at 45% 50%,#2c9b70 0 2.5px,transparent 3.5px),radial-gradient(circle at 55% 50%,#d6ae55 0 2.5px,transparent 3.5px),radial-gradient(circle at 65% 50%,#cf5962 0 2.5px,transparent 3.5px),radial-gradient(circle at 75% 50%,#2c9b70 0 2.5px,transparent 3.5px),radial-gradient(circle at 85% 50%,#d6ae55 0 2.5px,transparent 3.5px),radial-gradient(circle at 95% 50%,#cf5962 0 2.5px,transparent 3.5px)}
+.nx-home-welcome{min-height:340px;padding-right:clamp(280px,36%,390px)!important;background:linear-gradient(115deg,#fff 0%,#fff 48%,#f0f8ff 74%,#f3fbf5 100%)!important;border-color:#dbe9e4!important}
+.nx-home-welcome:after{background:radial-gradient(circle,#dff3e8 0%,#eaf5fc 48%,transparent 72%)!important}
+.nx-welcome-art{display:none!important}
+.nx-big-christmas-tree{position:absolute;right:clamp(24px,7%,85px);bottom:12px;width:255px;height:300px;z-index:3;pointer-events:none;filter:drop-shadow(0 13px 15px #1c51351c)}
+.nx-tree-star{position:absolute;z-index:8;top:0;left:calc(50% - 19px);font-size:38px;line-height:1;color:#e8bd54;text-shadow:0 0 8px #f4d989,0 0 22px #edca6b;animation:nxTreeStar 3s ease-in-out infinite}
+@keyframes nxTreeStar{50%{transform:scale(1.13);filter:brightness(1.18)}}
+.nx-tree-top,.nx-tree-mid,.nx-tree-low{position:absolute;left:50%;transform:translateX(-50%);background:linear-gradient(105deg,#126b4c,#23875d 45%,#0d6246);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 4px 3px #174c36)}
+.nx-tree-top{top:38px;width:130px;height:105px;z-index:4}.nx-tree-mid{top:91px;width:195px;height:139px;z-index:3}.nx-tree-low{top:157px;width:255px;height:143px;z-index:2}
+.nx-tree-trunk{position:absolute;z-index:1;bottom:0;left:calc(50% - 18px);width:36px;height:54px;background:linear-gradient(90deg,#70452d,#a46b43,#68412d);border-radius:3px}
+.nx-tree-garland{position:absolute;z-index:5;left:50%;border:3px solid transparent;border-bottom-color:#e8c66c;border-radius:50%;transform:translateX(-50%) rotate(-7deg)}
+.nx-tree-garland-a{top:99px;width:142px;height:70px}.nx-tree-garland-b{top:173px;width:207px;height:80px}
+.nx-tree-lights{position:absolute;z-index:6;inset:65px 16px 55px}
+.nx-tree-lights i{position:absolute;font-style:normal;font-size:12px;color:#ffe08b;text-shadow:0 0 6px currentColor;animation:nxTreeLights 1.8s ease-in-out infinite alternate}
+.nx-tree-lights i:nth-child(1){left:48%;top:0;color:#ffdc76}.nx-tree-lights i:nth-child(2){left:29%;top:27%;color:#f7f5d2;animation-delay:.3s}.nx-tree-lights i:nth-child(3){left:66%;top:34%;color:#e9a1a1;animation-delay:.7s}.nx-tree-lights i:nth-child(4){left:15%;top:57%;color:#f7d67a;animation-delay:1s}.nx-tree-lights i:nth-child(5){left:48%;top:52%;color:#fff1b5;animation-delay:.5s}.nx-tree-lights i:nth-child(6){left:82%;top:62%;color:#e8a4a4;animation-delay:1.2s}.nx-tree-lights i:nth-child(7){left:32%;top:83%;color:#f5dc8a;animation-delay:.8s}.nx-tree-lights i:nth-child(8){left:68%;top:87%;color:#fff2c0;animation-delay:1.4s}.nx-tree-lights i:nth-child(9){left:50%;top:100%;color:#eaa3a3;animation-delay:.2s}
+@keyframes nxTreeLights{to{opacity:.45;filter:brightness(1.7)}}
+.nx-tree-gifts{position:absolute;z-index:8;bottom:0;left:50%;width:210px;transform:translateX(-50%);display:flex;justify-content:center;align-items:end;gap:7px;font-size:30px}
+.nx-tree-gifts span:nth-child(2){font-size:39px}
+.nx-home-welcome .nx-holiday-label{background:#fffaf0;border-color:#eee1bf;color:#477b62}
+.portal-stats>div,.portal-info-card,.portal-panel,.portal-lower .panel,.portal-room{border-color:#e4e9e3!important;box-shadow:0 5px 18px #31513c0b}
+.portal-stats>div,.portal-info-card,.portal-panel,.portal-lower .panel{background:linear-gradient(145deg,#fff,#fbfdfb)!important}
+.portal-section-head h2,.portal-info-card h3{color:#254d3d}
+.portal-room{background:linear-gradient(135deg,#fff,#f4faf6)!important;border-left-color:#2b966b!important}
+.portal-room-copy strong{color:#284b3c!important}.portal-room-copy small,.portal-room-online{color:#718579!important}.portal-room-enter{color:#267b59!important}
+.portal-room-icon{background:linear-gradient(145deg,#e9f7ef,#fdf5e7)!important}
+.portal-room:nth-child(3n){border-left-color:#c95661!important}.portal-room:nth-child(3n) .portal-room-icon{background:#fff0f0!important}
+.portal-room:nth-child(3n + 2){border-left-color:#d1a64d!important}
+.portal-info-card>span{background:#eef7f1!important}.portal-kicker{color:#438266!important}.portal-footer{color:#788d82}
+#vc.content.cm .chat .ch{border-top-color:#2b966b!important}
+@media(max-width:680px){
+ .nx-home-welcome{min-height:0!important;padding-right:16px!important;padding-bottom:0!important}
+ .nx-big-christmas-tree{position:relative;right:auto;bottom:auto;width:180px;height:215px;margin:14px auto 0;transform:scale(.88);transform-origin:top center}
+ .nx-tree-top{top:30px;width:95px;height:75px}.nx-tree-mid{top:70px;width:140px;height:102px}.nx-tree-low{top:116px;width:180px;height:100px}
+ .nx-tree-star{left:calc(50% - 15px);font-size:30px}.nx-tree-trunk{left:calc(50% - 13px);width:26px;height:40px}
+ .nx-tree-garland-a{top:73px;width:102px;height:52px}.nx-tree-garland-b{top:124px;width:147px;height:57px}
+ .nx-tree-lights{inset:48px 10px 38px}.nx-tree-gifts{width:150px;font-size:22px}.nx-tree-gifts span:nth-child(2){font-size:29px}
+ .portal-stats{gap:7px}.portal-stats>div{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){body:before,.nx-tree-star,.nx-tree-lights i{animation:none!important}}
 </style>
 </body></html>
