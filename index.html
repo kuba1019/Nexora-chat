@@ -1999,7 +1999,7 @@ async function nxSearchStoryMusic(){
 function nxDrawStoryMusicSelected(){
  const box=$('nxStoryMusicSelected');if(!box)return;const m=nxStoryDraftMeta||{};
  const track=m.music_track_url?'<div class="nx-music-selected-row"><span>♫ '+esc(m.music_name||'Utwór')+' · '+esc(m.music_artist||'')+'</span><a class="nx-apple-link" href="'+esc(m.music_track_url)+'" target="_blank" rel="noopener noreferrer">Apple Music ↗</a><button type="button" onclick="nxClearStoryMusic()">Usuń</button></div>':'';
- const own=m.music_path?'<small class="muted">Własny dźwięk: '+esc(m.music_name||'plik audio')+'</small>':'';
+ const own=m.music_path?'<small class="muted">Własny dźwięk: '+esc(m.music_file_name||'plik audio')+'</small>':'';
  box.innerHTML=track+own||'<small class="muted">Nie wybrano utworu. Możesz dodać własny plik audio.</small>';
 }
 function nxSelectMusicResult(i,target){
@@ -3100,7 +3100,7 @@ async function renderReels(){
 function nxReelTime(value){if(!Number.isFinite(value))return '0:00';const n=Math.max(0,Math.floor(value));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function nxToggleReelPlay(btn){const v=btn.closest('.nx-reel')?.querySelector('video');if(!v)return;if(v.paused)v.play().catch(()=>{});else v.pause()}
 function nxSeekReel(input){const v=input.closest('.nx-reel')?.querySelector('video');if(v&&Number.isFinite(v.duration)&&v.duration>0)v.currentTime=(Number(input.value)/1000)*v.duration}
-function nxToggleReelMusic(btn){const wrap=btn.closest('.nx-reel-music'),audio=wrap?.querySelector('audio'),video=btn.closest('.nx-reel')?.querySelector('video');if(!audio)return;if(audio.paused){if(video)video.muted=true;audio.play().then(()=>{btn.textContent='Ⅱ Pauza'}).catch(()=>toast('Nie można odtworzyć podglądu utworu.'))}else{audio.pause();btn.textContent='♫ '+(btn.dataset.title||'Odtwórz utwór')}}
+function nxToggleReelMusic(btn){const wrap=btn.closest('.nx-reel-music'),audio=wrap?.querySelector('audio'),video=btn.closest('.nx-reel')?.querySelector('video');if(!audio)return;if(audio.paused){if(video)video.muted=true;audio.play().then(()=>{btn.textContent='Ⅱ Pauza'}).catch(()=>toast('Nie można odtworzyć własnego pliku audio.'))}else{audio.pause();btn.textContent='♫ '+(btn.dataset.title||'Odtwórz utwór')}}
 function nxToggleReelSound(btn){const v=btn.closest('.nx-reel')?.querySelector('video');if(!v)return;v.muted=!v.muted;btn.textContent=v.muted?'Włącz dźwięk':'Wycisz'}
 function nxPreviewFeedMedia(){const file=$('feedImage')?.files?.[0],box=$('nxUploadPreview');if(!box)return;if(box.dataset.url)URL.revokeObjectURL(box.dataset.url);if(!file){box.hidden=true;box.innerHTML='';return}const videos=['video/mp4','video/webm','video/quicktime'].includes(file.type),url=URL.createObjectURL(file);box.hidden=false;box.dataset.url=url;box.innerHTML=(videos?'<video src="'+url+'" controls muted playsinline></video>':'<img src="'+url+'" alt="Podgląd publikacji">')+'<div><strong>'+esc(file.name)+'</strong><small>'+(file.size/1048576).toFixed(1)+' MB</small><button type="button" class="ghost" onclick="nxRemoveFeedMedia()">Usuń załącznik</button></div>'}
 function nxRemoveFeedMedia(){const box=$('nxUploadPreview');if(box?.dataset.url)URL.revokeObjectURL(box.dataset.url);if($('feedImage'))$('feedImage').value='';if(box){box.hidden=true;box.innerHTML='';delete box.dataset.url}}
