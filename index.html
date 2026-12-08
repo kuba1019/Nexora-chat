@@ -4206,47 +4206,5 @@ textarea.field{resize:vertical}
 @media(max-width:760px){.bottom{padding-top:8px!important}.bottom .nav{min-height:54px!important}.nx-drawer:before{font-size:15px;padding:8px}}
 </style>
 
-
-
-<style id="nx-menu-bar-visibility-fix-v2">
-/* Naprawa paska nawigacji mobilnej: wcześniejsze display:none!important
-   ukrywało dolny pasek mimo późniejszego display:flex. */
-@media(max-width:900px){
-  .bottom{
-    display:flex!important;
-    position:fixed!important;
-    z-index:950!important;
-    left:0!important;right:0!important;bottom:0!important;
-    width:100%!important;
-    min-height:68px!important;
-    box-sizing:border-box!important;
-    justify-content:flex-start!important;
-    align-items:stretch!important;
-    gap:4px!important;
-    overflow-x:auto!important;
-    overflow-y:hidden!important;
-    padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;
-    scrollbar-width:none!important;
-    background:linear-gradient(180deg,#123b35f5,#091e29f8)!important;
-    border-top:1px solid #e2c77b!important;
-  }
-  .bottom::-webkit-scrollbar{display:none!important}
-  .bottom .nav{
-    display:flex!important;
-    flex:1 0 58px!important;
-    min-width:58px!important;
-    min-height:52px!important;
-    align-items:center!important;
-    justify-content:center!important;
-    flex-direction:column!important;
-    white-space:nowrap!important;
-  }
-  .main{padding-bottom:0!important}
-}
-@media(min-width:901px){
-  .bottom{display:none!important}
-}
-</style>
-
 </body>
 </html>
