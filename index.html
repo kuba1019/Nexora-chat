@@ -2985,7 +2985,9 @@ async function renderExtras(){
   ['⚔️','Pojedynki quizowe','Wyzwij użytkownika na quiz','duels'],
   ['💬','Szukam rozmowy','Pokaż, że chcesz porozmawiać','availability'],
   ['🌙','Wygląd','Przełącz jasny i ciemny motyw','theme'],
-  ['🎯','Temat dnia','Wspólny temat do rozmowy','topic']
+  ['🎯','Temat dnia','Wspólny temat do rozmowy','topic'],
+  ['🎵','Playlisty rolek','Zapisuj rolki w tematycznych kolekcjach','playlists'],
+  ['#️⃣','Hashtagi i trendy','Odkrywaj wpisy według popularnych tematów','hashtags']
  ];
  extraShell('✨ Więcej w NEXORA','Dodatkowe funkcje społecznościowe.',`
  <div class="cards">${cards.map(c=>`<button class="room" data-extra="${c[3]}"><div class="rb">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p></button>`).join('')}</div>
@@ -3042,6 +3044,8 @@ function addNxTopic(){nxForm('🎯 Temat dnia',[{k:'t',label:'Temat rozmowy na d
  if(error)return error.message;toast('Zapisano temat dnia.');reExtras()})}
 async function delNx(table,id,what){if(!confirm('Usunąć '+what+'?'))return;const {error}=await db.from(table).delete().eq('id',id);if(error)return toast(error.message);toast('Usunięto.');reExtras()}
 async function openNxExtra(which){
+ if(which==='playlists')return nxOpenPlaylists();
+ if(which==='hashtags')return nxOpenHashtags();
  if(which==='theme'){const light=document.documentElement.classList.toggle('light');try{localStorage.setItem('nx_light',light?'1':'0')}catch(e){}toast(light?'Włączono jasny motyw.':'Włączono ciemny motyw.');return}
  if(which==='availability'){document.getElementById('nxAvailable')?.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(which==='topic')return addNxTopic();
@@ -3061,6 +3065,69 @@ async function openNxExtra(which){
  if(which==='duels')return nxForm('⚔️ Nowy pojedynek quizowy',[{k:'q',label:'Pytanie (min. 5 znaków)',max:200},{k:'o',label:'Odpowiedzi — każda w nowej linii (2–4)',type:'textarea',max:300,rows:4,ph:'Warszawa\nKraków\nGdańsk'},{k:'c',label:'Numer poprawnej odpowiedzi (od 1)',type:'number',value:'1',min:1,maxn:4}],'Wyzwij innych',async v=>{
   const options=nxLines(v.o).slice(0,4),c=Number(v.c)-1;if(v.q.length<5)return 'Pytanie jest za krótkie.';if(options.length<2)return 'Dodaj przynajmniej 2 odpowiedzi.';if(!Number.isInteger(c)||c<0||c>=options.length)return 'Numer poprawnej odpowiedzi jest nieprawidłowy.';
   const {error}=await db.from('nexora_quiz_duels').insert({challenger_id:me.id,question:v.q,options,correct_index:c});if(error)return error.message;toast('Utworzono pojedynek. Czekaj na przeciwnika!');reExtras()})}
+async function nxOpenPlaylists(){
+ if(!needLogin())return;
+ const [pl,posts]=await Promise.all([
+  db.from('nexora_reel_playlists').select('id,owner_id,name,description,is_public,created_at').order('created_at',{ascending:false}).limit(80),
+  db.from('feed_posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(100)
+ ]);
+ if(pl.error)return toast(pl.error.message);if(posts.error)return toast(posts.error.message);
+ const videos=(posts.data||[]).filter(p=>p.image_url&&/\.(mp4|webm|mov)(\?|$)/i.test(p.image_url));
+ const ids=(pl.data||[]).map(x=>x.id),items=ids.length?await db.from('nexora_reel_playlist_items').select('playlist_id,post_id').in('playlist_id',ids):{data:[],error:null};
+ if(items.error)return toast(items.error.message);
+ const counts={};(items.data||[]).forEach(x=>counts[x.playlist_id]=(counts[x.playlist_id]||0)+1);
+ html('<button class="ghost" onclick="setView(\'extras\')">← Więcej funkcji</button><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div><h2>🎵 Playlisty rolek</h2><p class="muted">Twórz własne kolekcje filmów i przeglądaj publiczne playlisty.</p></div><button class="action" id="nxNewPlaylist">＋ Nowa playlista</button></div><div class="cards">'+(pl.data||[]).map(x=>'<button class="room" data-nx-playlist="'+x.id+'"><div class="rb">🎬</div><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||'')+'</p><small class="muted">'+(x.is_public?'Publiczna':'Prywatna')+' · '+(counts[x.id]||0)+' rolek'+(x.owner_id===me.id?' · Twoja':'')+'</small></button>').join('')||'<div class="empty">Nie ma jeszcze playlist. Utwórz pierwszą.</div>'+'</div>');
+ document.getElementById('nxNewPlaylist').onclick=()=>nxForm('🎵 Nowa playlista',[{k:'name',label:'Nazwa (2–60 znaków)',max:60},{k:'description',label:'Opis (maks. 300 znaków)',max:300},{k:'public',label:'Publiczna? wpisz tak lub nie',max:3,value:'tak'}],'Utwórz',async v=>{
+  if(v.name.length<2)return 'Nazwa musi mieć co najmniej 2 znaki.';
+  const {error}=await db.from('nexora_reel_playlists').insert({owner_id:me.id,name:v.name,description:v.description,is_public:!/^nie$/i.test(v.public)});
+  if(error)return error.message;toast('Utworzono playlistę.');nxOpenPlaylists();
+ });
+ document.querySelectorAll('[data-nx-playlist]').forEach(b=>b.onclick=()=>nxOpenPlaylist(b.dataset.nxPlaylist));
+}
+async function nxOpenPlaylist(id){
+ const {data:pl,error}=await db.from('nexora_reel_playlists').select('id,owner_id,name,description,is_public').eq('id',id).single();
+ if(error)return toast(error.message);
+ const {data:it,error:ie}=await db.from('nexora_reel_playlist_items').select('post_id,added_at').eq('playlist_id',id).order('added_at',{ascending:false});
+ if(ie)return toast(ie.message);
+ const ids=(it||[]).map(x=>x.post_id),posts=ids.length?await db.from('feed_posts').select('id,user_id,content,image_url,created_at').in('id',ids):{data:[],error:null};
+ if(posts.error)return toast(posts.error.message);
+ const byId={};(posts.data||[]).forEach(x=>byId[x.id]=x);
+ const owner=pl.owner_id===me.id;
+ html('<button class="ghost" onclick="nxOpenPlaylists()">← Playlisty</button><div class="row" style="justify-content:space-between"><div><h2>🎵 '+esc(pl.name)+'</h2><p class="muted">'+esc(pl.description||'')+' · '+(pl.is_public?'Publiczna':'Prywatna')+'</p></div>'+(owner?'<button class="ghost" id="nxDeletePlaylist">Usuń playlistę</button>':'')+'</div><div class="panel"><h3>Dodaj rolkę</h3><p class="muted">Wybierz film z publicznej tablicy.</p><div class="cards">'+(await nxAvailableReels(ids)).map(x=>'<div class="panel"><strong>'+esc((x.content||'Rolka').slice(0,70))+'</strong><small class="muted">'+new Date(x.created_at).toLocaleDateString('pl-PL')+'</small><button class="action" data-nx-add-reel="'+x.id+'">＋ Dodaj</button></div>').join('')||'<p class="muted">Nie ma dostępnych rolek do dodania.</p>'+'</div></div><div class="panel" style="margin-top:12px"><h3>Rolki w playliście</h3>'+(ids.map(pid=>{const x=byId[pid];return x?'<div class="person"><div style="flex:1"><strong>'+esc((x.content||'Rolka').slice(0,90))+'</strong><small>'+new Date(x.created_at).toLocaleDateString('pl-PL')+'</small></div><button class="ghost" onclick="nxOpenReelPost(\''+x.id+'\')">Otwórz</button>'+(owner?'<button class="ghost" onclick="nxRemovePlaylistItem(\''+id+'\',\''+x.id+'\')">Usuń</button>':'')+'</div>':''}).join('')||'<p class="muted">Ta playlista jest pusta.</p>')+'</div>');
+ document.querySelectorAll('[data-nx-add-reel]').forEach(b=>b.onclick=()=>nxAddPlaylistItem(id,b.dataset.nxAddReel));
+ const del=document.getElementById('nxDeletePlaylist');if(del)del.onclick=async()=>{if(!confirm('Usunąć playlistę?'))return;const r=await db.from('nexora_reel_playlists').delete().eq('id',id).eq('owner_id',me.id);if(r.error)return toast(r.error.message);toast('Usunięto playlistę.');nxOpenPlaylists()};
+}
+async function nxAvailableReels(exclude=[]){
+ const {data,error}=await db.from('feed_posts').select('id,content,image_url,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){toast(error.message);return []}
+ return (data||[]).filter(x=>x.image_url&&/\.(mp4|webm|mov)(\?|$)/i.test(x.image_url)&&!exclude.includes(x.id));
+}
+async function nxAddPlaylistItem(playlistId,postId){
+ const {error}=await db.from('nexora_reel_playlist_items').insert({playlist_id:playlistId,post_id:postId});
+ if(error)return toast(error.code==='23505'?'Ta rolka jest już na playliście.':error.message);
+ toast('Dodano rolkę do playlisty.');nxOpenPlaylist(playlistId);
+}
+async function nxRemovePlaylistItem(playlistId,postId){
+ const {error}=await db.from('nexora_reel_playlist_items').delete().eq('playlist_id',playlistId).eq('post_id',postId);
+ if(error)return toast(error.message);toast('Usunięto rolkę.');nxOpenPlaylist(playlistId);
+}
+function nxOpenReelPost(id){const u=new URL(location.href);u.searchParams.set('nx','reels');u.searchParams.set('reel',id);location.href=u.href}
+async function nxOpenHashtags(tag){
+ if(!needLogin())return;
+ const {data,error}=await db.from('feed_posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(150);
+ if(error)return toast(error.message);
+ const posts=data||[],counts={};
+ posts.forEach(p=>{const found=(p.content||'').match(/#[\p{L}\p{N}_]{2,40}/gu)||[];new Set(found.map(x=>x.toLowerCase())).forEach(x=>counts[x]=(counts[x]||0)+1)});
+ const trends=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,30);
+ if(tag){
+  const needle=tag.toLowerCase(),matches=posts.filter(p=>(p.content||'').toLowerCase().includes(needle));
+  await prefetch([...new Set(matches.map(x=>x.user_id))]);
+  html('<button class="ghost" onclick="nxOpenHashtags()">← Hashtagi</button><h2>'+esc(tag)+' <small class="muted">'+matches.length+' wpisów w ostatnich 150 publikacjach</small></h2>'+(matches.map(p=>'<div class="panel"><strong>'+esc(cache[p.user_id]?.p?.nickname||'Użytkownik')+'</strong><p>'+esc(p.content||'')+'</p>'+(p.image_url?'<small class="muted">📎 Zawiera zdjęcie lub film</small>':'')+'<button class="ghost" onclick="nxOpenReelPost(\''+p.id+'\')">Otwórz publikację</button></div>').join('')||'<div class="empty">Nie znaleziono wpisów.</div>'));
+  return;
+ }
+ html('<button class="ghost" onclick="setView(\'extras\')">← Więcej funkcji</button><h2>#️⃣ Hashtagi i trendy</h2><p class="muted">Najczęściej używane hashtagi w ostatnich 150 publikacjach. To ranking treści, nie płatny ranking.</p><div class="cards">'+trends.map(([t,n])=>'<button class="room" data-nx-tag="'+t+'"><div class="rb">#</div><h3>'+esc(t)+'</h3><p>'+n+' publikacji</p></button>').join('')||'<div class="empty">Nie znaleziono jeszcze hashtagów. Dodaj #temat do swojego wpisu.</div>'+'</div>');
+ document.querySelectorAll('[data-nx-tag]').forEach(b=>b.onclick=()=>nxOpenHashtags(b.dataset.nxTag));
+}
 async function openNxPoll(id){
  const {data:p,error}=await db.from('nexora_polls').select('id,question').eq('id',id).single();if(error)return toast(error.message);
  const {data:o,error:oe}=await db.from('nexora_poll_options').select('id,option_text').eq('poll_id',id);if(oe)return toast(oe.message);
