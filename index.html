@@ -1653,6 +1653,56 @@ img,video,iframe{max-width:100%}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 
+
+/* NEXORA — dopasowanie całego interfejsu do szerokości telefonu */
+@media(max-width:760px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .app,.main,#vc,.content{width:100%;max-width:100%;min-width:0}
+  .head{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:7px!important;
+    padding:8px 10px!important;
+    width:100%;
+  }
+  .head>.row:first-child{
+    display:flex!important;flex-wrap:nowrap!important;gap:7px!important;
+    min-width:0;overflow:hidden;
+  }
+  .head>.row:first-child>div{min-width:0;overflow:hidden}
+  .head h2{max-width:100%;font-size:clamp(14px,4vw,17px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .head>.row:last-child{
+    display:flex!important;flex-wrap:nowrap!important;justify-content:flex-end;
+    gap:5px!important;min-width:0;
+  }
+  .head .nx-menu-trigger{flex:0 0 auto;padding:7px 9px!important;font-size:12px;white-space:nowrap}
+  .head .nx-quick-search{flex:0 0 34px;width:34px;min-width:34px;height:34px;padding:7px!important;display:grid;place-items:center}
+  .head .nx-quick-search span,.head .nx-quick-search kbd{display:none!important}
+  .head #stO,.head #stU{display:none!important}
+  .head #loginBtn{flex:0 1 auto;min-width:0;max-width:88px;padding:7px 9px!important;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .content:not(.cm){padding:10px!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+  #vc>*{min-width:0;max-width:100%}
+  .hero{padding:16px!important;min-height:0!important}
+  .hero h1{font-size:clamp(21px,6vw,30px)!important;overflow-wrap:anywhere}
+  .cards,.duo,.nx-grid,.nx-profile-grid{max-width:100%;min-width:0}
+  .panel,.room,.person,.feed-post,.feed-compose,.nx-post,.nx-person,.nx-profile-card,.nx-explore,.nx-inbox,.nx-reels{min-width:0;max-width:100%}
+  .person{gap:8px;padding:9px}
+  .pa{max-width:100%;margin-left:0}
+  input,textarea,select{min-width:0;max-width:100%}
+  .bottom{left:0;right:0;width:100%;max-width:100%;overflow:hidden}
+}
+@media(max-width:380px){
+  .head{padding:7px 8px!important;gap:5px!important}
+  .head>.row:first-child{gap:5px!important}
+  .head .nx-menu-trigger{padding:6px 7px!important;font-size:11px}
+  .head h2{font-size:14px!important}
+  .head>.row:last-child{gap:4px!important}
+  .head #loginBtn{max-width:72px;padding:6px 7px!important;font-size:10px}
+  .head .nx-quick-search{width:32px;min-width:32px;flex-basis:32px;height:32px}
+  .bottom .nav{padding-inline:1px!important}
+}
+
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
