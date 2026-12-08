@@ -5007,4 +5007,86 @@ body:not(:has(#vc.content.cm)) .bottom{
  }
 }
 </style>
+
+<style id="nx-light-surface-blue-controls-v2">
+/* Jasne tła w całym serwisie; niebieskie akcenty i przyciski */
+:root{--nx-light-bg:#f4f7fb;--nx-light-card:#fff;--nx-light-border:#e1e8f0;--nx-blue:#1769c2}
+.nx-inbox,.nx-explore header,.nx-profile-publications,.nx-public-posts,
+.nx-profile-text-post,.nx-my-gallery,.nx-public-about,.nx-public-profile-card,
+.nx-public-profile-identity,.nx-profile-editor,.nx-reels-heading,
+.nx-reel-comments,.nx-story-editor-card,.chat .hmenu,
+.nx-command,.nx-quick-search,#nxRadioPanel,#nxToolsDrawer,
+.panel,.empty,.notice{
+ background:#fff!important;color:#263447!important;
+ border-color:#e1e8f0!important;box-shadow:0 4px 16px #24364b0b!important;
+}
+.nx-inbox-head .eb,.nx-inbox-name strong,.nx-inbox-preview,
+.nx-profile-section-head h3,.nx-my-profile-head h2,
+.nx-profile-editor-title span,.nx-reels-heading h2,
+.nx-command,.nx-command-item,.nx-tools-option,
+.nx-radio-title,.nx-radio-meta,.nx-inbox-name time{color:#263447!important}
+.nx-inbox-search,.nx-explore header .field,
+.nx-profile-editor>.field,.nx-profile-editor input.field,
+.nx-profile-editor textarea.field,.nx-command-input,
+.nx-inbox .field,.nx-inbox input,.nx-inbox textarea{
+ background:#f4f7fb!important;color:#263447!important;border:1px solid #dce5ef!important;
+}
+.nx-inbox-tabs button,.nx-inbox-row,.nx-inbox-row:hover,
+.nx-inbox-row:has(.nx-inbox-preview b),.nx-person,
+.nx-reel-controls button,.nx-reel-sound,.nx-reel-comments,
+.nx-story-editor-actions button,.chat .hmenu button,
+.nx-command-item,.nx-tools-option,.nx-radio-list button{
+ background:#f0f5fb!important;color:#1769c2!important;border:1px solid #dce7f1!important;
+}
+.nx-inbox-tabs button.on,.nx-inbox-head .action,
+.nx-inbox .action,.nx-inbox .inbu,
+.nx-reel-controls button:active,.nx-reel-sound:active,
+.nx-story-editor-actions .action,.nx-command-item.active,
+.nx-tools-option.active,#nxRadioBtn,#nxRadioPanel .action{
+ background:#1769c2!important;color:#fff!important;border-color:#1769c2!important;
+}
+.nx-inbox-row:hover,.nx-command-item:hover,.nx-tools-option:hover,
+.nx-person:hover,.nx-reel-controls button:hover,.nx-reel-sound:hover{
+ background:#e6f1fc!important;color:#145da9!important;
+}
+.nx-profile-post,.nx-public-profile-card,.nx-story-card,
+.nx-explore-tile,.nx-inbox-row,.nx-notif-item,.nx-reel{
+ color:#263447!important;border-color:#e1e8f0!important;
+}
+.nx-profile-editor-title,.nx-profile-section-head,
+.nx-inbox-tabs,.nx-inbox-head,.nx-reel-comments{
+ border-color:#e1e8f0!important;
+}
+.chat .hmenu{background:#fff!important}
+.chat .hmenu button{color:#1769c2!important}
+#nxToolsDrawer{background:#fff!important;color:#263447!important;border-left:1px solid #e1e8f0!important}
+#nxToolsDrawer .nx-tools-head,#nxToolsDrawer .nx-tools-head strong,
+#nxToolsDrawer .nx-tools-option span{color:#263447!important}
+#nxToolsDrawer .nx-tools-head button{background:#edf4fb!important;color:#1769c2!important}
+#nxRadioPanel{background:#fff!important;color:#263447!important;border-color:#e1e8f0!important}
+#nxRadioPanel button{color:#1769c2!important}
+#nxRadioPanel .nx-radio-now{background:#eaf3fc!important;color:#1769c2!important}
+#nxRadioPanel input{background:#f4f7fb!important;color:#263447!important}
+#nxFollowModal{background:#f4f7fbdc!important}
+#nxFollowModal .person{background:#fff!important;color:#263447!important;border-color:#e1e8f0!important}
+#vc.content.cm,#vc.content.cm>.chat,#vc.content.cm>.chat>.col,
+#vc.content.cm .box,#vc.content.cm .typing{background:#f4f7fb!important;color:#263447!important}
+#vc.content.cm .ch,#vc.content.cm .compose,
+#vc.content.cm .emojis{background:#fff!important;color:#263447!important;border-color:#e1e8f0!important}
+#vc.content.cm .msg .bubble{background:#fff!important;color:#263447!important;border:1px solid #e1e8f0!important}
+#vc.content.cm .msg.mine .bubble{background:#1769c2!important;color:#fff!important;border-color:#1769c2!important}
+#vc.content.cm .compose textarea.field{background:#f4f7fb!important;color:#263447!important;border-color:#dce5ef!important}
+#vc.content.cm .compose .ghost{color:#1769c2!important;background:transparent!important}
+#vc.content.cm .compose #send{background:#1769c2!important;color:#fff!important}
+#vc.content.cm .ch .ghost,#vc.content.cm .emojis button{background:#edf4fb!important;color:#1769c2!important}
+.nx-dm-message.mine .bubble,.nx-mini-msg.mine{background:#1769c2!important;color:#fff!important}
+.nx-dm-message:not(.mine) .bubble{background:#fff!important;color:#263447!important}
+.nx-dm-message .nx-dm-quote{background:#edf4fb!important;color:#344a61!important}
+.nx-dm-message.mine .nx-dm-quote{background:#145da9!important;color:#fff!important}
+@media(max-width:760px){
+ .nx-inbox{padding:12px!important;border-radius:16px!important}
+ #nxToolsDrawer{background:#fff!important}
+ #vc.content.cm .compose{background:#fff!important}
+}
+</style>
 </body></html>
