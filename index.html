@@ -1703,6 +1703,38 @@ img,video,iframe{max-width:100%}
   .bottom .nav{padding-inline:1px!important}
 }
 
+
+/* Story editor and Instagram-like overlays */
+.nx-story-editor{position:fixed;inset:0;z-index:320;background:#050309ed;display:grid;place-items:center;padding:12px;overflow:auto}
+.nx-story-editor-card{width:min(520px,100%);max-height:96dvh;overflow:auto;border:1px solid #68415f;border-radius:20px;background:#171019;box-shadow:0 24px 80px #000b;color:#fff}
+.nx-story-editor-card>header{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid #ffffff16}
+.nx-story-editor-preview{position:relative;width:min(100%,360px);height:min(48dvh,480px);margin:12px auto;background:#08070b;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.nx-story-editor-preview img,.nx-story-editor-preview video{width:100%;height:100%;object-fit:contain}
+.nx-story-editor-overlay{position:absolute;inset:auto 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.nx-story-sticker{padding:6px 11px;border-radius:10px;background:#100b12c9;color:#fff;font-size:13px;font-weight:750;text-shadow:0 1px 3px #000}
+.nx-story-sticker-text{font-size:17px;background:#100b12a8;max-width:95%;overflow-wrap:anywhere;text-align:center}
+.nx-story-editor-tools{padding:0 14px 14px;display:grid;gap:10px}
+.nx-story-editor-tools>label{display:grid;gap:5px;font-size:12px;color:#d9c7d4}
+.nx-story-editor-tools .field{min-height:40px}
+.nx-story-stickers{display:flex;gap:18px;flex-wrap:wrap}
+.nx-story-stickers label{display:flex;gap:7px;align-items:center;font-size:13px}
+.nx-story-editor-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:3px}
+.nx-story-editor-actions button{min-width:110px}
+.nx-story-stickers input{accent-color:#e35b9a;width:18px;height:18px}
+.nx-story-stickers label{cursor:pointer}
+.nx-story-stickers~label input{max-width:100%}
+.nx-story-stickers~small{font-size:11px}
+.nx-story-stickers~label .field{padding:9px}
+.nx-story-stickers~label{font-size:12px}
+.nx-story-viewer .nx-story-stickers{position:absolute;z-index:3;left:12px;right:12px;bottom:115px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.nx-story-view-sticker{padding:6px 11px;border-radius:10px;background:#100b12bd;color:#fff;font-size:13px;font-weight:800;text-shadow:0 1px 3px #000}
+.nx-story-caption{padding:8px 12px;border-radius:12px;background:#100b12a8;color:#fff;font-weight:650;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.nx-story-audio{display:flex;align-items:center;gap:8px;justify-content:center;margin:0 auto 8px;max-width:100%;font-size:11px}
+.nx-story-audio span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx-story-audio button{border:1px solid #ffffff55;background:#171019cc;color:#fff;border-radius:20px;padding:7px 10px}
+.nx-story-audio audio{display:none}
+.nx-story-card .nx-story-bottom{z-index:5}
+@media(max-width:600px){.nx-story-editor{padding:0}.nx-story-editor-card{width:100%;max-height:100dvh;border-radius:0}.nx-story-editor-preview{height:42dvh;margin:9px auto}.nx-story-editor-actions button{flex:1}.nx-story-viewer .nx-story-stickers{bottom:130px}}
 </style></head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -1906,27 +1938,69 @@ async function nxLoadStories(){
  h+=nxStoryGroups.map((g,i)=>'<div class="nx-story" onclick="nxOpenStory('+i+')"><div class="nx-story-ring"><span>'+(g.p.avatar_url?'<img src="'+esc(g.p.avatar_url)+'">':esc((g.p.nickname||'U')[0].toUpperCase()))+'</span></div><span class="nx-story-name">'+esc(g.p.nickname||'Użytkownik')+'</span></div>').join('');
  bar.innerHTML=h||'<div class="muted">Nie ma jeszcze relacji. Dodaj pierwszą.</div>';
 }
+let nxStoryDraftFile=null,nxStoryDraftAudio=null,nxStoryEditId=null,nxStoryDraftMeta={};
+function nxStoryMeta(story){
+ const raw=story?.caption||'';
+ if(raw.startsWith('NXSTORY1:')){try{return JSON.parse(raw.slice(9))}catch(e){}}
+ return {text:raw,filter:'none',showDate:false,showTime:false,music_path:'',music_name:''};
+}
+function nxStoryMetaCaption(meta){return 'NXSTORY1:'+JSON.stringify(meta)}
 function nxChooseStory(){
  if(!needLogin())return;
- let inp=$('nxStoryFile');if(!inp){inp=document.createElement('input');inp.id='nxStoryFile';inp.type='file';inp.accept='image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime';inp.hidden=true;document.body.append(inp);inp.onchange=nxUploadStory}
- inp.value='';inp.click();
+ const inp=$('nxStoryFile');if(!inp){const el=document.createElement('input');el.id='nxStoryFile';el.type='file';el.accept='image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime';el.hidden=true;document.body.append(el);el.onchange=()=>{const file=el.files?.[0];if(file)nxOpenStoryEditor(file);el.value=''}}
+ $('nxStoryFile').value='';$('nxStoryFile').click();
 }
-async function nxUploadStory(){
- const inp=$('nxStoryFile'),file=inp?.files?.[0];if(file)await nxUploadStoryFile(file);
+function nxOpenStoryEditor(file=null,storyId=null){
+ if(!needLogin())return;
+ nxStoryDraftFile=file;nxStoryDraftAudio=null;nxStoryEditId=storyId;const story=storyId?nxStories.find(x=>x.id===storyId):null;
+ nxStoryDraftMeta=story?nxStoryMeta(story):{text:'',filter:'none',showDate:false,showTime:false,music_path:'',music_name:''};
+ const old=document.getElementById('nxStoryEditor');old?.remove();
+ const modal=document.createElement('div');modal.id='nxStoryEditor';modal.className='nx-story-editor';
+ const src=file?URL.createObjectURL(file):story?nxStoryUrl(story):'';
+ const isVideo=(file?.type||story?.media_type)==='video'||(file?.type||'').startsWith('video/');
+ modal.innerHTML='<section class="nx-story-editor-card"><header><b>'+(story?'Edytuj relację':'Przygotuj relację')+'</b><button type="button" class="ghost" onclick="nxCloseStoryEditor()">✕</button></header><div class="nx-story-editor-preview" id="nxStoryEditorPreview">'+(src?(isVideo?'<video src="'+esc(src)+'" muted autoplay loop playsinline></video>':'<img src="'+esc(src)+'" alt="Podgląd relacji">'):'<div class="muted">Wybierz zdjęcie lub film</div>')+'<div class="nx-story-editor-overlay" id="nxStoryDraftOverlay"></div></div><div class="nx-story-editor-tools"><label>Tekst relacji<input class="field" id="nxStoryDraftText" maxlength="180" placeholder="Dodaj opis…"></label><label>Wygląd<select class="field" id="nxStoryDraftFilter"><option value="none">Oryginalny</option><option value="warm">Ciepły</option><option value="mono">Czarno-biały</option><option value="vivid">Wyrazisty</option><option value="soft">Miękki</option></select></label><div class="nx-story-stickers"><label><input type="checkbox" id="nxStoryDraftDate"> Data</label><label><input type="checkbox" id="nxStoryDraftTime"> Godzina</label></div><label>Muzyka / dźwięk <input class="field" id="nxStoryDraftAudio" type="file" accept="audio/*"></label><small id="nxStoryAudioName" class="muted">'+(nxStoryDraftMeta.music_name?'Zapisana muzyka: '+esc(nxStoryDraftMeta.music_name):'Wybierz własny plik audio (MP3, M4A, OGG lub WebM).')+'</small><div class="nx-story-editor-actions"><button type="button" class="ghost" onclick="nxCloseStoryEditor()">Anuluj</button><button type="button" class="action" id="nxStoryPublishBtn" onclick="nxSaveStoryDraft()">'+(story?'Zapisz zmiany':'Opublikuj relację')+'</button></div></div></section>';
+ document.body.append(modal);
+ $('nxStoryDraftText').value=nxStoryDraftMeta.text||'';$('nxStoryDraftFilter').value=nxStoryDraftMeta.filter||'none';$('nxStoryDraftDate').checked=!!nxStoryDraftMeta.showDate;$('nxStoryDraftTime').checked=!!nxStoryDraftMeta.showTime;
+ ['nxStoryDraftText','nxStoryDraftFilter','nxStoryDraftDate','nxStoryDraftTime'].forEach(id=>$(id).addEventListener('input',nxUpdateStoryDraftPreview));
+ $('nxStoryDraftAudio').onchange=e=>{nxStoryDraftAudio=e.target.files?.[0]||null;if(nxStoryDraftAudio)$('nxStoryAudioName').textContent='Nowy plik: '+nxStoryDraftAudio.name};
+ nxUpdateStoryDraftPreview();
+ modal.addEventListener('click',e=>{if(e.target===modal)nxCloseStoryEditor()});
 }
-async function nxUploadStoryFile(file){
- const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'];
- if(!allowed.includes(file.type))return toast('Wybierz zdjęcie lub film w obsługiwanym formacie.');
- if(file.size>50*1024*1024)return toast('Maksymalny rozmiar relacji to 50 MB.');
- const caption=(prompt('Dodaj krótki opis relacji (opcjonalnie):')||'').trim().slice(0,180);
- const ext=(file.name.split('.').pop()||'webm').toLowerCase().replace(/[^a-z0-9]/g,'')||'webm';
- const path=me.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;
- toast('Wysyłanie relacji…');
- const up=await db.storage.from('nexora-stories').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
- if(up.error)return toast('Nie udało się dodać relacji: '+up.error.message);
- const ins=await db.from('nexora_stories').insert({user_id:me.id,media_path:path,media_type:file.type.startsWith('video/')?'video':'image',caption,expires_at:new Date(Date.now()+86400000).toISOString()});
- if(ins.error){await db.storage.from('nexora-stories').remove([path]);return toast('Nie udało się zapisać relacji: '+ins.error.message)}
- toast('Relacja opublikowana. Zniknie po 24 godzinach.');await nxLoadStories();
+function nxUpdateStoryDraftPreview(){
+ const overlay=$('nxStoryDraftOverlay'),media=$('nxStoryEditorPreview')?.querySelector('img,video');if(!overlay)return;
+ const filter=$('nxStoryDraftFilter')?.value||'none';if(media)media.style.filter=({warm:'sepia(.25) saturate(1.25)',mono:'grayscale(1)',vivid:'saturate(1.55) contrast(1.08)',soft:'brightness(1.08) saturate(.8)'}[filter]||'none');
+ const parts=[];if($('nxStoryDraftDate')?.checked)parts.push(new Date().toLocaleDateString('pl-PL'));if($('nxStoryDraftTime')?.checked)parts.push(new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}));const text=$('nxStoryDraftText')?.value.trim();if(text)parts.push(text);
+ overlay.innerHTML=parts.map((x,i)=>'<span class="nx-story-sticker '+(i===parts.length-1&&text?'nx-story-sticker-text':'')+'">'+esc(x)+'</span>').join('');
+}
+function nxCloseStoryEditor(){const modal=$('nxStoryEditor');const src=modal?.querySelector('video,img')?.src;if(src?.startsWith('blob:'))URL.revokeObjectURL(src);modal?.remove();nxStoryDraftFile=null;nxStoryDraftAudio=null;nxStoryEditId=null}
+async function nxSaveStoryDraft(){
+ const btn=$('nxStoryPublishBtn');if(!btn)return;
+ const text=$('nxStoryDraftText').value.trim(),filter=$('nxStoryDraftFilter').value,showDate=$('nxStoryDraftDate').checked,showTime=$('nxStoryDraftTime').checked;
+ if(!nxStoryEditId&&!nxStoryDraftFile)return toast('Wybierz najpierw zdjęcie lub film.');
+ if(nxStoryDraftFile&&!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','video/quicktime'].includes(nxStoryDraftFile.type))return toast('Nieobsługiwany format pliku.');
+ if(nxStoryDraftFile&&nxStoryDraftFile.size>50*1024*1024)return toast('Maksymalny rozmiar relacji to 50 MB.');
+ if(nxStoryDraftAudio&&(!nxStoryDraftAudio.type.startsWith('audio/')||nxStoryDraftAudio.size>15*1024*1024))return toast('Plik audio musi mieć format audio i maksymalnie 15 MB.');
+ btn.disabled=true;btn.textContent='Zapisywanie…';
+ try{
+  const meta={text,filter,showDate,showTime,music_path:nxStoryDraftMeta.music_path||'',music_name:nxStoryDraftMeta.music_name||''};
+  const uploads=[];
+  if(nxStoryDraftFile){const file=nxStoryDraftFile,ext=(file.name.split('.').pop()||'webm').toLowerCase().replace(/[^a-z0-9]/g,'')||'webm',path=me.id+'/'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const {error}=await db.storage.from('nexora-stories').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)throw error;uploads.push(path);meta.media_type=file.type.startsWith('video/')?'video':'image';meta.new_media_path=path}
+  if(nxStoryDraftAudio){const f=nxStoryDraftAudio,ext=(f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3',path=me.id+'/audio-'+Date.now()+'-'+crypto.randomUUID()+'.'+ext;const {error}=await db.storage.from('nexora-stories').upload(path,f,{cacheControl:'3600',upsert:false,contentType:f.type});if(error)throw error;uploads.push(path);meta.music_path=path;meta.music_name=f.name.slice(0,80)}
+  delete meta.new_media_path;delete meta.media_type;
+  if(nxStoryEditId){
+   const story=nxStories.find(x=>x.id===nxStoryEditId);if(!story)throw new Error('Nie znaleziono relacji.');
+   const patch={caption:nxStoryMetaCaption(meta)};
+   if(nxStoryDraftFile){patch.media_path=uploads[0];patch.media_type=nxStoryDraftFile.type.startsWith('video/')?'video':'image'}
+   const {error}=await db.from('nexora_stories').update(patch).eq('id',nxStoryEditId).eq('user_id',me.id);if(error)throw error;
+   if(nxStoryDraftFile)await db.storage.from('nexora-stories').remove([story.media_path]);
+   toast('Zmiany relacji zapisane.');
+  }else{
+   const filePath=uploads.find(p=>!p.includes('/audio-'))||uploads[0],fileType=nxStoryDraftFile.type.startsWith('video/')?'video':'image';
+   const {error}=await db.from('nexora_stories').insert({user_id:me.id,media_path:filePath,media_type:fileType,caption:nxStoryMetaCaption(meta),expires_at:new Date(Date.now()+86400000).toISOString()});if(error)throw error;
+   toast('Relacja opublikowana. Zniknie po 24 godzinach.');
+  }
+  nxCloseStoryEditor();await nxLoadStories();
+ }catch(e){toast('Nie udało się zapisać relacji: '+(e.message||'błąd'));btn.disabled=false;btn.textContent=nxStoryEditId?'Zapisz zmiany':'Opublikuj relację'}
 }
 let nxBoomerangStream=null,nxBoomerangRecorder=null;
 function nxStopBoomerangCamera(){
@@ -1981,20 +2055,19 @@ function nxStoryAdvance(){clearTimeout(nxStoryTimer);nxNextStory()}
 function nxRenderStory(){
  clearTimeout(nxStoryTimer);const g=nxStoryGroups[nxStoryGroupIndex],x=g?.items?.[nxStoryItemIndex];if(!x)return nxCloseStory();
  document.getElementById('nxStoryViewer')?.remove();nxStoryRemaining=6000;nxStoryPaused=false;
+ const meta=nxStoryMeta(x),filter=({warm:'sepia(.25) saturate(1.25)',mono:'grayscale(1)',vivid:'saturate(1.55) contrast(1.08)',soft:'brightness(1.08) saturate(.8)'}[meta.filter]||'none'),mine=me&&me.id===x.user_id;
  const box=document.createElement('div');box.id='nxStoryViewer';box.className='nx-story-viewer';
- const mediaEl=x.media_type==='video'?'<video class="nx-story-media" src="'+esc(nxStoryUrl(x))+'" autoplay playsinline></video>':'<img class="nx-story-media" src="'+esc(nxStoryUrl(x))+'" alt="Relacja">';
- const mine=me&&me.id===x.user_id;
+ const mediaEl=x.media_type==='video'?'<video class="nx-story-media" style="filter:'+filter+'" src="'+esc(nxStoryUrl(x))+'" autoplay playsinline></video>':'<img class="nx-story-media" style="filter:'+filter+'" src="'+esc(nxStoryUrl(x))+'" alt="Relacja">';
  const bars=g.items.map((it,i)=>'<span class="nx-story-segment"><i style="transform:scaleX('+(i<nxStoryItemIndex?1:0)+')"></i></span>').join('');
- box.innerHTML='<div class="nx-story-card">'+mediaEl+'<div class="nx-story-shade"></div><div class="nx-story-top"><div class="nx-story-head"><div class="nx-story-progress">'+bars+'</div><div class="nx-story-user"><b>'+esc(g.p.nickname||'Użytkownik')+'</b><small>'+new Date(x.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'</small></div></div><button class="nx-story-close" onclick="nxCloseStory()" aria-label="Zamknij relację">×</button></div><div class="nx-story-tap nx-story-tap-left" aria-label="Poprzednia relacja"></div><div class="nx-story-tap nx-story-tap-right" aria-label="Następna relacja"></div><div class="nx-story-bottom">'+(x.caption?'<div class="nx-story-caption">'+esc(x.caption)+'</div>':'')+'<div class="nx-story-actions">'+(mine?'<button onclick="nxDeleteStory(\''+x.id+'\')">Usuń relację</button>':'<span class="nx-story-react-label">Reaguj</span>'+['❤️','🔥','😂','😍','😮','👏'].map(e=>'<button class="nx-story-reaction" onclick="nxReactStory(\''+x.id+'\',\''+e+'\')">'+e+'</button>').join('')+'<button onclick="openDM(\''+x.user_id+'\');nxCloseStory()">Odpowiedz</button>')+'<button onclick="nxStoryAdvance()">Dalej ›</button></div></div></div>';
+ const stickers=(meta.showDate?'<span class="nx-story-view-sticker">'+new Date(x.created_at).toLocaleDateString('pl-PL')+'</span>':'')+(meta.showTime?'<span class="nx-story-view-sticker">'+new Date(x.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'</span>':'')+(meta.text?'<div class="nx-story-caption">'+esc(meta.text)+'</div>':'');
+ const audio=meta.music_path?'<div class="nx-story-audio"><span>♫ '+esc(meta.music_name||'Muzyka')+'</span><button type="button" onclick="nxToggleStoryMusic(this)">▶ Odtwórz</button><audio preload="none" src="'+esc(nxStoryUrl({media_path:meta.music_path}))+'"></audio></div>':'';
+ box.innerHTML='<div class="nx-story-card">'+mediaEl+'<div class="nx-story-shade"></div><div class="nx-story-top"><div class="nx-story-head"><div class="nx-story-progress">'+bars+'</div><div class="nx-story-user"><b>'+esc(g.p.nickname||'Użytkownik')+'</b><small>'+new Date(x.created_at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'</small></div></div><button class="nx-story-close" onclick="nxCloseStory()" aria-label="Zamknij relację">×</button></div><div class="nx-story-tap nx-story-tap-left" aria-label="Poprzednia relacja"></div><div class="nx-story-tap nx-story-tap-right" aria-label="Następna relacja"></div><div class="nx-story-stickers">'+stickers+'</div><div class="nx-story-bottom">'+audio+'<div class="nx-story-actions">'+(mine?'<button onclick="nxOpenStoryEditor(null,\''+x.id+'\')">✏ Edytuj</button><button onclick="nxDeleteStory(\''+x.id+'\')">Usuń</button>':'<span class="nx-story-react-label">Reaguj</span>'+['❤️','🔥','😂','😍','😮','👏'].map(e=>'<button class="nx-story-reaction" onclick="nxReactStory(\''+x.id+'\',\''+e+'\')">'+e+'</button>').join('')+'<button onclick="openDM(\''+x.user_id+'\');nxCloseStory()">Odpowiedz</button>')+'<button onclick="nxStoryAdvance()">Dalej ›</button></div></div></div>';
  box.addEventListener('click',e=>{if(e.target===box)nxCloseStory()});
- box.querySelector('.nx-story-tap-left').onclick=()=>nxPrevStory();
- box.querySelector('.nx-story-tap-right').onclick=()=>nxStoryAdvance();
- box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;nxPauseStory()});
- box.addEventListener('pointerup',()=>nxResumeStory());box.addEventListener('pointercancel',()=>nxResumeStory());
- document.body.append(box);
- const video=box.querySelector('video');if(video){video.addEventListener('ended',nxStoryAdvance);video.addEventListener('error',()=>toast('Nie udało się odtworzyć filmu.'))}
- else nxStartStoryTimer();
+ box.querySelector('.nx-story-tap-left').onclick=()=>nxPrevStory();box.querySelector('.nx-story-tap-right').onclick=()=>nxStoryAdvance();
+ box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;nxPauseStory()});box.addEventListener('pointerup',()=>nxResumeStory());box.addEventListener('pointercancel',()=>nxResumeStory());
+ document.body.append(box);const video=box.querySelector('video');if(video){video.addEventListener('ended',nxStoryAdvance);video.addEventListener('error',()=>toast('Nie udało się odtworzyć filmu.'))}else nxStartStoryTimer();
 }
+function nxToggleStoryMusic(btn){const audio=btn.parentElement?.querySelector('audio');if(!audio)return;if(audio.paused){audio.play().then(()=>{btn.textContent='Ⅱ Pauza'}).catch(()=>toast('Nie można odtworzyć pliku audio.'))}else{audio.pause();btn.textContent='▶ Odtwórz'}}
 function nxStartStoryTimer(){
  const bar=document.querySelector('#nxStoryViewer .nx-story-segment:last-child i');if(!bar)return;
  nxStoryDeadline=Date.now()+nxStoryRemaining;bar.style.transition='transform '+nxStoryRemaining+'ms linear';requestAnimationFrame(()=>bar.style.transform='scaleX(1)');
