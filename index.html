@@ -3449,7 +3449,7 @@ window.nxOpenCommand=function(){
   const b=e.target.closest('button');if(!b)return;back.remove();
   if(b.dataset.nxSearchUser)openProfile(b.dataset.nxSearchUser);
   else if(b.dataset.nxSearchPost){const u=new URL(location.href);u.searchParams.set('post',b.dataset.nxSearchPost);location.href=u.href}
-  else if(b.dataset.nxSearchRoom){setView('rooms');toast('Wybierz publiczny pokój z listy czatów.')}
+  else if(b.dataset.nxSearchRoom)openRoom(b.dataset.nxSearchRoom)
  })}
  search();
 };
