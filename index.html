@@ -5618,3 +5618,31 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
   }
 }
 </style>
+
+
+<style id="nx-menu-green-to-screen-top-v2">
+@media(max-width:760px){
+  html,body{
+    margin:0!important;padding:0!important;
+    background:#123d2b!important;
+  }
+  .app{
+    padding-top:0!important;margin-top:0!important;
+    background:#123d2b!important;
+  }
+  .main{
+    padding-top:0!important;margin-top:0!important;
+    background:#123d2b!important;
+  }
+  .main>.head{
+    margin-top:0!important;
+    border-top:0!important;
+    padding-top:calc(10px + env(safe-area-inset-top,0px))!important;
+    min-height:calc(58px + env(safe-area-inset-top,0px))!important;
+    background:
+      radial-gradient(circle at 8% 15%,rgba(255,255,255,.2) 0 1px,transparent 2px),
+      radial-gradient(circle at 92% 70%,rgba(255,255,255,.18) 0 1px,transparent 2px),
+      linear-gradient(105deg,#123d2b 0%,#18583a 48%,#123d2b 100%)!important;
+  }
+}
+</style>
