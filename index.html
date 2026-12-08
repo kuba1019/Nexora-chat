@@ -2,7 +2,7 @@
 <html lang="pl"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#123d2b">
 <meta name="description" content="NEXORA — darmowy czat 18+ bez rejestracji. Główny czat, pokoje, prywatne wiadomości ze zdjęciami i losowe rozmowy.">
 <meta property="og:type" content="website"><meta property="og:title" content="NEXORA — darmowy czat 18+"><meta property="og:description" content="Wejdź jako gość, bez rejestracji. Główny czat, pokoje, prywatne wiadomości ze zdjęciami i losowe rozmowy."><meta property="og:image" content="https://nexora-chat-wous.onrender.com/og.png"><meta property="og:url" content="https://nexora-chat-wous.onrender.com/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
@@ -5674,6 +5674,55 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
   .main>.head>.row{
     width:100%!important;
     max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+}
+</style>
+
+
+<style id="nx-menu-fill-top-no-green-gap-v4">
+/* Pasek nawigacji zajmuje całą górną przestrzeń; bez pustego zielonego pola nad nim */
+@media(max-width:760px){
+  html,body{
+    margin:0!important;padding:0!important;
+    width:100%!important;min-height:100%!important;
+    background:#fff!important;
+  }
+  .app{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;height:100dvh!important;min-height:100dvh!important;
+    margin:0!important;padding:0!important;
+    box-sizing:border-box!important;background:#fff!important;
+    overflow:hidden!important;
+  }
+  .main{
+    display:flex!important;flex-direction:column!important;
+    flex:1 1 auto!important;width:100%!important;min-width:0!important;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    margin:0!important;padding:0!important;
+    box-sizing:border-box!important;background:#fff!important;
+    overflow:hidden!important;
+  }
+  .main>.head{
+    display:flex!important;flex:0 0 auto!important;
+    position:relative!important;top:auto!important;
+    width:100vw!important;min-width:100vw!important;max-width:100vw!important;
+    margin:0 0 0 calc(50% - 50vw)!important;
+    box-sizing:border-box!important;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px!important;
+    min-height:calc(58px + env(safe-area-inset-top,0px))!important;
+    height:auto!important;border-radius:0!important;
+    background:
+      radial-gradient(circle at 8% 15%,rgba(255,255,255,.2) 0 1px,transparent 2px),
+      radial-gradient(circle at 92% 70%,rgba(255,255,255,.18) 0 1px,transparent 2px),
+      linear-gradient(105deg,#123d2b 0%,#18583a 48%,#123d2b 100%)!important;
+    border:0!important;border-bottom:2px solid #d5b66b!important;
+    box-shadow:0 5px 16px rgba(10,42,27,.24)!important;
+    overflow:hidden!important;
+  }
+  .main>.head>.row{min-width:0!important;box-sizing:border-box!important}
+  .nx-mobile-brand{
+    flex:0 0 62px!important;width:100%!important;max-width:100%!important;
     box-sizing:border-box!important;
   }
 }
