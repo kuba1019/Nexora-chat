@@ -3016,6 +3016,7 @@ async function renderRooms(){
  let h=`
  <section class="nx-home-welcome">
    <div class="nx-home-welcome-kicker"><span class="nx-home-welcome-dot"></span> NEXORA · CZAT I SPOŁECZNOŚĆ</div>
+   <div class="nx-holiday-label">🎄 Świąteczny klimat NEXORY</div>
    <h1 class="nx-home-welcome-title">NEXORA</h1>
    <div class="nx-home-welcome-tagline">Łączy nas rozmowa.</div>
    <p>Poznaj nowe osoby, rozmawiaj na żywo i dołączaj do pokoi tematycznych.</p>
@@ -3025,6 +3026,7 @@ async function renderRooms(){
      <button class="ghost" id="goShare">Udostępnij</button>
    </div>
    <div class="nx-home-welcome-features"><span>💬 Rozmowy na żywo</span><span>👥 Pokoje tematyczne</span><span>🔒 Prywatne wiadomości</span></div>
+   <div class="nx-holiday-decor" aria-hidden="true"><span class="nx-snow nx-snow-a">❄</span><span class="nx-snow nx-snow-b">✦</span><span class="nx-snow nx-snow-c">❄</span><span class="nx-holiday-tree">🎄</span></div>
    <div class="nx-welcome-art" aria-hidden="true"><div class="nx-art-orbit"></div><div class="nx-art-bubble nx-art-bubble-one"><i></i><i></i><i></i></div><div class="nx-art-bubble nx-art-bubble-two"><span>Hej! 👋</span><b>Miło Cię poznać</b></div><div class="nx-art-avatar">N</div><div class="nx-art-spark nx-art-spark-one">✦</div><div class="nx-art-spark nx-art-spark-two">✧</div></div>
  </section>
  <section class="portal-stats"><div><strong>🟢 ${online}</strong><span>online teraz</span></div><div><strong>👥 ${members}</strong><span>użytkowników</span></div><div><strong>💬 ${today}</strong><span>wiadomości dzisiaj</span></div><div><strong>🔞 18+</strong><span>strefa dorosłych</span></div></section>
@@ -5130,5 +5132,19 @@ body:not(:has(#vc.content.cm)) .bottom{
 @media(max-width:680px){.nx-home-welcome{min-height:0;padding-right:16px;background:linear-gradient(145deg,#fff 0%,#fff 65%,#f4f9fe 100%)}.nx-welcome-art{position:relative;right:auto;top:auto;transform:none;width:100%;height:112px;margin:12px 0 -7px;max-width:250px;align-self:center}.nx-art-orbit{width:100px;height:100px;right:70px;top:6px;box-shadow:0 0 0 10px #eaf3fb80,0 0 0 22px #f1f7fc80}.nx-art-bubble-one{width:75px;height:39px;left:2px;top:16px}.nx-art-bubble-two{right:0;top:46px;min-width:148px;padding:9px 11px}.nx-art-avatar{right:77px;top:0;width:36px;height:36px}.nx-art-spark-one{right:4px;top:5px}.nx-art-spark-two{left:15px;bottom:5px}}
 @media(prefers-reduced-motion:no-preference){.nx-art-bubble-one{animation:nxBubbleFloat 5s ease-in-out infinite}.nx-art-bubble-two{animation:nxBubbleFloat 5.8s ease-in-out infinite reverse}.nx-art-avatar{animation:nxAvatarFloat 4.8s ease-in-out infinite}}
 @keyframes nxBubbleFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}@keyframes nxAvatarFloat{0%,100%{translate:0 0}50%{translate:0 4px}}
+</style>
+<style id="nx-holiday-theme-v1">
+.nx-home-welcome{border-color:#dce8f1;background:linear-gradient(112deg,#fff 0%,#fff 55%,#f2f8fd 100%)}
+.nx-home-welcome:before{content:"";position:absolute;z-index:2;left:18px;right:18px;top:0;height:5px;border-radius:0 0 8px 8px;background:radial-gradient(circle at 5% 50%,#d94c55 0 3px,transparent 4px),radial-gradient(circle at 17% 50%,#2caa79 0 3px,transparent 4px),radial-gradient(circle at 29% 50%,#e6b84f 0 3px,transparent 4px),radial-gradient(circle at 41% 50%,#d94c55 0 3px,transparent 4px),radial-gradient(circle at 53% 50%,#2caa79 0 3px,transparent 4px),radial-gradient(circle at 65% 50%,#e6b84f 0 3px,transparent 4px),radial-gradient(circle at 77% 50%,#d94c55 0 3px,transparent 4px),radial-gradient(circle at 89% 50%,#2caa79 0 3px,transparent 4px);opacity:.85}
+.nx-holiday-label{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 10px;border:1px solid #e8e4d7;border-radius:999px;background:linear-gradient(90deg,#fffaf0,#f4fbf7);color:#557b69;font-size:11px;font-weight:750;letter-spacing:.2px}
+.nx-holiday-decor{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.nx-snow{position:absolute;color:#8ab9df;text-shadow:0 2px 8px #8ab9df55;animation:nxHolidayDrift 5s ease-in-out infinite}
+.nx-snow-a{right:25px;top:24px;font-size:22px;animation-delay:-1s}
+.nx-snow-b{right:205px;top:35px;font-size:17px;color:#d4ad61;animation-delay:-2.5s}
+.nx-snow-c{right:22px;bottom:22px;font-size:15px;animation-delay:-3.5s}
+.nx-holiday-tree{position:absolute;right:22px;bottom:10px;font-size:25px;filter:drop-shadow(0 3px 4px #315d821c);animation:nxHolidayDrift 6s ease-in-out infinite}
+@keyframes nxHolidayDrift{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+@media(max-width:680px){.nx-home-welcome:before{left:12px;right:12px}.nx-snow-a{right:12px;top:17px;font-size:17px}.nx-snow-b{right:75px;top:auto;bottom:124px}.nx-snow-c{right:10px;bottom:132px}.nx-holiday-tree{right:4px;bottom:4px;font-size:20px}.nx-holiday-label{margin-top:10px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.nx-snow,.nx-holiday-tree{animation:none!important}}
 </style>
 </body></html>
