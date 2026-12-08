@@ -6338,5 +6338,43 @@ body.nx-menu-open .nx-drawer{box-shadow:18px 0 55px #183d2c30!important}
 #vc.content.cm>.chat>.col>.ch{min-height:62px;padding:9px 13px!important;background:linear-gradient(105deg,#123d2b,#1b6743 55%,#123d2b)!important;border-bottom:2px solid #d5b66b!important}#vc.content.cm>.chat>.col>.ch:after{display:none!important}#vc.content.cm>.chat>.col>.box{padding:16px clamp(10px,2vw,24px)!important}#vc.content.cm .msg{margin:10px 0!important}#vc.content.cm .msg .bubble{max-width:min(76%,620px)!important;padding:11px 14px!important;border-radius:15px!important;font-size:14px!important;line-height:1.55!important}#vc.content.cm .compose{padding:10px 13px calc(10px + env(safe-area-inset-bottom,0px))!important}#vc.content.cm .compose textarea.field{min-height:50px!important;border-radius:15px!important;padding:12px 14px!important}#vc.content.cm .compose #send{width:48px!important;height:48px!important;min-width:48px!important;border-radius:15px!important}
 @media(max-width:760px){.nx-room-tools{align-items:stretch;flex-direction:column;padding:10px}.nx-room-search{max-width:none;min-height:44px}.nx-room-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.nx-room-filters button{padding:9px 5px;font-size:10px;white-space:nowrap}.portal-room-grid{grid-template-columns:1fr;gap:9px}.portal-room{min-height:94px;padding:12px;gap:10px}.portal-room-icon{flex-basis:49px;width:49px;height:49px;font-size:23px}.portal-room-enter{padding:7px 8px;font-size:0}.portal-room-enter b{font-size:17px}#vc.content.cm>.chat>.col>.ch{min-height:58px;padding:7px 8px!important}#vc.content.cm>.chat>.col>.box{padding:10px 8px!important}#vc.content.cm .msg .bubble{max-width:84%!important;padding:9px 11px!important;font-size:14px!important}}
 </style>
+
+<style id="nx-chat-true-fullscreen-v5">
+/* Czat ma zajmować całą szerokość; lista osób jest wysuwanym panelem, nie kolumną */
+#vc.content.cm,body.fs #vc.content{
+ display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:100%!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#vc.content.cm>.chat,body.fs #vc>.chat{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:100%!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#vc.content.cm>.chat>.col,body.fs #vc>.chat>.col{
+ grid-column:1!important;display:flex!important;flex-direction:column!important;
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ height:100%!important;min-height:0!important;max-height:none!important;
+ margin:0!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+#vc.content.cm>.chat>.col>.box,body.fs #vc>.chat>.col>.box{
+ flex:1 1 0!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;min-height:0!important;overflow-y:auto!important;
+}
+#vc.content.cm>.chat>.members,body.fs #vc>.chat>.members{
+ position:absolute!important;z-index:50!important;top:0!important;right:0!important;bottom:0!important;
+ width:min( min(360px,88vw),100%)!important;max-width:100%!important;height:100%!important;
+ display:none!important;box-shadow:-18px 0 42px rgba(0,0,0,.2)!important;
+}
+#vc.content.cm>.chat>.members.show,body.fs #vc>.chat>.members.show{display:block!important}
+#vc.content.cm>.chat>.col>.ch,body.fs #vc>.chat>.col>.ch{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+#vc.content.cm>.chat>.col>.compose,body.fs #vc>.chat>.col>.compose{
+ flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+#vc.content.cm>.chat>.col>.compose textarea.field,body.fs #vc>.chat>.col>.compose textarea.field{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+</style>
+
 </body>
 </html>
