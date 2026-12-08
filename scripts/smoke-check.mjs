@@ -6,6 +6,8 @@ const manifest = JSON.parse(readFileSync('manifest.json', 'utf8'));
 const sw = readFileSync('sw.js', 'utf8');
 const css = readFileSync('nexora-modern.css', 'utf8');
 const pushFunction = readFileSync('supabase/functions/send-push/index.ts', 'utf8');
+const androidActivity = readFileSync('android/app/src/main/java/pl/nexora/chat/MainActivity.kt', 'utf8');
+const androidManifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
 
 assert.match(html, /<html\b/i, 'HTML root missing');
 assert.match(html, /<head\b[\s\S]*<\/head>/i, 'HTML head missing');
@@ -34,6 +36,10 @@ for (const table of ['direct_messages', 'private_messages', 'messages', 'notific
 assert.ok(pushFunction.includes('x-push-webhook-secret'), 'Push webhook authentication is missing');
 assert.ok(pushFunction.includes('SUPABASE_SERVICE_ROLE_KEY'), 'Push function must use server-side service role credentials');
 assert.ok(!/Bearer\s+eyJ[A-Za-z0-9._-]+/.test(pushFunction), 'A service-role JWT must never be hardcoded in source');
+assert.ok(androidActivity.includes('onShowFileChooser'), 'Android WebView file chooser support is missing');
+assert.ok(androidActivity.includes('onPermissionRequest'), 'Android WebView media permission handling is missing');
+assert.ok(androidManifest.includes('android.permission.CAMERA'), 'Android camera permission is missing');
+assert.ok(androidManifest.includes('android.permission.RECORD_AUDIO'), 'Android microphone permission is missing');
 
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 let checked = 0;
