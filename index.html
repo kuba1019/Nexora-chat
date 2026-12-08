@@ -2059,13 +2059,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 <div class="nx-xmas-greeting" role="note" aria-label="Życzenia świąteczne">🎁 Wesołych Świąt 🎁</div>
 <div class="nx-mobile-brand" aria-label="NEXORA — łączy nas rozmowa"><span class="nx-mobile-mark">N</span><span class="nx-mobile-word"><strong>NEXORA</strong><small>ŁĄCZY NAS ROZMOWA</small></span><span class="nx-mobile-live"><i></i> ONLINE</span></div>
 <div id="nxStoriesBar" class="nx-stories" aria-label="Relacje NEXORY"></div><div class="content" id="vc"><div class="empty">Ładowanie NEXORA…</div></div></main></div>
-<nav class="bottom" aria-label="Szybka nawigacja">
-<button class="nav" data-v="rooms"><b>🏠</b><span>Start</span></button>
-<button class="nav" data-v="feed"><b>⌂</b><span>Tablica</span></button><button class="nav" data-v="explore"><b>⌕</b><span>Odkrywaj</span></button>
-<button class="nav" data-v="private"><b>✉</b><span>Wiadomości</span><span class="badge hidden dmB"></span></button>
-<button class="nav" data-v="friends"><b>♧</b><span>Znajomi</span></button>
-<button class="nav" id="nxBottomMenuOpen" type="button"><b>☰</b><span>Menu</span></button>
-</nav>
 <div class="nx-drawer-backdrop" id="nxDrawerBackdrop" aria-hidden="true"></div>
 <aside class="nx-drawer" id="nxDrawer" aria-label="Menu NEXORA" aria-hidden="true">
  <div class="nx-drawer-head"><div class="row"><div class="logo" aria-hidden="true">N</div><div class="nx-drawer-brand-copy"><strong>NEXORA</strong><div class="sub">Twoja przestrzeń do rozmów</div></div></div><button class="ghost" id="nxMenuClose" type="button" aria-label="Zamknij menu">✕</button></div>
@@ -2176,7 +2169,8 @@ function startLiveUpdates(){
    if(view==='notifications')renderNotifs();
    if(payload?.new?.actor_id&&payload.new.actor_id!==uid&&document.hidden&&window.Notification&&Notification.permission==='granted')try{new Notification('NEXORA',{body:String(payload.new.content||'Masz nowe powiadomienie').slice(0,120)})}catch(e){}
   })
-  .on('postgres_changes',{event:'*',schema:'public',table:'friendships',filter:'addressee_id=eq.'+uid},()=>{badges();if(view==='friends')renderFriends()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'friendships',filter:'addressee_id=eq.'+uid},()=>{badges();scheduleFriendsRefresh()})
+  .on('postgres_changes',{event:'*',schema:'public',table:'friendships',filter:'requester_id=eq.'+uid},()=>{badges();scheduleFriendsRefresh()})
   .on('postgres_changes',{event:'*',schema:'public',table:'feed_posts'},scheduleFeedRefresh)
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'feed_comments'},scheduleFeedRefresh)
   .subscribe();
@@ -2856,28 +2850,59 @@ async function friendReq(id){
  await notify(id,'friend_request','Otrzymano zaproszenie do znajomych.');toast('Wysłano zaproszenie.');badges()
 }
 async function notify(uid,type,content){if(!me||!uid)return;const {error}=await db.from('notifications').insert({user_id:uid,actor_id:me.id,type,content});if(error)console.error(error)}
+let nxFriendsRenderSeq=0,nxFriendsSearchSeq=0,nxFriendsSearchValue='';
+let nxFriendsRefreshTimer=null;
+function scheduleFriendsRefresh(){
+ clearTimeout(nxFriendsRefreshTimer);
+ nxFriendsRefreshTimer=setTimeout(()=>{if(view==='friends')renderFriends()},220);
+}
 async function renderFriends(){
  if(!needLogin())return;
- const {data,error}=await db.from('friendships').select('*').or(`requester_id.eq.${me.id},addressee_id.eq.${me.id}`).order('created_at',{ascending:false});
+ const renderSeq=++nxFriendsRenderSeq;
+ const vc=$('vc'),savedScroll=vc?.scrollTop||0;
+ const savedSearch=$('uS')?.value??nxFriendsSearchValue;
+ const {data,error}=await db.from('friendships').select('*')
+  .or(`requester_id.eq.${me.id},addressee_id.eq.${me.id}`)
+  .order('created_at',{ascending:false});
+ if(renderSeq!==nxFriendsRenderSeq)return;
  if(error)return note(error.message);
- const inc=(data||[]).filter(x=>x.addressee_id===me.id&&x.status==='pending'),
- sent=(data||[]).filter(x=>x.requester_id===me.id&&x.status==='pending'),
- oth=f=>f.requester_id===me.id?f.addressee_id:f.requester_id,
- acc=(data||[]).filter(x=>x.status==='accepted'&&!blocked.includes(oth(x)));
+ const rows=data||[];
+ const inc=rows.filter(x=>x.addressee_id===me.id&&x.status==='pending');
+ const sent=rows.filter(x=>x.requester_id===me.id&&x.status==='pending');
+ const oth=f=>f.requester_id===me.id?f.addressee_id:f.requester_id;
+ const acc=rows.filter(x=>x.status==='accepted'&&!blocked.includes(oth(x)));
  await prefetch([...inc.map(f=>f.requester_id),...sent.map(f=>f.addressee_id),...acc.map(oth)]);
- let h='<div class="row"><input class="field" id="uS" placeholder="Szukaj po nicku…"><button class="action" id="uG">Szukaj</button></div><div id="uR"></div><h3>Zaproszenia do Ciebie</h3>'+(inc.length?'':'<div class="muted">Brak nowych zaproszeń.</div>');
- inc.forEach(f=>{const p=cache[f.requester_id]?.p;if(p)h+=`<div class="person">${ava(p)}<strong>${esc(p.nickname)}</strong><div class="pa"><button class="action" onclick="ansFriend('${f.id}','accepted','${f.requester_id}')">Akceptuj</button><button class="ghost" onclick="ansFriend('${f.id}','rejected','${f.requester_id}')">Odrzuć</button><button class="ghost" onclick="openProfile('${f.requester_id}')">Profil</button></div></div>`});
+ if(renderSeq!==nxFriendsRenderSeq||view!=='friends')return;
+ let h='<div class="nx-friends-search"><input class="field" id="uS" type="search" autocomplete="off" placeholder="Szukaj po nicku…"><button class="action" id="uG" type="button">Szukaj</button></div><div id="uR" class="nx-friends-results" aria-live="polite"></div><h3>Zaproszenia do Ciebie</h3>'+(inc.length?'':'<div class="muted">Brak nowych zaproszeń.</div>');
+ inc.forEach(f=>{const p=cache[f.requester_id]?.p;if(p)h+=`<div class="person"><div class="nx-friend-identity">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>Wysłano Ci zaproszenie</small></div></div><div class="pa"><button class="action" onclick="ansFriend('${f.id}','accepted','${f.requester_id}')">Akceptuj</button><button class="ghost" onclick="ansFriend('${f.id}','rejected','${f.requester_id}')">Odrzuć</button><button class="ghost" onclick="openProfile('${f.requester_id}')">Profil</button></div></div>`});
  h+='<h3 style="margin-top:20px">Wysłane zaproszenia</h3>'+(sent.length?'':'<div class="muted">Nie masz oczekujących zaproszeń.</div>');
- sent.forEach(f=>{const p=cache[f.addressee_id]?.p;if(p)h+=`<div class="person">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>Oczekuje na odpowiedź</small></div><div class="pa"><button class="ghost" onclick="cancelFriend('${f.id}')">Anuluj</button><button class="ghost" onclick="openProfile('${f.addressee_id}')">Profil</button></div></div>`});
+ sent.forEach(f=>{const p=cache[f.addressee_id]?.p;if(p)h+=`<div class="person"><div class="nx-friend-identity">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>Oczekuje na odpowiedź</small></div></div><div class="pa"><button class="ghost" onclick="cancelFriend('${f.id}')">Anuluj</button><button class="ghost" onclick="openProfile('${f.addressee_id}')">Profil</button></div></div>`});
  h+='<h3 style="margin-top:20px">Znajomi</h3>'+(acc.length?'':'<div class="muted">Lista pusta.</div>');
- acc.forEach(f=>{const id=oth(f),p=cache[id]?.p;if(p)h+=`<div class="person">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>${online(p)?'● Online':'Offline'}</small></div><div class="pa"><button class="action" onclick="openDM('${id}')">Napisz</button><button class="ghost" onclick="openProfile('${id}')">Profil</button><button class="danger" onclick="removeFriend('${id}')">Usuń</button></div></div>`});
+ acc.forEach(f=>{const id=oth(f),p=cache[id]?.p;if(p)h+=`<div class="person"><div class="nx-friend-identity">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>${online(p)?'● Online':'Offline'}</small></div></div><div class="pa"><button class="action" onclick="openDM('${id}')">Napisz</button><button class="ghost" onclick="openProfile('${id}')">Profil</button><button class="danger" onclick="removeFriend('${id}')">Usuń</button></div></div>`});
  html(h);
+ const input=$('uS'),result=$('uR');
+ if(input)input.value=savedSearch;
  const go=async()=>{
-  const q=$('uS').value.trim().replace(/[%,()]/g,'');if(q.length<2)return toast('Min. 2 znaki.');
-  const {data}=await db.from('profiles').select('id,nickname,avatar_url,last_seen').ilike('nickname','%'+q+'%').neq('id',me.id).limit(10);
-  $('uR').innerHTML=(data||[]).filter(p=>!blocked.includes(p.id)).map(p=>`<div class="person">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>${online(p)?'● Online':'Offline'}</small></div><div class="pa"><button class="ghost" onclick="openProfile('${p.id}')">Profil</button><button class="ghost" onclick="friendReq('${p.id}')">＋ Znajomy</button><button class="action" onclick="openDM('${p.id}')">Napisz</button></div></div>`).join('')||'<div class="muted">Brak wyników.</div>'
+  const q=(input?.value||'').trim().replace(/[%,()]/g,'');
+  nxFriendsSearchValue=input?.value||'';
+  const searchSeq=++nxFriendsSearchSeq;
+  if(q.length<2){if(result)result.innerHTML='';return toast('Wpisz co najmniej 2 znaki.')}
+  if(result)result.innerHTML='<div class="muted">Wyszukiwanie…</div>';
+  const {data:found,error:searchError}=await db.from('profiles')
+   .select('id,nickname,avatar_url,last_seen').ilike('nickname','%'+q+'%')
+   .neq('id',me.id).limit(10);
+  if(searchSeq!==nxFriendsSearchSeq||$('uS')?.value!==input?.value)return;
+  if(searchError){if(result)result.innerHTML='<div class="notice">'+esc(searchError.message)+'</div>';return}
+  if(!result?.isConnected)return;
+  result.innerHTML=(found||[]).filter(p=>!blocked.includes(p.id)).map(p=>`<div class="person"><div class="nx-friend-identity">${ava(p)}<div><strong>${esc(p.nickname)}</strong><small>${online(p)?'● Online':'Offline'}</small></div></div><div class="pa"><button class="ghost" onclick="openProfile('${p.id}')">Profil</button><button class="ghost" onclick="friendReq('${p.id}')">＋ Znajomy</button><button class="action" onclick="openDM('${p.id}')">Napisz</button></div></div>`).join('')||'<div class="muted">Brak wyników.</div>';
  };
- $('uG').onclick=go;$('uS').onkeydown=e=>{if(e.key==='Enter')go()}
+ if(input){
+  input.addEventListener('input',()=>{nxFriendsSearchValue=input.value;});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+ }
+ $('uG')?.addEventListener('click',go);
+ if(savedSearch.trim().length>=2)await go();
+ requestAnimationFrame(()=>{if(vc?.isConnected)vc.scrollTop=savedScroll});
 }
 async function cancelFriend(id){const {error}=await db.from('friendships').delete().eq('id',id).eq('requester_id',me.id);if(error)return toast(error.message);toast('Zaproszenie anulowane.');renderFriends();badges()}
 async function removeFriend(id){if(!confirm('Usunąć tę osobę ze znajomych?'))return;const {error}=await db.from('friendships').delete().or(`and(requester_id.eq.${me.id},addressee_id.eq.${id}),and(requester_id.eq.${id},addressee_id.eq.${me.id})`);if(error)return toast(error.message);toast('Usunięto ze znajomych.');renderFriends();badges()}
@@ -3642,7 +3667,6 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
 <script id="nx-menu-controller-v2">
 (()=>{
  const open=document.getElementById('nxMenuOpen');
- const bottomOpen=document.getElementById('nxBottomMenuOpen');
  const close=document.getElementById('nxMenuClose');
  const back=document.getElementById('nxDrawerBackdrop');
  const drawer=document.getElementById('nxDrawer');
@@ -3669,7 +3693,6 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
   if(previousFocus?.isConnected)previousFocus.focus();
  };
  open?.addEventListener('click',show);
- bottomOpen?.addEventListener('click',show);
  close?.addEventListener('click',hide);
  back.addEventListener('click',hide);
  /* Jedna obsługa nawigacji: istniejący globalny handler data-v zmienia widok.
@@ -4640,5 +4663,36 @@ input::placeholder,textarea::placeholder{color:#a9c2bd!important}
 @media(prefers-reduced-motion:reduce){.main:before{animation:none!important}}
 </style>
 
+<style id="nx-friends-and-navigation-fix-v1">
+/* Jedna nawigacja: menu boczne pozostaje, dolny pasek jest usunięty. */
+.bottom{display:none!important}
+@media(max-width:760px){
+ .app{height:100dvh!important;height:100svh!important}
+ .main{height:100dvh!important;height:100svh!important;min-height:0!important}
+ .content{padding-bottom:max(18px,env(safe-area-inset-bottom))!important}
+}
+/* Stabilny układ zakładki Znajomi bez skakania kart podczas dotyku i odświeżania. */
+#vc:has(.nx-friends-search){display:block!important}
+#vc:has(.nx-friends-search)>.person{width:100%;min-height:76px;margin:9px 0;padding:12px 14px;box-sizing:border-box;display:flex;align-items:center;gap:12px;flex-wrap:wrap;transform:none!important;transition:border-color .16s,box-shadow .16s!important}
+#vc:has(.nx-friends-search)>.person:hover{transform:none!important;border-color:#d8bf7b99!important;box-shadow:0 7px 20px #0003!important}
+.nx-friends-search{display:flex;align-items:center;gap:9px;margin:0 0 14px}
+.nx-friends-search .field{flex:1 1 auto;min-width:0}
+.nx-friends-search .action{flex:0 0 auto;white-space:nowrap}
+.nx-friend-identity{display:flex;align-items:center;gap:11px;flex:1 1 150px;min-width:0}
+.nx-friend-identity>div{min-width:0}
+.nx-friend-identity strong{display:block;overflow-wrap:anywhere}
+.nx-friend-identity small{display:block;color:#b9c9ce;font-size:12px;margin-top:3px}
+#vc:has(.nx-friends-search) .pa{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto;max-width:100%}
+#vc:has(.nx-friends-search) .pa button{min-height:38px;padding:8px 11px;font-size:12px;white-space:nowrap}
+.nx-friends-results:empty{display:none}
+.nx-friends-results:not(:empty){margin:0 0 18px;padding:10px;border:1px solid #d8bf7b55;border-radius:14px;background:#0b263288}
+@media(max-width:560px){
+ .nx-friends-search{align-items:stretch}
+ .nx-friends-search .action{padding:9px 12px}
+ #vc:has(.nx-friends-search)>.person{align-items:flex-start;padding:11px}
+ #vc:has(.nx-friends-search) .pa{width:100%;margin-left:0;justify-content:flex-start}
+ #vc:has(.nx-friends-search) .pa button{flex:1 1 auto}
+}
+</style>
 </body>
 </html>
