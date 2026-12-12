@@ -4045,7 +4045,7 @@ async function nxADDecryptPhoto(button){
   const fileKey=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
   const response=await fetch(button.dataset.url);if(!response.ok)throw new Error('Nie można pobrać zaszyfrowanego pliku.');
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(nxADUnB64(meta.fileIv))},fileKey,await response.arrayBuffer());
-  const url=URL.createObjectURL(new Blob([plain],{type:meta.mime||'application/octet-stream'})),img=document.createElement('img');img.src=url;img.alt='Odszyfrowane prywatne zdjęcie';img.className='pic';img.style.maxWidth='100%';img.style.borderRadius='14px';
+  const url=URL.createObjectURL(new Blob([plain],{type:meta.mime||'application/octet-stream'})),img=document.createElement('img');img.src=url;img.alt='Odszyfrowane prywatne zdjęcie';img.className='pic';img.style.maxWidth='100%';img.style.borderRadius='14px';img.style.cursor='zoom-in';img.setAttribute('role','button');img.setAttribute('tabindex','0');img.setAttribute('aria-label','Otwórz zdjęcie na pełnym ekranie');img.addEventListener('click',()=>nxViewDMImage(url));img.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nxViewDMImage(url)}});
   const note=document.createElement('small');note.textContent='Odszyfrowano lokalnie na tym urządzeniu.';box.replaceChildren(img,note)
  }catch(e){button.dataset.busy='0';button.textContent='🔐 Odszyfruj zdjęcie';toast(e.message||'Nie udało się odszyfrować zdjęcia.')}
 }
