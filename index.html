@@ -5382,7 +5382,7 @@ window.nxOpenCommand=function(){
 })();
 const NX_SCRATCH_PREFIX='NEXORA_SCRATCH:';
 function nxScratchEncode(o){return NX_SCRATCH_PREFIX+encodeURIComponent(JSON.stringify(o))}
-function nxScratchDecode(s){if(typeof s!=='string'||!s.startsWith(NX_SCRATCH_PREFIX))return null;try{const o=JSON.parse(decodeURIComponent(s.slice(NX_SCRATCH_PREFIX.length)));return o&&o.v===2?o:null}catch(e){return null}}
+function nxScratchDecode(s){if(typeof s!=='string'||!s.startsWith(NX_SCRATCH_PREFIX))return null;try{const o=JSON.parse(decodeURIComponent(s.slice(NX_SCRATCH_PREFIX.length)));return o&&(o.v===1||o.v===2)?o:null}catch(e){return null}}
 function nxOpenScratchComposer(kind='text'){
  if(document.getElementById('nxScratchComposer'))return;
  const photo=kind==='photo',m=document.createElement('div');m.id='nxScratchComposer';m.className='nx-scratch-modal';
