@@ -4971,8 +4971,8 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
  const saveFavorites=a=>{try{localStorage.setItem(favKey,JSON.stringify(a))}catch(e){}};
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function status(t){$('nxRadioStatus').textContent=t}
- function open(){panel.classList.add('open');btn.setAttribute('aria-expanded','true');if(!stations.length)loadStations('')}
- function close(){panel.classList.remove('open');btn.setAttribute('aria-expanded','false')}
+ function radioPanelOpen(){panel.classList.add('open');btn.setAttribute('aria-expanded','true');if(!stations.length)loadStations('')}
+ function radioPanelClose(){panel.classList.remove('open');btn.setAttribute('aria-expanded','false')}
  function render(){
   const f=favorites(),rows=favOnly?stations.filter(x=>f.includes(x.stationuuid)):stations;
   list.innerHTML=rows.length?rows.map((x,i)=>'<button class="nx-radio-station" type="button" data-station="'+i+'"><span class="ico">📻</span><span><b>'+esc(x.name)+'</b><small>'+esc([x.country,x.tags].filter(Boolean).join(' · ').slice(0,100)||'Radio internetowe')+'</small></span><span class="fav" data-fav="'+esc(x.stationuuid)+'">'+(f.includes(x.stationuuid)?'♥':'♡')+'</span></button>').join(''):'<div style="padding:18px;color:#bedff4;font-size:12px">Brak stacji. Zmień wyszukiwanie lub dodaj stację do ulubionych.</div>';
@@ -4995,8 +4995,8 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
   if(!station)return;current=station;$('nxRadioCurrent').textContent=station.name||'Radio internetowe';$('nxRadioCountry').textContent=[station.country,station.tags].filter(Boolean).join(' · ')||'Transmisja na żywo';audio.pause();audio.src=station.url_resolved||station.url;audio.volume=Number($('nxRadioVolume').value||.7);audio.load();
   try{await audio.play();$('nxRadioPlay').textContent='❚❚ Pauza';$('nxRadioLiveLabel').textContent='● LIVE';status('Teraz gra: '+station.name)}catch(e){$('nxRadioPlay').textContent='▶ Odtwórz';status('Nie można uruchomić tej stacji. Wybierz inną.')}
  }
- btn.addEventListener('click',()=>panel.classList.contains('open')?close():open());
- $('nxRadioClose').addEventListener('click',close);
+ btn.addEventListener('click',()=>panel.classList.contains('open')?radioPanelClose():radioPanelOpen());
+ $('nxRadioClose').addEventListener('click',radioPanelClose);
  $('nxRadioSearchBtn').addEventListener('click',()=>{favOnly=false;loadStations($('nxRadioSearch').value.trim())});
  $('nxRadioSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){$('nxRadioSearchBtn').click()}});
  $('nxRadioPlay').addEventListener('click',async()=>{if(!current){if(stations[0])play(stations[0]);else loadStations('');return}if(audio.paused){try{await audio.play();$('nxRadioPlay').textContent='❚❚ Pauza';$('nxRadioLiveLabel').textContent='● LIVE'}catch(e){status('Nie udało się wznowić odtwarzania.')}}else{audio.pause();$('nxRadioPlay').textContent='▶ Odtwórz';$('nxRadioLiveLabel').textContent='♫'}});
@@ -5006,8 +5006,8 @@ else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari
  audio.addEventListener('playing',()=>{$('nxRadioPlay').textContent='❚❚ Pauza';$('nxRadioLiveLabel').textContent='● LIVE'});
  audio.addEventListener('pause',()=>{if(audio.src){$('nxRadioPlay').textContent='▶ Odtwórz';$('nxRadioLiveLabel').textContent='♫'}});
  audio.addEventListener('error',()=>{if(current)status('Błąd strumienia tej stacji. Spróbuj wybrać inną.')});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))close()});
- window.nxRadioOpen=open;window.nxRadioClose=close;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open') )radioPanelClose()});
+ window.nxRadioOpen=radioPanelOpen;window.nxRadioClose=radioPanelClose;
 })();
 </script>
 
@@ -5364,12 +5364,12 @@ window.nxOpenCommand=function(){
  const modal=document.createElement('div');modal.id='nxWowModal';
  modal.innerHTML='<section class="nx-wow-card" role="dialog" aria-modal="true" aria-label="NEXORA WOW"><header class="nx-wow-head"><span>✧ NEXORA WOW</span><button class="nx-wow-close" type="button" aria-label="Zamknij">×</button></header><div class="nx-wow-body"><div class="nx-wow-spark">✦</div><h2>Małe gesty. Wielkie emocje.</h2><p class="nx-wow-lead">Zwykła rozmowa? Zrób z niej coś wyjątkowego.</p><button class="nx-wow-item nx-wow-invite" data-wow="invite"><span class="nx-wow-icon">➦</span><span><strong>Zaskocz kogoś spoza czatu</strong><small>Udostępnij zaproszenie do NEXORY. Odbiorca nie musi być teraz zalogowany.</small></span><span aria-hidden="true">›</span></button><div style="font-size:12px;font-weight:800;color:#c4c6d0;margin:20px 0 8px">WYJĄTKOWE ROZMOWY W NEXORZE</div><button class="nx-wow-item" data-wow="photo"><span class="nx-wow-icon">▧</span><span><strong>Wyślij zdjęcie</strong><small>Wybierz zdjęcie z galerii.</small></span></button><button class="nx-wow-item" data-wow="camera"><span class="nx-wow-icon">📷</span><span><strong>Zrób zdjęcie</strong><small>Otwórz aparat i dodaj fotografię do rozmowy.</small></span></button><button class="nx-wow-item" data-wow="voice"><span class="nx-wow-icon">♫</span><span><strong>Nagraj głosówkę</strong><small>Wyślij wiadomość głosową w rozmowie.</small></span></button><button class="nx-wow-item" data-wow="gif"><span class="nx-wow-icon">GIF</span><span><strong>Wyślij GIF</strong><small>Dodaj animację do rozmowy.</small></span></button><div style="font-size:12px;font-weight:800;color:#c4c6d0;margin:20px 0 8px">WIADOMOŚCI Z WYJĄTKOWYM AKCENTEM</div><button class="nx-wow-item" data-wow="confession"><span class="nx-wow-icon">♡</span><span><strong>Sekretne wyznanie</strong><small>Przygotuj osobistą wiadomość do wysłania.</small></span></button><button class="nx-wow-item" data-wow="surprise"><span class="nx-wow-icon">🎁</span><span><strong>Miła niespodzianka</strong><small>Wstaw życzenia lub miły gest do wiadomości.</small></span></button></div></section>';
  document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(modal));
- function close(){modal.classList.remove('show')}
- function open(){if(!document.body.contains(modal))document.body.appendChild(modal);modal.classList.add('show')}
+ function wowPanelClose(){modal.classList.remove('show')}
+ function wowPanelOpen(){if(!document.body.contains(modal))document.body.appendChild(modal);modal.classList.add('show')}
  modal.addEventListener('click',e=>{
-  if(e.target===modal||e.target.closest('.nx-wow-close')){close();return}
+  if(e.target===modal||e.target.closest('.nx-wow-close')){wowPanelClose();return}
   const b=e.target.closest('[data-wow]');if(!b)return;
-  const action=b.dataset.wow;close();
+  const action=b.dataset.wow;wowPanelClose();
   if(action==='invite'){const url=location.origin+'/';const shareData={title:'NEXORA — poznaj nowych ludzi',text:'Dołącz do rozmowy na NEXORZE!',url};if(navigator.share){navigator.share(shareData).catch(()=>{});}else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>{if(typeof toast==='function')toast('Link do NEXORY skopiowany.');else alert('Link do NEXORY skopiowany.');}).catch(()=>prompt('Skopiuj link do NEXORY:',url));}else{prompt('Skopiuj link do NEXORY:',url);}return;}
   if(action==='photo'){document.getElementById('phB')?.click();return}
   if(action==='camera'){document.getElementById('camB')?.click();return}
@@ -5384,7 +5384,7 @@ window.nxOpenCommand=function(){
   const compose=document.querySelector('.chat .compose');
   if(!compose||compose.querySelector('#nxWowBtn'))return;
   const b=document.createElement('button');b.type='button';b.id='nxWowBtn';b.className='ghost';b.title='NEXORA WOW';b.setAttribute('aria-label','Otwórz NEXORA WOW');b.textContent='✧';
-  b.addEventListener('click',open);compose.insertBefore(b,compose.firstChild);
+  b.addEventListener('click',wowPanelOpen);compose.insertBefore(b,compose.firstChild);
  };
  new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});
  attach();
