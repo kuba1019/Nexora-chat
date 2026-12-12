@@ -3906,7 +3906,7 @@ async function sendRoom(){
   const {error}=await db.from('messages').insert({room_id:roomId,user_id:me.id,content:c,reply_to:rt});
   if(error)throw error;
   inp.value='';inp.style.height='';replyTo=null;$('rb')?.classList.add('hidden');
-  const names=[...c.matchAll(/@([\\p{L}\\p{N}_.\\-]{3,24})/gu)].map(x=>x[1].toLowerCase());
+  const names=[...c.matchAll(/@([\p{L}\p{N}_.\-]{3,24})/gu)].map(x=>x[1].toLowerCase());
   if(names.length)Object.values(cache).forEach(x=>{if(x.p.id!==me.id&&names.includes((x.p.nickname||'').toLowerCase()))notify(x.p.id,'mention',nick(me.id)+' wspomniał o Tobie na czacie.')});
   if(rt&&idx[rt]&&idx[rt].user_id!==me.id)notify(idx[rt].user_id,'reply',nick(me.id)+' odpowiedział(a) na Twoją wiadomość.');
   if(names.length){const known=new Set(Object.values(cache).map(x=>(x.p.nickname||'').toLowerCase())),unk=names.filter(n=>!known.has(n)).slice(0,3);if(unk.length){const {data:pp}=await db.from('profiles').select('id,nickname').or(unk.map(n=>'nickname.ilike.'+n.replace(/[%,()]/g,'')).join(','));(pp||[]).forEach(x=>{if(x.id!==me.id&&unk.includes((x.nickname||'').toLowerCase()))notify(x.id,'mention',nick(me.id)+' wspomniał o Tobie na czacie.')})}}
@@ -4204,6 +4204,7 @@ async function react(id,t,e){const {data}=await db.from('message_reactions').sel
 function openTyp(k){if(typCh)db.removeChannel(typCh);typCh=db.channel('typ-'+k);typCh.on('broadcast',{event:'t'},({payload})=>{typU[payload.n]=Date.now()}).subscribe()}
 function sendTyping(){if(!typCh||Date.now()-lastT<2000)return;lastT=Date.now();typCh.send({type:'broadcast',event:'t',payload:{n:nick(me.id)}})}
 setInterval(()=>{if(document.hidden||!typCh)return;const t=$('typing');if(!t)return;const n=Object.keys(typU).filter(k=>Date.now()-typU[k]<4000);t.textContent=n.length?n.slice(0,2).join(', ')+(n.length>1?' piszą…':' pisze…'):''},2000);
+let nxMediaSending=false;
 async function sendMedia(f){
  if(!me)return toast('Zaloguj się, aby wysłać zdjęcie.');
  const isDM=!!peer,r=roomId,pe=peer;
@@ -4216,6 +4217,8 @@ async function sendMedia(f){
  const img=['image/jpeg','image/png','image/webp','image/gif'].includes(t),aud=['audio/webm','audio/mp4','audio/ogg'].includes(t);
  if(!img&&!aud)return toast('Ten format zdjęcia nie jest obsługiwany. Wybierz JPG, PNG, WebP lub GIF.');
  if(f.size>10*1048576)return toast('Plik jest za duży. Maksymalny rozmiar to 10 MB.');
+ if(nxMediaSending)return toast('Poprzedni plik jest jeszcze wysyłany.');
+ nxMediaSending=true;const mediaButtons=['phB','camB','vcB'].map(id=>$(id)).filter(Boolean);mediaButtons.forEach(b=>b.disabled=true);
  const ext={'image/jpeg':'jpg','audio/mp4':'m4a'}[t]||t.split('/')[1];
  const path=(isDM?'dm/'+me.id+'/':'rooms/'+r+'/'+me.id+'/')+crypto.randomUUID()+'.'+ext;
  let uploaded=false;
@@ -4229,6 +4232,7 @@ async function sendMedia(f){
   const {error:insertError}=await db.from(isDM?'direct_messages':'messages').insert(row);
   if(insertError)throw insertError;
   toast(img?'Zdjęcie wysłane.':'Plik wysłany.');
+  nxMediaSending=false;mediaButtons.forEach(b=>b.disabled=false);
   if(isDM){const b=$('dm');if(b)b.dataset.sig='';await loadDM()}
   else{lastSig='';await loadRoom()}
   return true;
@@ -4236,6 +4240,7 @@ async function sendMedia(f){
   console.error('NEXORA media upload failed:',e);
   if(uploaded)await db.storage.from(BK).remove([path]).catch(()=>{});
   toast('Nie udało się wysłać zdjęcia: '+(e?.message||'sprawdź połączenie i uprawnienia pokoju.'));
+  nxMediaSending=false;mediaButtons.forEach(b=>b.disabled=false);
   return false;
  }
 }
