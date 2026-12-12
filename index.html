@@ -3252,7 +3252,7 @@ body:after{z-index:0!important;opacity:.22!important;pointer-events:none!importa
 <button class="nav" data-v="rooms"><b>🏠</b>Start</button>
 <button class="nav on" data-v="feed"><b>⌂</b>Strona główna</button>
 <button class="nav" data-v="private"><b>✉️</b>Prywatne<span class="badge hidden dmB"></span></button>
-<button class="nav" data-v="hub"><b>🔥</b>18+</button><button class="nav" data-v="extras"><b>✨</b>Więcej</button>
+<button class="nav" data-v="afterdark"><b>🌙</b>AFTER DARK</button><button class="nav" data-v="extras"><b>✨</b>Więcej</button>
 <button class="nav" data-v="friends"><b>👥</b>Znajomi<span class="badge hidden" id="fB"></span></button>
 <button class="nav" data-v="notifications"><b>🔔</b>Alerty<span class="badge hidden" id="nB"></span></button>
 <button class="nav" data-v="profile"><b>👤</b>Profil</button>
@@ -3274,7 +3274,7 @@ body:after{z-index:0!important;opacity:.22!important;pointer-events:none!importa
  <button class="nx-drawer-link" data-v="friends"><b>👥</b><span><strong>Znajomi</strong><small>Kontakty i zaproszenia</small></span></button>
  <button class="nx-drawer-link" data-v="notifications"><b>🔔</b><span><strong>Powiadomienia</strong><small>Aktywność konta</small></span></button>
  <div class="nx-drawer-section">SPOŁECZNOŚĆ I DODATKI</div>
- <button class="nx-drawer-link" data-v="hub"><b>🔥</b><span><strong>Strefa 18+</strong><small>Dodatkowe funkcje</small></span></button>
+ <button class="nx-drawer-link" data-v="afterdark"><b>🌙</b><span><strong>NEXORA AFTER DARK 18+</strong><small>Prywatna strefa dla dorosłych</small></span></button>
  <button class="nx-drawer-link" data-v="extras"><b>✨</b><span><strong>Więcej funkcji</strong><small>Ankiety, pojedynki i wydarzenia</small></span></button>
  <button class="nx-drawer-link" data-v="confess"><b>🫥</b><span><strong>Anonimowe wyznania</strong><small>Publikuj anonimowo</small></span></button>
  <button class="nx-drawer-link" data-v="match"><b>💙</b><span><strong>Dopasowanie</strong><small>Znajdź osoby do rozmowy</small></span></button>
@@ -3781,7 +3781,7 @@ function nxLiveDrop(id){nxLivePeers.get(id)?.close();nxLivePeers.delete(id)}
 async function nxLiveEnd(){const active=nxLiveSession,wasHost=nxLiveHost;await Promise.all([...nxLivePeers.keys()].map(id=>nxLiveSend(id,'leave').catch(()=>{})));if(active&&wasHost)await db.from('nexora_live_sessions').update({status:'ended',ended_at:new Date().toISOString()}).eq('id',active).eq('host_id',me.id);nxLivePeers.forEach(p=>p.close());nxLivePeers.clear();nxLiveIce.clear();nxLiveStream?.getTracks().forEach(t=>t.stop());nxLiveStream=null;nxLiveSession=null;nxLiveHost=false;if(nxLiveChannel)db.removeChannel(nxLiveChannel);nxLiveChannel=null;if(nxLiveListChannel)db.removeChannel(nxLiveListChannel);nxLiveListChannel=null;document.getElementById('nxLivePanel')?.remove()}
 async function nxLiveClose(){if(nxLiveSession)await nxLiveEnd();else{if(nxLiveListChannel)db.removeChannel(nxLiveListChannel);nxLiveListChannel=null;nxLiveRoom=null;document.getElementById('nxLivePanel')?.remove()}}
 async function openRoom(id){if(!needLogin())return;roomId=id;peer='';lastSig='';replyTo=null;roomLimit=80;
- const {data:r,error}=await db.from('rooms').select('*').eq('id',id).single();if(error)return toast(error.message);
+ const {data:r,error}=await db.from('rooms').select('*').eq('id',id).single();if(error)return toast(error.message);if(/18\+|erotycz|after\s*dark/i.test((r.name||'')+' '+(r.description||''))&&!nxRequireAdultAccess(()=>openRoom(id)))return;
  if(!r.is_private)await db.from('room_members').upsert({room_id:id,user_id:me.id},{onConflict:'room_id,user_id'});clear();setChat(true);
  $('vt').textContent=(r.icon||'')+' '+r.name;$('vs').textContent=r.name===MAIN?'Wspólny czat wszystkich użytkowników • na żywo':'Pokój publiczny • na żywo';
  nxInstallActivePeople();shell('Start','rm','Napisz wiadomość…',sendRoom,{side:1,pin:'',pinned:r.name===MAIN?'':(r.pinned||(r.is_private?'🔐 Pokój prywatny • kod zaproszenia: '+r.invite_code:'Witaj w NEXORA! Kulturalnie, 18+ i bez danych osobowych. Miłej rozmowy!'))});
@@ -4226,6 +4226,20 @@ async function resolveRep(id){const {error}=await db.from('user_reports').update
 /* 18+ FUNKCJE */
 const QS=['Co robi na Tobie największe wrażenie w pierwszej rozmowie?','Wolisz spontaniczny wieczór czy dobrze zaplanowaną randkę?','Pocałunek na pierwszej randce — tak czy nie?','Jaki jest Twój największy flirciarski talent?','Opisz idealną randkę w trzech słowach.','Prawda czy wyzwanie?','Jaki tekst na podryw zadziałał na Ciebie najlepiej?','Co Cię najbardziej kręci w drugiej osobie (poza wyglądem)?','Rano czy w nocy — kiedy jesteś najbardziej odważny/a?','Dokąd pojechał(a)byś na romantyczny weekend we dwoje?','Czego nie wybaczysz w związku?','Jaki komplement pamiętasz do dziś?','Romantyczna kolacja czy tańce do rana?','Jakie jest Twoje najśmielsze wyznanie, które możesz tu zostawić?','Czy wierzysz w miłość od pierwszego wejrzenia?','Jaką piosenkę dedykował(a)byś komuś, kto Ci się podoba?','Co sprawia, że ktoś jest nie do odparcia?','Wolisz być zdobywany/a czy zdobywać?','Jaka jest Twoja słabość w randkowaniu?','Najbardziej szalona rzecz, jaką zrobił(a)byś dla kogoś wyjątkowego?','Masz dziś ochotę na flirt, czy na szczerą rozmowę?','Jak wygląda Twój idealny poranek we dwoje?','Co uważasz za najbardziej seksowne w poczuciu humoru?','Jedno pytanie, które chciał(a)byś usłyszeć od kogoś nowego?','Pierwszy krok — kto powinien go zrobić?'];
 const rq=()=>QS[Math.floor(Math.random()*QS.length)];
+function renderAfterDark(){
+ html(`<section class="hero" style="background:linear-gradient(120deg,#321d2b,#513044 55%,#202c42);border-color:#85516a">
+ <div class="eb">STREFA TYLKO DLA DOROSŁYCH</div><h1>NEXORA AFTER DARK</h1>
+ <p>Flirt, prywatne rozmowy i aktywności 18+. Korzystaj dobrowolnie, szanuj granice innych osób i nie wysyłaj intymnych materiałów bez wyraźnej zgody odbiorcy.</p>
+ <div class="chips"><span>🔞 18+</span><span>🔒 Prywatność</span><span>🤝 Zgoda obu stron</span></div></section>
+ <div class="cards">
+ <button class="room" data-go="hub" style="--ac:#d78cae"><div class="rb">🔥</div><h3>Gry i zabawy 18+</h3><p>Pytania dla dorosłych, buziaki i prywatne pokoje.</p></button>
+ <button class="room" data-go="match" style="--ac:#c78db4"><div class="rb">💋</div><h3>Dopasowanie</h3><p>Poznaj osoby, z którymi możesz nawiązać kontakt.</p></button>
+ <button class="room" data-go="confess" style="--ac:#a98bbf"><div class="rb">💌</div><h3>Anonimowe wyznania</h3><p>Publikuj i czytaj anonimowe wyznania.</p></button>
+ <button class="room" data-go="random" style="--ac:#bd8c9c"><div class="rb">🎲</div><h3>Losowa rozmowa</h3><p>Rozpocznij rozmowę z nową osobą.</p></button>
+ </div>
+ <div class="panel" style="margin-top:14px"><h3>🔐 Zasady AFTER DARK</h3><p class="muted">Treści intymne wyłącznie między dorosłymi i za obopólną zgodą. Nie publikuj cudzych zdjęć ani danych prywatnych. Każdą osobę możesz zablokować lub zgłosić. Potwierdzenie wieku w tej bramce jest oświadczeniem użytkownika, a nie weryfikacją dokumentu.</p></div>`);
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setView(b.dataset.go));
+}
 function renderHub(){if(!needLogin())return;
  html(`<div class="panel"><h3>🎲 Pytanie dla dorosłych</h3><p id="qT" style="font-size:18px;margin:6px 0 12px">${esc(rq())}</p><button class="ghost" id="qN">Losuj kolejne</button></div><div class="cards">`+
  [['match','❤️','Dopasowanie','Znajdź osoby, które Ci pasują','#8dc8ec'],['confess','🫦','Anonimowe wyznania','Pisz i czytaj wyznania bez nicku','#81c2ea'],['random','🎲','Losowa rozmowa','Połącz się z kimś przypadkowym','#57e6b1']].map(x=>`<button class="room" data-go="${x[0]}" style="--ac:${x[4]}"><div class="rb">${x[1]}</div><h3>${x[2]}</h3><p>${x[3]}</p></button>`).join('')+
@@ -4771,7 +4785,7 @@ async function answerNxDuel(id){
   nxInfo(r&&r.correct?'✅ Dobrze! Wygrywasz':'❌ Niestety źle',`<p>${r&&r.correct?'Gratulacje, to poprawna odpowiedź!':`Poprawna odpowiedź to: <b>${esc(right)}</b>.`}</p>`);reExtras()})}
 
 /* NAWIGACJA */
-const T={explore:['Odkrywaj','Profile, zdjęcia i filmy społeczności'],reels:['Rolki','Krótkie filmy społeczności NEXORA'],rooms:['Start','Strona startowa i pokoje tematyczne'],feed:['Strona główna','Wpisy i aktywność społeczności'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
+const T={afterdark:['NEXORA AFTER DARK 18+','Prywatna strefa dla pełnoletnich użytkowników'],explore:['Odkrywaj','Profile, zdjęcia i filmy społeczności'],reels:['Rolki','Krótkie filmy społeczności NEXORA'],rooms:['Start','Strona startowa i pokoje tematyczne'],feed:['Strona główna','Wpisy i aktywność społeczności'],private:['Wiadomości prywatne','Rozmowy i zdjęcia'],random:['Losowe rozmowy','Poznawaj nowe osoby'],friends:['Znajomi','Zaproszenia i lista znajomych'],notifications:['Powiadomienia','Aktywność konta'],profile:['Mój profil','Ustawienia konta'],admin:['Panel administracji','Zarządzanie NEXORA'],hub:['Funkcje 18+','Dla dorosłych'],confess:['Wyznania','Anonimowo'],match:['Dopasowanie','Znajdź osoby dla siebie'],privacy:['Prywatność i bezpieczeństwo','Ustawienia ochrony konta'],extras:['Więcej funkcji','Dodatkowe moduły społeczności NEXORA']};
 async function renderExplore(){
  setChat(false);html('<div class="empty">Ładowanie…</div>');
  const [a,b]=await Promise.all([db.from('feed_posts').select('id,user_id,content,image_url,created_at').order('created_at',{ascending:false}).limit(36),db.from('profiles').select('id,nickname,avatar_url,last_seen').order('last_seen',{ascending:false}).limit(24)]);
@@ -4858,9 +4872,21 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')document.getElementById('nxCommandBackdrop')?.remove();
 });
 
-function setView(v){if(me?.is_anonymous&&!['rooms','feed'].includes(v)){toast('Ta funkcja jest dostępna po założeniu konta. Możesz nadal korzystać ze strony głównej, czatu i przeglądać profile.');openAuth('register');return}if(!T[v])v='rooms';view=v;roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
+let nxAdultAccess=false;try{nxAdultAccess=localStorage.getItem('nx_after_dark_v1')==='yes'}catch(e){}
+function nxRequireAdultAccess(next){
+ if(nxAdultAccess)return true;
+ let modal=document.getElementById('nxAdultGate');
+ if(modal){modal.dataset.next='pending';return false}
+ modal=document.createElement('div');modal.id='nxAdultGate';modal.style.cssText='position:fixed;inset:0;z-index:50000;background:#090914ed;display:grid;place-items:center;padding:18px';
+ modal.innerHTML='<section style="width:min(440px,100%);background:linear-gradient(145deg,#2c2030,#172b3b);border:1px solid #87546d;border-radius:22px;padding:24px;color:#fff;text-align:center;box-shadow:0 24px 80px #000b"><div style="font-size:42px">🔞</div><div style="font-size:11px;letter-spacing:2px;color:#e5b3cb;font-weight:800">NEXORA AFTER DARK</div><h2 style="margin:8px 0">Strefa wyłącznie 18+</h2><p style="color:#d2c5ce;font-size:14px;line-height:1.55">Ta część NEXORY może zawierać treści dla dorosłych. Potwierdź, że masz ukończone 18 lat. To oświadczenie użytkownika — nie jest to automatyczna ani dokumentowa weryfikacja wieku.</p><button id="nxAdultYes" style="width:100%;padding:13px;border:0;border-radius:12px;background:#a94e78;color:white;font-weight:800">Mam ukończone 18 lat — wejdź</button><button id="nxAdultNo" style="width:100%;padding:12px;margin-top:8px;border:1px solid #71808e;border-radius:12px;background:transparent;color:#fff">Nie mam 18 lat / wróć</button></section>';
+ document.body.appendChild(modal);
+ modal.querySelector('#nxAdultYes').onclick=()=>{nxAdultAccess=true;try{localStorage.setItem('nx_after_dark_v1','yes')}catch(e){}modal.remove();if(typeof next==='function')next()};
+ modal.querySelector('#nxAdultNo').onclick=()=>{modal.remove();if(view==='afterdark'||view==='hub'||view==='confess'||view==='match')setView('rooms')};
+ return false;
+}
+function setView(v){if(['afterdark','hub','confess','match'].includes(v)&&!nxRequireAdultAccess(()=>setView(v)))return;if(me?.is_anonymous&&!['rooms','feed'].includes(v)){toast('Ta funkcja jest dostępna po założeniu konta. Możesz nadal korzystać ze strony głównej, czatu i przeglądać profile.');openAuth('register');return}if(!T[v])v='rooms';view=v;roomId='';peer='';setChat(false);if(v!=='random'&&searching)stopRandom();clear();
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(b.dataset.v==='hub'&&['random','confess','match'].includes(v))));$('vt').textContent=T[v][0];$('vs').textContent=T[v][1];
- ({explore:renderExplore,reels:renderReels,rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
+ ({afterdark:renderAfterDark,explore:renderExplore,reels:renderReels,rooms:renderRooms,feed:renderFeed,private:renderInbox,random:renderRandom,friends:renderFriends,notifications:renderNotifs,profile:renderMy,admin:renderAdmin,hub:renderHub,confess:renderConfess,match:renderMatch,privacy:renderPrivacy,extras:renderExtras})[v]()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
 try{if(localStorage.getItem('nx_light')==='1')document.documentElement.classList.add('light')}catch(e){}
 let nxAgeAccepted=false;try{nxAgeAccepted=localStorage.getItem('nx_age_v2')==='1'}catch(e){}if(nxAgeAccepted)$('gate').classList.remove('show');
