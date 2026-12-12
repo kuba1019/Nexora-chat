@@ -3276,6 +3276,20 @@ body:after{z-index:0!important;opacity:.22!important;pointer-events:none!importa
 }
 @media(prefers-reduced-motion:reduce){.chat:has(#dm) .box#dm{scroll-behavior:auto!important}.chat:has(#dm) .nx-dm-message .bubble{transition:none!important}}
 </style>
+<style id="NEXORA_INBOX_LIVE_V3">
+/* NEXORA_INBOX_LIVE_V3 */
+.nx-inbox-row{transition:background .16s,border-color .16s,transform .16s!important}
+.nx-inbox-row:active{transform:scale(.995)}
+.nx-inbox-row.nx-inbox-unread{background:#eaf2ff!important;border-color:#c8dcff!important}
+.nx-inbox-row.nx-inbox-unread .nx-inbox-name strong{font-weight:850!important;color:#0b2854!important}
+.nx-inbox-row.nx-inbox-unread .nx-inbox-preview{color:#24466f!important}
+.nx-inbox-row .inbu{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:21px!important;height:21px!important;padding:0 6px!important;border-radius:12px!important;background:#0866ff!important;color:#fff!important;font-size:11px!important;font-weight:800!important;flex:0 0 auto!important}
+.nx-inbox-row .nx-inbox-preview .tk{flex:0 0 auto}
+.nx-inbox-row .nx-inbox-delete{min-width:34px;min-height:36px;border-radius:10px}
+.nx-inbox-row .nx-inbox-delete:active{background:#dce9ff!important}
+.nx-inbox-tabs button{border-radius:12px 12px 0 0}
+@media(max-width:520px){.nx-inbox-row.nx-inbox-unread{background:#eaf2ff!important}.nx-inbox-row .nx-inbox-delete{padding:5px!important;min-width:30px}.nx-inbox-preview{min-width:0}}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -3407,6 +3421,14 @@ function startLiveUpdates(){
    badges();
    if(view==='notifications')renderNotifs();
    if(payload?.new?.actor_id&&payload.new.actor_id!==uid&&document.hidden&&window.Notification&&Notification.permission==='granted')try{new Notification('NEXORA',{body:String(payload.new.content||'Masz nowe powiadomienie').slice(0,120)})}catch(e){}
+  })
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages',filter:'receiver_id=eq.'+uid},payload=>{
+   const msg=payload?.new;if(!msg||msg.sender_id===uid)return;
+   badges();
+   if(peer===msg.sender_id&&$('dm')){loadDM();return}
+   if(view==='private')renderInbox();
+   if(typeof toast==='function')toast('💬 Nowa wiadomość prywatna');
+   if(document.hidden&&window.Notification&&Notification.permission==='granted')try{new Notification('NEXORA',{body:'Otrzymano nową wiadomość prywatną.'})}catch(e){}
   })
   .on('postgres_changes',{event:'*',schema:'public',table:'friendships',filter:'addressee_id=eq.'+uid},()=>{badges();scheduleFriendsRefresh()})
   .on('postgres_changes',{event:'*',schema:'public',table:'friendships',filter:'requester_id=eq.'+uid},()=>{badges();scheduleFriendsRefresh()})
@@ -3959,7 +3981,7 @@ async function renderInbox(){if(!needLogin())return;nxInstallActivePeople();html
  const gq=await db.from('profiles').select('allow_guest_msgs').eq('id',me.id).maybeSingle(),gOk=!gq.error;
  html('<section class="nx-inbox"><header class="nx-inbox-head"><div><div class="eb">NEXORA • WIADOMOŚCI</div><h2>Twoje rozmowy</h2><p class="muted">Prywatne wiadomości i nowe kontakty</p></div><button class="action" onclick="invite()">＋ Zaproś</button></header>'+(gOk?`<label class="gtoggle"><span>Wiadomości od gości</span><input type="checkbox" id="gstT" ${gq.data?.allow_guest_msgs===false?'':'checked'}></label>`:'')+'<input class="field nx-inbox-search" id="inbQ" placeholder="⌕ Szukaj rozmowy lub osoby…"><div class="nx-inbox-tabs"><button class="on" data-inbox-filter="all">Wszystkie</button><button data-inbox-filter="unread">Nieprzeczytane</button></div><div id="inbL" class="nx-inbox-list"></div></section>');
  if(gOk)$('gstT').onchange=async e=>{const {error}=await db.from('profiles').update({allow_guest_msgs:e.target.checked}).eq('id',me.id);if(error){e.target.checked=!e.target.checked;return toast(error.message)}toast(e.target.checked?'Goście mogą do Ciebie pisać.':'Goście nie mogą do Ciebie pisać.')};
- let inboxFilter='all';const draw=()=>{const q=($('inbQ')?.value||'').trim().toLowerCase();const out=rows.filter(x=>(inboxFilter!=='unread'||x.u>0)&&(!q||(x.p.nickname||'').toLowerCase().includes(q)||(x.l.content||'').toLowerCase().includes(q))).map(({id,p,l,u})=>{const mine=l.sender_id===me.id,pv=l.reply_to_id?'↩ Odpowiedź: '+prev(l.content).slice(0,65):l.message_type==='image'?'📷 Zdjęcie':l.message_type==='audio'?'🎙️ Głosówka':prev(l.content).slice(0,80);return `<div class="nx-inbox-row" onclick="openDM('${id}')"><div class="nx-inbox-avatar">${ava(p)}<i class="dot ${dotc(p)}"></i></div><div class="nx-inbox-body"><div class="nx-inbox-name"><strong>${esc(p.nickname)}</strong>${gs(p)}${bdg(p)}<time>${fdate(l.created_at)}</time></div><div class="nx-inbox-preview"><span class="${u?'b':''}">${mine?'Ty: ':''}${esc(pv)}</span>${mine?`<span class="tk ${l.read_at?'r':''}">${l.read_at?'✓✓':'✓'}</span>`:u?`<span class="inbu">${u}</span>`:''}</div></div><button class="nx-inbox-delete" title="${pinnedIds.includes(id)?'Odepnij rozmowę':'Przypnij rozmowę'}" onclick="event.stopPropagation();nxToggleInboxPin('${id}')">${pinnedIds.includes(id)?'📌':'＋'}</button><button class="nx-inbox-delete" title="Usuń rozmowę" onclick="event.stopPropagation();delConv('${id}')">⋯</button></div>`}).join('');$('inbL').innerHTML=out||'<div class="empty">Brak rozmów w tym widoku.</div>'};
+ let inboxFilter='all';const draw=()=>{const q=($('inbQ')?.value||'').trim().toLowerCase();const out=rows.filter(x=>(inboxFilter!=='unread'||x.u>0)&&(!q||(x.p.nickname||'').toLowerCase().includes(q)||(x.l.content||'').toLowerCase().includes(q))).map(({id,p,l,u})=>{const mine=l.sender_id===me.id,pv=l.reply_to_id?'↩ Odpowiedź: '+prev(l.content).slice(0,65):l.message_type==='image'?'📷 Zdjęcie':l.message_type==='audio'?'🎙️ Głosówka':prev(l.content).slice(0,80);return `<div class="nx-inbox-row ${u?'nx-inbox-unread':''}" onclick="openDM('${id}')"><div class="nx-inbox-avatar">${ava(p)}<i class="dot ${dotc(p)}"></i></div><div class="nx-inbox-body"><div class="nx-inbox-name"><strong>${esc(p.nickname)}</strong>${gs(p)}${bdg(p)}<time>${fdate(l.created_at)}</time></div><div class="nx-inbox-preview"><span class="${u?'b':''}">${mine?'Ty: ':''}${esc(pv)}</span>${mine?`<span class="tk ${l.read_at?'r':''}">${l.read_at?'✓✓':'✓'}</span>`:u?`<span class="inbu">${u>99?'99+':u}</span>`:''}</div></div><button class="nx-inbox-delete" title="${pinnedIds.includes(id)?'Odepnij rozmowę':'Przypnij rozmowę'}" onclick="event.stopPropagation();nxToggleInboxPin('${id}')">${pinnedIds.includes(id)?'📌':'＋'}</button><button class="nx-inbox-delete" title="Usuń rozmowę" onclick="event.stopPropagation();delConv('${id}')">⋯</button></div>`}).join('');$('inbL').innerHTML=out||'<div class="empty">Brak rozmów w tym widoku.</div>'};
  $('inbQ').oninput=draw;document.querySelectorAll('[data-inbox-filter]').forEach(btn=>btn.onclick=()=>{inboxFilter=btn.dataset.inboxFilter;document.querySelectorAll('[data-inbox-filter]').forEach(x=>x.classList.toggle('on',x===btn));draw()});draw()}
 
 
