@@ -5304,5 +5304,85 @@ window.nxOpenCommand=function(){
 
 <style id="nx-daily-question-holiday-v1">.nx-daily-question{border:1px solid #d5b66a!important;background:radial-gradient(circle at 8% 0%,#315f4c 0,transparent 42%),linear-gradient(135deg,#173b31,#3b1e2b 58%,#183c35)!important;box-shadow:0 8px 28px #0007,0 0 0 1px #d5b66a33!important}.nx-daily-question .system-tag{border-color:#d5b66a!important;color:#ffe7a2!important;background:#ffffff0b}.nx-daily-question .system-title{font-size:20px!important;color:#ffe5a0!important;text-shadow:0 2px 12px #0008}.nx-daily-question .system-copy{font-size:16px!important;font-weight:700;color:#fff8e9!important}.nx-daily-question .system-foot{color:#d5efdc!important;font-size:11px!important}</style>
 <style id="nx-new-member-welcome-v1">.nx-new-member-welcome{position:relative;isolation:isolate;overflow:hidden;border:1px solid #9bcfae!important;background:radial-gradient(circle at 8% 0%,#397a59 0,transparent 42%),linear-gradient(135deg,#153f32,#1c3b39 58%,#283e37)!important;box-shadow:0 9px 30px #0007,0 0 0 1px #a6dfb733!important}.nx-new-member-welcome:before{content:"✦  ✧  ✦";position:absolute;right:14px;top:8px;color:#d9f3cf55;font-size:23px;letter-spacing:7px;pointer-events:none}.nx-new-member-welcome .system-tag{border-color:#a6d9ae!important;color:#d9f4d8!important;background:#ffffff0b}.nx-new-member-welcome .system-title{font-size:clamp(18px,3vw,22px)!important;color:#f2ffdf!important;text-shadow:0 2px 12px #0008}.nx-new-member-welcome .system-copy{font-size:14px!important;line-height:1.7;color:#f0f8ee!important}.nx-new-member-welcome .system-foot{color:#c6e8cd!important;font-size:11px!important;letter-spacing:.2px}</style>
+
+<style id="nx-chattoo-inspired-v1">
+/* NEXORA chat refresh — inspired by the supplied chat reference */
+:root{--nx-chat-bg:#292a31;--nx-chat-panel:#343640;--nx-chat-input:#424550;--nx-chat-border:#484b56;--nx-chat-accent:#a98be8}
+.chat{background:#292a31!important}
+.chat .col{background:#292a31!important}
+.chat .ch{min-height:62px;padding:8px 12px;background:#222329!important;border-bottom:1px solid #3c3d45!important;gap:6px}
+.chat .ch .ct{font-size:17px;font-weight:800;color:#f4f4f7;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .ch .ghost{width:38px;height:40px;min-width:34px;border-radius:12px;color:#e5e5ea!important;background:transparent!important;font-size:19px}
+.chat .ch .ghost:active{background:#ffffff18!important}
+.chat .nx-holiday-banner{display:none!important}
+.chat .pinbar{background:#333640!important;color:#d4d5dc!important;border-bottom:1px solid #484b56}
+.chat .box{background-color:#292a31!important;background-image:radial-gradient(#ffffff08 1px,transparent 1px)!important;background-size:22px 22px!important;padding:16px 14px!important}
+.chat .msg{gap:9px!important;margin:9px 0!important}
+.chat .msg .bubble{background:#3e404a!important;border:1px solid #4a4c57!important;border-radius:7px 17px 17px 17px!important;color:#f4f4f6!important;box-shadow:0 2px 5px #0002}
+.chat .msg.mine .bubble{background:#4b5270!important;border-color:#626987!important;border-radius:17px 7px 17px 17px!important}
+.chat .msg .avatar{width:38px!important;height:38px!important;flex-basis:38px!important}
+.chat .mh{color:#bfc1cb!important}
+.chat .compose{background:#424550!important;border:1px solid #515461!important;border-radius:19px!important;margin:8px 10px!important;padding:8px 10px!important;gap:5px!important}
+.chat .compose textarea.field{background:transparent!important;border:0!important;color:#fff!important;box-shadow:none!important;border-radius:12px!important;min-height:48px!important}
+.chat .compose .ghost{background:transparent!important;border:0!important;color:#e3e3eb!important;width:38px!important;min-width:34px!important;height:40px!important;min-height:40px!important;border-radius:12px!important}
+.chat .compose #send{background:#4778c8!important;color:white!important;border-radius:50%!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+.chat .typing{color:#b7bac5!important}
+#nxWowModal{position:fixed;inset:0;z-index:10020;background:#08090bc9;display:none;align-items:center;justify-content:center;padding:16px}
+#nxWowModal.show{display:flex}
+#nxWowModal .nx-wow-card{width:min(630px,100%);max-height:min(88dvh,900px);overflow:auto;background:#292b33;border:1px solid #4a4d58;border-radius:22px;box-shadow:0 24px 80px #000b;color:#f5f5f8}
+#nxWowModal .nx-wow-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid #454852;font-size:19px;font-weight:850}
+#nxWowModal .nx-wow-body{padding:20px}
+#nxWowModal .nx-wow-spark{font-size:48px;color:#bd91ed;text-align:center;margin:2px 0 8px}
+#nxWowModal h2{text-align:center;font-size:26px;margin:0 0 6px}
+#nxWowModal .nx-wow-lead{text-align:center;color:#c0c2cc;margin:0 0 22px}
+#nxWowModal .nx-wow-item{width:100%;display:flex;align-items:center;gap:15px;text-align:left;background:#343741;border:1px solid #4b4e59;border-radius:15px;padding:14px;margin:9px 0;color:#f4f4f7}
+#nxWowModal .nx-wow-item:active{transform:scale(.99);background:#414451}
+#nxWowModal .nx-wow-icon{font-size:27px;color:#c39be9;width:42px;text-align:center}
+#nxWowModal .nx-wow-item strong{display:block;font-size:16px}
+#nxWowModal .nx-wow-item small{display:block;color:#b9bbc6;font-size:13px;margin-top:3px;line-height:1.4}
+#nxWowModal .nx-wow-close{background:transparent;color:#e9e9ef;font-size:26px;padding:2px 8px}
+#nxWowBtn{color:#d99be9!important;font-size:21px!important}
+@media(max-width:760px){
+ .chat{height:100%!important;min-height:0}
+ .chat .ch{padding:7px 8px!important;min-height:58px}
+ .chat .ch .ghost{width:34px!important;height:38px!important;padding:4px!important}
+ .chat .box{padding:12px 10px!important}
+ .chat .compose{margin:5px 7px!important;border-radius:18px!important}
+ #nxWowModal{padding:10px}
+ #nxWowModal .nx-wow-body{padding:15px}
+ #nxWowModal h2{font-size:23px}
+}
+</style>
+<script id="nx-wow-panel-v1">
+(function(){
+ if(window.__nxWowPanelV1)return;window.__nxWowPanelV1=true;
+ const modal=document.createElement('div');modal.id='nxWowModal';
+ modal.innerHTML='<section class="nx-wow-card" role="dialog" aria-modal="true" aria-label="NEXORA WOW"><header class="nx-wow-head"><span>✧ NEXORA WOW</span><button class="nx-wow-close" type="button" aria-label="Zamknij">×</button></header><div class="nx-wow-body"><div class="nx-wow-spark">✦</div><h2>Małe gesty. Wielkie emocje.</h2><p class="nx-wow-lead">Zwykła rozmowa? Dodaj jej wyjątkowy akcent.</p><button class="nx-wow-item" data-wow="photo"><span class="nx-wow-icon">▧</span><span><strong>Wyślij zdjęcie</strong><small>Wybierz zdjęcie z galerii lub zrób nowe.</small></span></button><button class="nx-wow-item" data-wow="voice"><span class="nx-wow-icon">♫</span><span><strong>Nagraj głosówkę</strong><small>Wyślij wiadomość głosową w rozmowie.</small></span></button><button class="nx-wow-item" data-wow="gif"><span class="nx-wow-icon">GIF</span><span><strong>Wyślij GIF</strong><small>Dodaj animację do rozmowy.</small></span></button><div style="font-size:12px;font-weight:800;color:#c4c6d0;margin:20px 0 8px">WIADOMOŚCI Z WYJĄTKOWYM AKCENTEM</div><button class="nx-wow-item" data-wow="confession"><span class="nx-wow-icon">♡</span><span><strong>Sekretne wyznanie</strong><small>Przygotuj osobistą wiadomość do wysłania.</small></span></button><button class="nx-wow-item" data-wow="surprise"><span class="nx-wow-icon">🎁</span><span><strong>Miła niespodzianka</strong><small>Wstaw życzenia lub miły gest do wiadomości.</small></span></button></div></section>';
+ document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(modal));
+ function close(){modal.classList.remove('show')}
+ function open(){if(!document.body.contains(modal))document.body.appendChild(modal);modal.classList.add('show')}
+ modal.addEventListener('click',e=>{
+  if(e.target===modal||e.target.closest('.nx-wow-close')){close();return}
+  const b=e.target.closest('[data-wow]');if(!b)return;
+  const action=b.dataset.wow;close();
+  if(action==='photo'){document.getElementById('phB')?.click();return}
+  if(action==='voice'){document.getElementById('vcB')?.click();return}
+  if(action==='gif'){document.getElementById('gfB')?.click();return}
+  const input=document.getElementById('inp');if(!input)return;
+  input.value=action==='confession'?'Mam Ci coś ważnego do powiedzenia… ❤️': 'Mam dla Ciebie małą niespodziankę! 🎁';
+  input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ const attach=()=>{
+  const compose=document.querySelector('.chat .compose');
+  if(!compose||compose.querySelector('#nxWowBtn'))return;
+  const b=document.createElement('button');b.type='button';b.id='nxWowBtn';b.className='ghost';b.title='NEXORA WOW';b.setAttribute('aria-label','Otwórz NEXORA WOW');b.textContent='✧';
+  b.addEventListener('click',open);compose.insertBefore(b,compose.firstChild);
+ };
+ new MutationObserver(attach).observe(document.documentElement,{childList:true,subtree:true});
+ attach();
+})();
+</script>
+
 </body>
 </html>
