@@ -5379,7 +5379,7 @@ window.nxOpenCommand=function(){
   input.value=action==='confession'?'Mam Ci coś ważnego do powiedzenia… ❤️': 'Mam dla Ciebie małą niespodziankę! 🎁';
   input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
  });
- document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')wowPanelClose()});
  const attach=()=>{
   const compose=document.querySelector('.chat .compose');
   if(!compose||compose.querySelector('#nxWowBtn'))return;
