@@ -3828,11 +3828,11 @@ async function renderRooms(){
 function nxChatMenuOutside(e){const menu=$('hMenu');if(menu&&!menu.classList.contains('hidden')&&!menu.contains(e.target)&&e.target!==$('moB'))menu.classList.add('hidden')}
 function shell(back,id,ph,send,o={}){
  html(`<div class="chat"><div class="col"><div class="ch"><button class="ghost" id="back" title="${back}">←</button><b class="ct">${esc($('vt').textContent)}</b><span class="pin">${o.pin||''}</span>${id==="dm"?'<button class="ghost" id="nxExpiryBtn" title="Ustaw znikające wiadomości">⏳</button><button class="ghost" id="miniDmBtn" title="Zminimalizuj rozmowę">▱</button>':''}<button class="ghost" id="shB" title="Zaproś znajomych">🔗</button><button class="ghost" id="qsB" title="Szukaj">🔍</button><button class="ghost" id="bellB" title="Powiadomienia">🔔</button>${o.side?'<button class="ghost" id="memB" title="Osoby">👥</button>':''}<button class="ghost" id="moB" title="Więcej">⋯</button><div class="hmenu hidden" id="hMenu"><button class="ghost" id="cl">📞 Rozmowa głosowa</button><button class="ghost" id="cv">📹 Rozmowa wideo</button><button class="ghost" id="fsB">⛶ Pełny ekran</button></div></div><div class="nx-holiday-banner" aria-hidden="true"><span class="nx-holiday-figure">☃️</span><span class="nx-holiday-copy"><b>✨ ${id==="dm"?"ŚWIĄTECZNA ROZMOWA":"ŚWIĄTECZNY POKÓJ"} ✨</b><small>❄️ Niech rozmowa ma magiczny klimat ❄️</small></span><span class="nx-holiday-figure">🎅</span><span class="nx-holiday-figure">🎄</span></div>${o.pinned?`<div class="pinbar">📌 ${esc(o.pinned)}</div>`:''}<input class="field hidden" id="qs" placeholder="🔍 Szukaj w wiadomościach…" style="margin:8px"><div class="box" id="${id}">Ładowanie…</div><div class="typing" id="typing"></div><div class="replybar hidden" id="rb"></div>
- <div class="compose"><button class="ghost" id="vcB" title="Nagraj głos">🎙️</button><textarea class="field" id="inp" rows="1" maxlength="1500" placeholder="${ph}"></textarea><button class="ghost" id="camB" title="Aparat">📷</button><button class="ghost" id="phB" title="Galeria">🖼️</button><input type="file" id="phF" accept="image/*" class="nx-chat-file-input" aria-label="Wybierz zdjęcie do wysłania" tabindex="-1"><button class="ghost" id="gfB" title="GIF" style="font-size:13px;font-weight:800">GIF</button><button class="ghost" id="qB" title="Losowe pytanie">🎲</button><button class="ghost" id="emB" title="Emoji">😊</button><button class="action" id="send" title="Wyślij">➤</button></div>
+ <div class="compose"><button class="ghost" id="vcB" title="Nagraj głos">🎙️</button><textarea class="field" id="inp" rows="1" maxlength="1500" placeholder="${ph}"></textarea><button class="ghost" id="camB" title="Aparat">📷</button><button class="ghost" id="phB" title="Galeria">🖼️</button><input type="file" id="phF" accept="image/jpeg,image/png,image/webp,image/gif" class="nx-chat-file-input" aria-label="Wybierz zdjęcie do wysłania" tabindex="-1"><button class="ghost" id="gfB" title="GIF" style="font-size:13px;font-weight:800">GIF</button><button class="ghost" id="qB" title="Losowe pytanie">🎲</button><button class="ghost" id="emB" title="Emoji">😊</button><button class="action" id="send" title="Wyślij">➤</button></div>
  <div class="emojis hidden">${EMO.map(e=>`<button type="button">${e}</button>`).join('')}</div></div>${o.side?'<aside class="members" id="members"><input class="field" id="memQ" placeholder="Szukaj użytkowników…"><div class="tabs2"><button id="tabOn" class="on" onclick="memTab=\'on\';loadMembers()">● Online</button><button id="tabRec" onclick="memTab=\'rec\';loadMembers()">🕒 Ostatnio aktywni</button></div><div id="memL"></div></aside>':''}</div>`);
  document.querySelectorAll('.emojis button').forEach(b=>b.onclick=()=>{$('inp').value+=b.textContent;$('inp').focus()});
 
- const go=async()=>{await send();const t=$('inp');if(t)t.style.height=''};$('send').onclick=go;$('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};$('inp').addEventListener('input',()=>{const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,170)+'px'});
+ const go=async()=>{const b=$('send');if(!b||b.disabled)return;b.disabled=true;b.dataset.oldLabel=b.textContent;b.textContent='…';try{await send()}catch(e){console.error('NEXORA message send failed:',e);toast('Nie udało się wysłać wiadomości: '+(e?.message||'spróbuj ponownie.'))}finally{const t=$('inp');if(t){t.style.height='';t.focus()}if(b){b.disabled=false;b.textContent=b.dataset.oldLabel||'➤';delete b.dataset.oldLabel}}};$('send').onclick=go;$('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};$('inp').addEventListener('input',()=>{const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,170)+'px'});
  if(id==='dm'&&$('phB')){const pb=document.createElement('button');pb.type='button';pb.id='nxAdultPhotoBtn';pb.className='ghost';pb.title='Zaszyfrowane zdjęcie 18+';pb.textContent='🔐';pb.onclick=()=>{if(!nxRequireAdultAccess(()=>pb.click()))return;if(!confirm('Wysyłaj wyłącznie własne zdjęcie i tylko za zgodą odbiorcy. Zdjęcie będzie szyfrowane end-to-end, ale odbiorca nadal może je zapisać lub sfotografować ekran. Kontynuować?'))return;nxOpenEncryptedPhotoComposer()};$('phB').insertAdjacentElement('afterend',pb)}if(id==='dm'&&$('miniDmBtn'))$('miniDmBtn').onclick=()=>{miniPeer=peer;renderMiniDM();toast('Rozmowa działa teraz w małym oknie.');setView('private')};if(id==='dm'&&$('nxExpiryBtn')){$('nxExpiryBtn').onclick=nxSetDMExpiry;const nxm=nxDMExpiryMinutes(peer);$('nxExpiryBtn').textContent=nxm?'⏳'+(nxm===1?'1m':nxm===60?'1h':nxm===1440?'24h':'7d'):'⏳'};const nxPhotoButton=$('phB'),nxPhotoInput=$('phF');if(nxPhotoButton&&nxPhotoInput){nxPhotoButton.type='button';nxPhotoButton.setAttribute('aria-label','Dodaj zdjęcie z galerii');nxPhotoButton.onclick=e=>{e.preventDefault();e.stopPropagation();try{if(typeof nxPhotoInput.showPicker==='function')nxPhotoInput.showPicker();else nxPhotoInput.click()}catch(_){nxPhotoInput.click()}};nxPhotoInput.onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)await sendMedia(f)}};$('camB').onclick=openCam;$('vcB').onclick=toggleVoice;$('qsB').onclick=()=>{$('qs').classList.toggle('hidden');$('qs').focus()};$('fsB').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>toast('Ta przeglądarka nie pozwala na pełny ekran. Dodaj stronę do ekranu głównego.'));else toast('Ta przeglądarka nie obsługuje pełnego ekranu. Dodaj stronę do ekranu głównego.')};$('emB').onclick=()=>document.querySelector('.emojis').classList.toggle('hidden');$('qB').onclick=()=>{$('inp').value=rq();$('inp').focus()};$('gfB').onclick=openGif;$('cl').onclick=()=>startCall('audio');$('cv').onclick=()=>startCall('video');
  $('moB').onclick=e=>{e.stopPropagation();$('hMenu').classList.toggle('hidden')};
  $('shB').onclick=()=>{if(typeof invite==='function')invite();else toast('Funkcja zapraszania jest chwilowo niedostępna.')};
@@ -3896,14 +3896,24 @@ async function loadRoom(){
 }
 function nxQuickReplies(){return `<div class="nx-quick-replies"><button type="button" onclick="nxUseQuickReply('Dziękuję 😊')">Dziękuję 😊</button><button type="button" onclick="nxUseQuickReply('Zaraz odpiszę 🙂')">Zaraz odpiszę 🙂</button><button type="button" onclick="nxUseQuickReply('Haha 😂')">Haha 😂</button><button type="button" onclick="nxUseQuickReply('Opowiedz więcej 👀')">Opowiedz więcej 👀</button></div>`}
 function nxUseQuickReply(v){const i=$('inp');if(!i)return;i.value=(i.value?i.value+' ':'')+v;i.focus();i.dispatchEvent(new Event('input',{bubbles:true}))}
-async function sendRoom(){if(!needLogin())return;const inp=$('inp'),c=inp.value.trim();if(!c||!roomId||Date.now()-lastSend<800)return;lastSend=Date.now();inp.value='';
- const rt=replyTo;replyTo=null;$('rb').classList.add('hidden');
- const {error}=await db.from('messages').insert({room_id:roomId,user_id:me.id,content:c,reply_to:rt});if(error){inp.value=c;return toast(error.message)}
- const names=[...c.matchAll(/@([\p{L}\p{N}_.\-]{3,24})/gu)].map(x=>x[1].toLowerCase());
- if(names.length)Object.values(cache).forEach(x=>{if(x.p.id!==me.id&&names.includes((x.p.nickname||'').toLowerCase()))notify(x.p.id,'mention',nick(me.id)+' wspomniał o Tobie na czacie.')});
+async function sendRoom(){
+ if(!needLogin())return;
+ const inp=$('inp'),btn=$('send'),c=(inp?.value||'').trim();
+ if(!inp||!c||!roomId||inp.dataset.sending==='1')return;
+ inp.dataset.sending='1';if(btn)btn.disabled=true;inp.disabled=true;
+ const rt=replyTo;
+ try{
+  const {error}=await db.from('messages').insert({room_id:roomId,user_id:me.id,content:c,reply_to:rt});
+  if(error)throw error;
+  inp.value='';inp.style.height='';replyTo=null;$('rb')?.classList.add('hidden');
+  const names=[...c.matchAll(/@([\\p{L}\\p{N}_.\\-]{3,24})/gu)].map(x=>x[1].toLowerCase());
+  if(names.length)Object.values(cache).forEach(x=>{if(x.p.id!==me.id&&names.includes((x.p.nickname||'').toLowerCase()))notify(x.p.id,'mention',nick(me.id)+' wspomniał o Tobie na czacie.')});
   if(rt&&idx[rt]&&idx[rt].user_id!==me.id)notify(idx[rt].user_id,'reply',nick(me.id)+' odpowiedział(a) na Twoją wiadomość.');
   if(names.length){const known=new Set(Object.values(cache).map(x=>(x.p.nickname||'').toLowerCase())),unk=names.filter(n=>!known.has(n)).slice(0,3);if(unk.length){const {data:pp}=await db.from('profiles').select('id,nickname').or(unk.map(n=>'nickname.ilike.'+n.replace(/[%,()]/g,'')).join(','));(pp||[]).forEach(x=>{if(x.id!==me.id&&unk.includes((x.nickname||'').toLowerCase()))notify(x.id,'mention',nick(me.id)+' wspomniał o Tobie na czacie.')})}}
-  loadRoom()}
+  lastSig='';await loadRoom();
+ }catch(e){console.error('NEXORA room message failed:',e);toast('Wiadomość nie została wysłana: '+(e?.message||'sprawdź połączenie.'));inp.value=c;if(rt)replyTo=rt;inp.focus()}
+ finally{delete inp.dataset.sending;inp.disabled=false;if(btn)btn.disabled=false}
+}
 async function delMsg(id){if(!confirm('Usunąć wiadomość?'))return;let r=await db.from('messages').update({content:DEL,media_path:null,message_type:'text'}).eq('id',id).select('id');if(r.error||!(r.data&&r.data.length))r=await db.from('messages').delete().eq('id',id);if(r.error)return toast(r.error.message);lastSig='';loadRoom()}
 
 /* PROFILE */
@@ -4085,13 +4095,21 @@ function nxSetDMExpiry(){
   toast(vals[i]?'Nowe wiadomości znikną po '+opts[i].replace('Po ','')+'.':'Znikanie wiadomości wyłączone.'); 
  });
 }
-async function sendDM(){if(!needLogin())return;const inp=$('inp'),c=inp.value.trim();if(!c||!peer||Date.now()-lastSend<800)return;lastSend=Date.now();inp.value='';
- if(me.is_anonymous){const gr=await db.from('profiles').select('allow_guest_msgs').eq('id',peer).maybeSingle();if(gr.data&&gr.data.allow_guest_msgs===false){inp.value=c;return toast('Ta osoba nie przyjmuje wiadomości od gości.')}}
- const rt=replyTo;replyTo=null;$('rb')?.classList.add('hidden');
- const expiry=nxDMExpiryMinutes(peer),messageRow={sender_id:me.id,receiver_id:peer,content:c,reply_to_id:rt||null};if(expiry>0)messageRow.expires_at=new Date(Date.now()+expiry*60000).toISOString();const {error}=await db.from('direct_messages').insert(messageRow);
- if(error){inp.value=c;replyTo=rt;return toast(error.message)}
- if(rt&&idx[rt]&&idx[rt].sender_id!==me.id)notify(idx[rt].sender_id,'reply',nick(me.id)+' odpowiedział(a) na Twoją wiadomość.');
- const box=$('dm');if(box)box.dataset.sig='';loadDM()}
+async function sendDM(){
+ if(!needLogin())return;
+ const inp=$('inp'),btn=$('send'),c=(inp?.value||'').trim();
+ if(!inp||!c||!peer||inp.dataset.sending==='1')return;
+ const target=peer,rt=replyTo;inp.dataset.sending='1';if(btn)btn.disabled=true;inp.disabled=true;
+ try{
+  if(me.is_anonymous){const gr=await db.from('profiles').select('allow_guest_msgs').eq('id',target).maybeSingle();if(gr.error)throw gr.error;if(gr.data&&gr.data.allow_guest_msgs===false)throw new Error('Ta osoba nie przyjmuje wiadomości od gości.')}
+  const expiry=nxDMExpiryMinutes(target),messageRow={sender_id:me.id,receiver_id:target,content:c,reply_to_id:rt||null};if(expiry>0)messageRow.expires_at=new Date(Date.now()+expiry*60000).toISOString();
+  const {error}=await db.from('direct_messages').insert(messageRow);if(error)throw error;
+  inp.value='';inp.style.height='';replyTo=null;$('rb')?.classList.add('hidden');
+  if(rt&&idx[rt]&&idx[rt].sender_id!==me.id)notify(idx[rt].sender_id,'reply',nick(me.id)+' odpowiedział(a) na Twoją wiadomość.');
+  const box=$('dm');if(box)box.dataset.sig='';await loadDM();
+ }catch(e){console.error('NEXORA private message failed:',e);toast('Wiadomość nie została wysłana: '+(e?.message||'spróbuj ponownie.'));inp.value=c;if(rt)replyTo=rt;inp.focus()}
+ finally{delete inp.dataset.sending;inp.disabled=false;if(btn)btn.disabled=false}
+}
 
 // NEXORA AFTER DARK — E2EE private photo module
 const NX_AD_PREFIX='NEXORA_AD_E2EE:',NX_AD_DB='nexora-afterdark-keys-v1';
@@ -5651,6 +5669,24 @@ window.nxOpenCommand=function(){
 .nx-wow-message.is-open .nx-wow-message-mark{animation:nxWowPop .35s ease}
 @keyframes nxWowPop{50%{transform:scale(1.22) rotate(-8deg)}}
 .nx-wow-compose-preview{padding:13px;border-radius:12px;background:#e6f3f8;color:#35566b;margin:12px 0;font-size:13px;text-align:center}
+
+/* NEXORA composer repair v2 — all controls visible and touch-friendly */
+.chat .compose{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;min-width:0!important;overflow:visible!important}
+.chat .compose textarea.field{order:0!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;min-height:46px!important;max-height:24dvh!important;resize:none!important}
+.chat .compose>button{display:inline-flex!important;visibility:visible!important;opacity:1!important;flex:0 0 38px!important;width:38px!important;min-width:38px!important;height:42px!important;min-height:42px!important;align-items:center!important;justify-content:center!important;touch-action:manipulation!important}
+.chat .compose #send{flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+.chat .compose #vcB,.chat .compose #camB,.chat .compose #phB,.chat .compose #qB{display:inline-flex!important}
+.chat .compose #phF{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important;display:block!important;pointer-events:none!important}
+.chat .compose button:disabled{opacity:.55!important}
+.chat .compose textarea.field:disabled{opacity:.75!important}
+@media(max-width:760px){
+ .chat .compose{flex-wrap:wrap!important;gap:5px!important;padding:8px 8px max(9px,env(safe-area-inset-bottom))!important}
+ .chat .compose textarea.field{order:-1!important;flex:1 1 100%!important;width:100%!important;min-height:48px!important;max-height:22dvh!important;margin:0 0 2px!important}
+ .chat .compose>button{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:48px!important;height:40px!important;min-height:40px!important;border-radius:12px!important;font-size:18px!important}
+ .chat .compose #send{flex:0 0 44px!important;width:44px!important;max-width:44px!important;height:44px!important;border-radius:14px!important}
+ .chat .compose #gfB{font-size:12px!important}
+ .chat .compose #nxAdultPhotoBtn{display:inline-flex!important}
+}
 </style>
 <script id="nx-wow-panel-v1">
 (function(){
