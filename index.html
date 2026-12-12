@@ -3749,7 +3749,7 @@ function shell(back,id,ph,send,o={}){
  document.querySelectorAll('.emojis button').forEach(b=>b.onclick=()=>{$('inp').value+=b.textContent;$('inp').focus()});
 
  const go=async()=>{await send();const t=$('inp');if(t)t.style.height=''};$('send').onclick=go;$('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go()}};$('inp').addEventListener('input',()=>{const t=$('inp');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,170)+'px'});
- if(id==='dm'&&$('miniDmBtn'))$('miniDmBtn').onclick=()=>{miniPeer=peer;renderMiniDM();toast('Rozmowa działa teraz w małym oknie.');setView('private')};if(id==='dm'&&$('nxExpiryBtn')){$('nxExpiryBtn').onclick=nxSetDMExpiry;const nxm=nxDMExpiryMinutes(peer);$('nxExpiryBtn').textContent=nxm?'⏳'+(nxm===1?'1m':nxm===60?'1h':nxm===1440?'24h':'7d'):'⏳'};$('phB').onclick=()=>$('phF').click();$('phF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await sendMedia(f)};$('camB').onclick=openCam;$('vcB').onclick=toggleVoice;$('qsB').onclick=()=>{$('qs').classList.toggle('hidden');$('qs').focus()};$('fsB').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>toast('Ta przeglądarka nie pozwala na pełny ekran. Dodaj stronę do ekranu głównego.'));else toast('Ta przeglądarka nie obsługuje pełnego ekranu. Dodaj stronę do ekranu głównego.')};$('emB').onclick=()=>document.querySelector('.emojis').classList.toggle('hidden');$('qB').onclick=()=>{$('inp').value=rq();$('inp').focus()};$('gfB').onclick=openGif;$('cl').onclick=()=>startCall('audio');$('cv').onclick=()=>startCall('video');
+ if(id==='dm'&&$('phB')){const pb=document.createElement('button');pb.type='button';pb.id='nxAdultPhotoBtn';pb.className='ghost';pb.title='Prywatne zdjęcie 18+';pb.textContent='🔒';pb.onclick=()=>{if(!nxRequireAdultAccess(()=>pb.click()))return;if(!confirm('Wysyłaj tylko własne zdjęcie i tylko wtedy, gdy odbiorca zgodził się je otrzymać. Odbiorca może zapisać lub skopiować materiał. Kontynuować?'))return;$('phF').click()};$('phB').insertAdjacentElement('afterend',pb)}if(id==='dm'&&$('miniDmBtn'))$('miniDmBtn').onclick=()=>{miniPeer=peer;renderMiniDM();toast('Rozmowa działa teraz w małym oknie.');setView('private')};if(id==='dm'&&$('nxExpiryBtn')){$('nxExpiryBtn').onclick=nxSetDMExpiry;const nxm=nxDMExpiryMinutes(peer);$('nxExpiryBtn').textContent=nxm?'⏳'+(nxm===1?'1m':nxm===60?'1h':nxm===1440?'24h':'7d'):'⏳'};$('phB').onclick=()=>$('phF').click();$('phF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await sendMedia(f)};$('camB').onclick=openCam;$('vcB').onclick=toggleVoice;$('qsB').onclick=()=>{$('qs').classList.toggle('hidden');$('qs').focus()};$('fsB').onclick=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>toast('Ta przeglądarka nie pozwala na pełny ekran. Dodaj stronę do ekranu głównego.'));else toast('Ta przeglądarka nie obsługuje pełnego ekranu. Dodaj stronę do ekranu głównego.')};$('emB').onclick=()=>document.querySelector('.emojis').classList.toggle('hidden');$('qB').onclick=()=>{$('inp').value=rq();$('inp').focus()};$('gfB').onclick=openGif;$('cl').onclick=()=>startCall('audio');$('cv').onclick=()=>startCall('video');
  $('moB').onclick=e=>{e.stopPropagation();$('hMenu').classList.toggle('hidden')};
  $('shB').onclick=()=>{if(typeof invite==='function')invite();else toast('Funkcja zapraszania jest chwilowo niedostępna.')};
  $('bellB').onclick=()=>setView('notifications');
@@ -4226,19 +4226,44 @@ async function resolveRep(id){const {error}=await db.from('user_reports').update
 /* 18+ FUNKCJE */
 const QS=['Co robi na Tobie największe wrażenie w pierwszej rozmowie?','Wolisz spontaniczny wieczór czy dobrze zaplanowaną randkę?','Pocałunek na pierwszej randce — tak czy nie?','Jaki jest Twój największy flirciarski talent?','Opisz idealną randkę w trzech słowach.','Prawda czy wyzwanie?','Jaki tekst na podryw zadziałał na Ciebie najlepiej?','Co Cię najbardziej kręci w drugiej osobie (poza wyglądem)?','Rano czy w nocy — kiedy jesteś najbardziej odważny/a?','Dokąd pojechał(a)byś na romantyczny weekend we dwoje?','Czego nie wybaczysz w związku?','Jaki komplement pamiętasz do dziś?','Romantyczna kolacja czy tańce do rana?','Jakie jest Twoje najśmielsze wyznanie, które możesz tu zostawić?','Czy wierzysz w miłość od pierwszego wejrzenia?','Jaką piosenkę dedykował(a)byś komuś, kto Ci się podoba?','Co sprawia, że ktoś jest nie do odparcia?','Wolisz być zdobywany/a czy zdobywać?','Jaka jest Twoja słabość w randkowaniu?','Najbardziej szalona rzecz, jaką zrobił(a)byś dla kogoś wyjątkowego?','Masz dziś ochotę na flirt, czy na szczerą rozmowę?','Jak wygląda Twój idealny poranek we dwoje?','Co uważasz za najbardziej seksowne w poczuciu humoru?','Jedno pytanie, które chciał(a)byś usłyszeć od kogoś nowego?','Pierwszy krok — kto powinien go zrobić?'];
 const rq=()=>QS[Math.floor(Math.random()*QS.length)];
+function nxAfterDarkGame(kind){
+ const games={
+ truth:{title:'💋 Prawda bez tabu',items:['Jaki rodzaj flirtu działa na Ciebie najlepiej?','Co sprawia, że czujesz chemię z drugą osobą?','Jaki komplement zapamiętasz na długo?','Jaka randka byłaby dla Ciebie idealna?','Co jest dla Ciebie granicą, której nie przekraczasz?']},
+ dare:{title:'🔥 Odważne wyzwanie',items:['Napisz komuś trzy szczere komplementy.','Opisz idealny pocałunek bez używania słowa „pocałunek”.','Wyślij komuś romantyczną dedykację.','Zaproponuj nietypowy pomysł na randkę.','Powiedz, co najbardziej cenisz w bliskości.']},
+ chemistry:{title:'❤️ Test chemii',items:['Wolisz powolny flirt czy bezpośrednie wyznanie?','Wieczór we dwoje: rozmowa, taniec czy film?','Co buduje zaufanie w relacji?','Jak okazujesz zainteresowanie?','Co sprawia, że czujesz się komfortowo?']}
+ };
+ const g=games[kind];if(!g)return;const q=g.items[Math.floor(Math.random()*g.items.length)];
+ const m=document.createElement('div');m.className='modal show';m.style.zIndex='40000';m.innerHTML='<div class="dialog" style="max-width:440px;background:#281d2a;color:#fff;border:1px solid #92516e"><button class="close" type="button">✕</button><div class="eb">NEXORA AFTER DARK</div><h2>'+g.title+'</h2><p style="font-size:18px;line-height:1.5">'+esc(q)+'</p><p class="muted">Każdy może odmówić lub pominąć zadanie. Zgoda i komfort są ważniejsze niż wynik.</p><button class="action" id="nxGameNext">Losuj kolejne</button></div>';
+ document.body.appendChild(m);m.querySelector('.close').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('#nxGameNext').onclick=()=>{const n=g.items[Math.floor(Math.random()*g.items.length)];m.querySelector('p').textContent=n};
+}
+function nxAfterDarkRoom(template){
+ const names={'romance':'AFTER DARK • Romantyczny flirt','bold':'AFTER DARK • Odważne rozmowy','couples':'AFTER DARK • Dla dwojga','secret':'AFTER DARK • Sekretne spotkanie'};
+ const name=names[template]||'AFTER DARK • Pokój prywatny';
+ if(!needLogin())return;
+ if(!confirm('Utworzyć prywatny pokój „'+name+'”? Dostęp uzyskają osoby, którym przekażesz kod. Nie wysyłaj kodu obcym osobom.'))return;
+ db.rpc('create_private_room',{p_name:name}).then(({data,error})=>{if(error)return toast(error.message);const r=Array.isArray(data)?data[0]:data;if(!r?.id)return toast('Nie udało się utworzyć pokoju.');prompt('Kod zaproszenia do pokoju:',r.invite_code);openRoom(r.id)});
+}
 function renderAfterDark(){
- html(`<section class="hero" style="background:linear-gradient(120deg,#321d2b,#513044 55%,#202c42);border-color:#85516a">
- <div class="eb">STREFA TYLKO DLA DOROSŁYCH</div><h1>NEXORA AFTER DARK</h1>
- <p>Flirt, prywatne rozmowy i aktywności 18+. Korzystaj dobrowolnie, szanuj granice innych osób i nie wysyłaj intymnych materiałów bez wyraźnej zgody odbiorcy.</p>
- <div class="chips"><span>🔞 18+</span><span>🔒 Prywatność</span><span>🤝 Zgoda obu stron</span></div></section>
- <div class="cards">
- <button class="room" data-go="hub" style="--ac:#d78cae"><div class="rb">🔥</div><h3>Gry i zabawy 18+</h3><p>Pytania dla dorosłych, buziaki i prywatne pokoje.</p></button>
- <button class="room" data-go="match" style="--ac:#c78db4"><div class="rb">💋</div><h3>Dopasowanie</h3><p>Poznaj osoby, z którymi możesz nawiązać kontakt.</p></button>
- <button class="room" data-go="confess" style="--ac:#a98bbf"><div class="rb">💌</div><h3>Anonimowe wyznania</h3><p>Publikuj i czytaj anonimowe wyznania.</p></button>
- <button class="room" data-go="random" style="--ac:#bd8c9c"><div class="rb">🎲</div><h3>Losowa rozmowa</h3><p>Rozpocznij rozmowę z nową osobą.</p></button>
+ html(`<section class="hero" style="background:radial-gradient(circle at 85% 10%,#8d3e64 0,#513044 38%,#211b2b 78%);border:1px solid #96516f;color:#fff">
+ <div class="eb">🔞 STREFA TYLKO DLA DOROSŁYCH</div><h1 style="font-size:clamp(28px,5vw,44px);letter-spacing:1px">NEXORA AFTER DARK</h1>
+ <p>Wieczorna strefa flirtu, odważnych rozmów i prywatnych spotkań. Zawsze dobrowolnie — bez presji, szantażu i udostępniania cudzych materiałów.</p>
+ <div class="chips"><span>🔞 18+</span><span>💋 Flirt</span><span>🔒 Pokoje na zaproszenie</span><span>🤝 Zgoda</span></div></section>
+ <h3 style="margin:18px 0 10px">🔥 Gry i zabawy</h3><div class="cards">
+ <button class="room" data-game="truth" style="--ac:#d78cae"><div class="rb">💋</div><h3>Prawda bez tabu</h3><p>Odważne pytania o flirt, relacje i chemię.</p></button>
+ <button class="room" data-game="dare" style="--ac:#c65c85"><div class="rb">🔥</div><h3>Odważne wyzwania</h3><p>Zadania, które można przyjąć albo pominąć.</p></button>
+ <button class="room" data-game="chemistry" style="--ac:#b88bc8"><div class="rb">❤️</div><h3>Test chemii</h3><p>Sprawdźcie, co do siebie pasuje.</p></button>
  </div>
- <div class="panel" style="margin-top:14px"><h3>🔐 Zasady AFTER DARK</h3><p class="muted">Treści intymne wyłącznie między dorosłymi i za obopólną zgodą. Nie publikuj cudzych zdjęć ani danych prywatnych. Każdą osobę możesz zablokować lub zgłosić. Potwierdzenie wieku w tej bramce jest oświadczeniem użytkownika, a nie weryfikacją dokumentu.</p></div>`);
- document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setView(b.dataset.go));
+ <h3 style="margin:20px 0 10px">🌙 Prywatne pokoje tematyczne</h3><div class="cards">
+ <button class="room" data-room="romance" style="--ac:#d78cae"><div class="rb">🌹</div><h3>Romantyczny flirt</h3><p>Spokojna rozmowa i randkowy klimat.</p></button>
+ <button class="room" data-room="bold" style="--ac:#c65c85"><div class="rb">😈</div><h3>Odważne rozmowy</h3><p>Flirt i pytania dla dorosłych.</p></button>
+ <button class="room" data-room="couples" style="--ac:#b88bc8"><div class="rb">🖤</div><h3>Pokój dla dwojga</h3><p>Zamknięta przestrzeń na zaproszenie.</p></button>
+ <button class="room" data-room="secret" style="--ac:#9e789f"><div class="rb">🔐</div><h3>Sekretne spotkanie</h3><p>Utwórz pokój i przekaż kod wybranej osobie.</p></button>
+ </div>
+ <div class="panel" style="margin-top:16px;border-color:#87516a"><h3>📷 Prywatne zdjęcia</h3><p class="muted">Zdjęcia można wysyłać w prywatnej rozmowie przez przycisk „Zdjęcie prywatne 18+”. Wysyłaj wyłącznie własne materiały, tylko osobie, która chce je otrzymać. Zwykłe wysłanie zdjęcia nie gwarantuje, że odbiorca nie zrobi zrzutu ekranu lub kopii.</p><button class="action" id="nxGoPrivate">Otwórz prywatne wiadomości</button></div>
+ <div class="panel" style="margin-top:12px"><h3>🛡️ Zasady bezpieczeństwa</h3><p class="muted">Wyłącznie dorośli. Żadnych osób niepełnoletnich, materiałów bez zgody, gróźb ani szantażu. Nie przesyłaj cudzych intymnych zdjęć. W każdej chwili możesz przerwać rozmowę, zablokować użytkownika lub zgłosić treść. Bramka wieku jest deklaracją, a nie weryfikacją dokumentu.</p></div>`);
+ document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>nxAfterDarkGame(b.dataset.game));
+ document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>nxAfterDarkRoom(b.dataset.room));
+ $('nxGoPrivate').onclick=()=>setView('private');
 }
 function renderHub(){if(!needLogin())return;
  html(`<div class="panel"><h3>🎲 Pytanie dla dorosłych</h3><p id="qT" style="font-size:18px;margin:6px 0 12px">${esc(rq())}</p><button class="ghost" id="qN">Losuj kolejne</button></div><div class="cards">`+
