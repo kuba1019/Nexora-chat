@@ -98,7 +98,7 @@ console.log('NEXORA smoke checks passed: HTML structure, PWA manifest, ' + check
 assert.ok(html.includes('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'), 'Supabase JS must use the current v2 release channel');
 assert.ok(!html.includes('supabase-js/2.39.3'), 'Obsolete Supabase CDN fallback must not remain');
 assert.ok(html.includes('/nexora-modern.css?v=20261213'), 'Unified visual system cache version missing');
-assert.ok(activity.includes('https://nexora-czat.pl/'), 'Android app must use the canonical HTTPS domain');
-assert.ok(!activity.includes('nexora-chat-wous.onrender.com'), 'Android app must not use the legacy Render hostname');
+assert.ok(androidActivity.includes('https://nexora-czat.pl/'), 'Android app must use the canonical HTTPS domain');
+assert.ok(!androidActivity.includes('nexora-chat-wous.onrender.com'), 'Android app must not use the legacy Render hostname');
 assert.ok(androidManifest.includes('android.permission.INTERNET'), 'Android network permission missing');
 console.log('NEXORA release checks: current Supabase v2 channel, canonical Android URL and v6 app shell.');
