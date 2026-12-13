@@ -3750,6 +3750,60 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .nx-inbox-name time{display:none}
 }
 </style>
+
+<style id="nx-profile-polish-v3">
+/* Profil użytkownika — uporządkowana karta, statystyki i sekcje */
+.nx-public-profile-card{background:linear-gradient(180deg,#1b3441,#172832)!important;border:1px solid #3a5969!important;border-radius:18px!important;box-shadow:0 12px 30px #07131b45}
+.nx-public-profile-card>img{display:block;width:100%;height:clamp(135px,24vw,210px)!important;object-fit:cover!important}
+.nx-public-profile-card>div:first-child:not(:has(img)){height:clamp(125px,20vw,180px)!important;background:linear-gradient(120deg,#1b526c,#1b7775 55%,#263d55)!important}
+.nx-public-profile-card>div[style*="padding:14px"]{padding:16px!important}
+.nx-public-profile-identity{display:flex!important;gap:14px!important;align-items:flex-end!important;margin-top:-54px!important;position:relative!important;z-index:1!important}
+.nx-public-profile-identity>.avatar,.nx-public-profile-identity>.av,.nx-public-profile-identity>img{width:88px!important;height:88px!important;min-width:88px!important;border:4px solid #1b3441!important;border-radius:50%!important;box-shadow:0 5px 16px #0006!important;object-fit:cover!important}
+.nx-public-profile-identity>div{min-width:0!important;flex:1}
+.nx-public-profile-identity h2{color:#f2f8fb!important;font-size:clamp(19px,3vw,25px)!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+.nx-public-profile-identity .muted{margin-top:5px!important;color:#b4c8d2!important;overflow-wrap:anywhere}
+.nx-public-profile-card .row{align-items:center!important;gap:8px!important}
+.nx-public-profile-card .row:has(button[onclick*="showFollowList"]){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin:17px 0!important}
+.nx-public-profile-card .row:has(button[onclick*="showFollowList"])>*{min-width:0!important;padding:9px 5px!important;text-align:center!important;border:1px solid #3a5969!important;border-radius:11px!important;background:#142a35!important;font-size:12px!important}
+.nx-public-profile-card .row:has(button[onclick*="showFollowList"]) b{display:block!important;font-size:17px!important;color:#f0f8fc!important}
+.nx-public-profile-card .row:has(button[onclick*="showFollowList"]) small{display:block!important;font-size:9px!important;line-height:1.2!important}
+.nx-public-profile-card .pill{background:#23485b!important;border:1px solid #426b80!important;color:#d9edf6!important;padding:6px 9px!important}
+.nx-public-about{padding:16px!important;border:1px solid #385464!important;border-radius:15px!important;background:#192d38!important;color:#e5f0f4!important}
+.nx-public-about h3{margin:0 0 10px!important;color:#f4f9fb!important;font-size:16px!important}
+.nx-public-about p{color:#c3d3db!important;line-height:1.55!important;overflow-wrap:anywhere!important}
+.nx-profile-featured{padding:15px!important;border:1px solid #52758a!important;border-radius:15px!important;background:linear-gradient(120deg,#1b3c4b,#1a303d)!important}
+.nx-profile-featured h3{margin:0 0 8px!important;color:#eaf5fa!important}
+.nx-profile-tabs{position:sticky!important;top:0!important;z-index:5!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:14px 0 10px!important;padding:5px!important;border:1px solid #344f5e!important;border-radius:13px!important;background:#142630!important}
+.nx-profile-tabs button{min-width:0!important;min-height:42px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#a9bfcb!important;font-weight:750!important;font-size:12px!important}
+.nx-profile-tabs button.on{background:#2c6079!important;color:#f4fbff!important;box-shadow:0 3px 10px #06141d55!important}
+.nx-profile-tab-panel{min-width:0!important;margin:0 0 14px!important;padding:14px!important;border:1px solid #344f5e!important;border-radius:15px!important;background:#172b36!important}
+.nx-profile-section-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 0 12px!important}
+.nx-profile-section-head h3{margin:0!important;color:#edf6fa!important;font-size:16px!important}
+.nx-profile-post-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+.nx-profile-post{position:relative!important;min-width:0!important;aspect-ratio:1!important;overflow:hidden!important;border:1px solid #3b5868!important;border-radius:11px!important;background:#10232d!important;padding:0!important}
+.nx-profile-post img,.nx-profile-post video{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.nx-profile-post-caption{position:absolute!important;inset:auto 0 0!important;max-height:42%!important;padding:16px 7px 6px!important;background:linear-gradient(transparent,#000c)!important;color:#fff!important;font-size:10px!important;text-align:left!important;overflow:hidden!important}
+.nx-profile-text-post{background:#1b3440!important;border-color:#3b5969!important;color:#e6f0f4!important}
+.nx-profile-tab-panel[hidden]{display:none!important}
+.nx-public-profile-card~.row{gap:7px!important}
+.nx-public-profile-card~.row button{min-height:40px!important;padding:9px 12px!important;border-radius:11px!important}
+@media(max-width:600px){
+ .nx-public-profile-card{border-radius:14px!important}
+ .nx-public-profile-card>div[style*="padding:14px"]{padding:12px!important}
+ .nx-public-profile-identity{gap:10px!important;margin-top:-45px!important}
+ .nx-public-profile-identity>.avatar,.nx-public-profile-identity>.av,.nx-public-profile-identity>img{width:72px!important;height:72px!important;min-width:72px!important;border-width:3px!important}
+ .nx-public-profile-identity h2{font-size:18px!important}
+ .nx-public-profile-card .row:has(button[onclick*="showFollowList"]){grid-template-columns:repeat(2,minmax(0,1fr))!important;margin:12px 0!important}
+ .nx-public-profile-card .row:has(button[onclick*="showFollowList"])>*{padding:8px 4px!important}
+ .nx-profile-tabs{margin:10px 0 8px!important}
+ .nx-profile-tabs button{min-height:39px!important;font-size:11px!important}
+ .nx-profile-tab-panel{padding:10px!important}
+ .nx-profile-post-grid{gap:4px!important}
+ .nx-profile-post{border-radius:7px!important}
+ .nx-profile-post-caption{font-size:9px!important;padding:13px 5px 4px!important}
+ .nx-public-profile-card~.row button{flex:1 1 calc(50% - 7px)!important;min-width:0!important;font-size:12px!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
