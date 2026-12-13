@@ -3825,9 +3825,9 @@ async function renderRooms(){
  h+=onl+`<div class="duo portal-lower"><div class="panel"><h3>🏆 Najaktywniejsi dzisiaj</h3>${((tp.data||[]).map((u,i)=>mini(u,i+1+'.',u.cnt)).join(''))||'<div class="muted">Jeszcze nikt dziś nie pisał.</div>'}</div><div class="panel"><h3>🆕 Ostatnio dołączyli</h3>${((nw||[]).map(u=>mini(u,'',new Date(u.joined_at).toLocaleDateString('pl-PL'))).join(''))||'<div class="muted">Zaloguj się, aby zobaczyć.</div>'}</div></div><footer class="portal-footer">NEXORA · Czat dla osób pełnoletnich · <a href="#" id="portalRules">Regulamin</a> · <a href="#" id="portalPrivacy">Prywatność</a></footer>
  <section class="nx-install-card" aria-label="Instalacja aplikacji NEXORA">
   <div class="nx-install-icon" aria-hidden="true">N</div>
-  <div class="nx-install-copy"><strong>Miej NEXORĘ zawsze pod ręką</strong><span>Dodaj aplikację do ekranu głównego i otwieraj ją jednym dotknięciem.</span></div>
-  <button type="button" class="nx-install-button" id="homeInstall"><span aria-hidden="true">＋</span> Zainstaluj NEXORĘ</button>
-  <small class="nx-install-note" id="homeInstallNote">Bezpłatna instalacja · bezpośrednio na Twoim urządzeniu</small>
+  <div class="nx-install-copy"><strong>Zainstaluj NEXORĘ na Androidzie</strong><span>Pobierz oficjalny plik APK i zainstaluj aplikację bezpośrednio na telefonie.</span></div>
+  <a class="nx-install-button" id="homeInstall" href="https://github.com/kuba1019/Nexora-chat/releases/download/android-latest/NEXORA.apk" download><span aria-hidden="true">↓</span> Pobierz aplikację APK</a>
+  <small class="nx-install-note" id="homeInstallNote">Darmowa aplikacja na Androida · plik APK</small>
  </section>`;
  html(h);nxInstallActivePeople();
  $('goMain').onclick=()=>main&&needLogin()&&openRoom(main.id);
@@ -5206,9 +5206,9 @@ document.getElementById('callCameraBtn').onclick=callToggleCamera;
 /* NEXORA: wspólna instalacja PWA ze strony startowej i profilu */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 window.__nxStd=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nxDP=e;document.querySelectorAll('#homeInstall').forEach(b=>b.classList.remove('hidden'))});
-window.addEventListener('appinstalled',()=>{window.__nxStd=true;window.__nxDP=null;document.querySelectorAll('#homeInstall,#instB').forEach(b=>b.remove())});
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#instB,#homeInstall');if(!b)return;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nxDP=e;});
+window.addEventListener('appinstalled',()=>{window.__nxStd=true;window.__nxDP=null;document.querySelectorAll('#instB').forEach(b=>b.remove())});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#instB');if(!b)return;
 if(window.__nxStd){b.remove();return}
 if(window.__nxDP){const promptEvent=window.__nxDP;window.__nxDP=null;await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted'){b.textContent='✓ Instalacja rozpoczęta';b.disabled=true}else if(b.id==='homeInstall'){b.textContent='＋ Zainstaluj NEXORĘ'}}
 else alert('Aby zainstalować NEXORĘ: w Google Chrome otwórz menu ⋮ i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Jeśli tej opcji nie ma, otwórz stronę bezpośrednio w Chrome. Na iPhonie: Safari → Udostępnij → Dodaj do ekranu początkowego.')});
