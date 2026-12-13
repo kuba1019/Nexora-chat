@@ -4063,6 +4063,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
 }
 @media(max-width:360px){.nx-public-profile-identity .avatar{width:60px!important;height:60px!important;flex-basis:60px!important}.nx-profile-tabs button{font-size:11px!important}}
 </style>
+<style id="nx-accessibility-polish-v1">
+/* NEXORA: keyboard, touch and motion accessibility */
+:where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible{
+ outline:3px solid #f1d99b!important;
+ outline-offset:3px!important;
+}
+:where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent}
+:where(input,select,textarea){scroll-margin-bottom:24px}
+@media(max-width:600px){
+ :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
