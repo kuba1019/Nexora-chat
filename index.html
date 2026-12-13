@@ -3804,6 +3804,78 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .nx-public-profile-card~.row button{flex:1 1 calc(50% - 7px)!important;min-width:0!important;font-size:12px!important}
 }
 </style>
+
+<style id="nx-feed-polish-v4">
+/* Tablica społeczności — spójne karty i czytelne publikowanie */
+.feed-wrap{width:min(100%,820px)!important;margin:0 auto!important;min-width:0!important}
+.feed-tabs{position:sticky!important;top:0!important;z-index:6!important;display:flex!important;gap:6px!important;overflow-x:auto!important;scrollbar-width:none!important;padding:7px!important;margin:0 0 14px!important;border:1px solid #365464!important;border-radius:14px!important;background:#142832!important;box-shadow:0 5px 16px #07131b35!important}
+.feed-tabs::-webkit-scrollbar{display:none}
+.feed-tabs button{flex:1 0 auto!important;min-height:40px!important;padding:8px 13px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#b5cbd5!important;font-size:12px!important;font-weight:750!important;white-space:nowrap!important}
+.feed-tabs button.on{background:#2c6079!important;color:#f5fbff!important;box-shadow:0 3px 10px #07131b55!important}
+.feed-compose{padding:17px!important;margin:0 0 16px!important;border:1px solid #3a5b6b!important;border-radius:17px!important;background:linear-gradient(145deg,#1c3744,#172b36)!important;box-shadow:0 8px 22px #07131b28!important}
+.feed-compose .eb{color:#8fc7df!important;font-size:10px!important;font-weight:850!important;letter-spacing:1.1px!important}
+.feed-compose h3{color:#f1f8fb!important;font-size:19px!important}
+.feed-compose textarea.field{width:100%!important;min-height:105px!important;padding:13px!important;border:1px solid #466373!important;border-radius:13px!important;background:#10232d!important;color:#f0f7fa!important;line-height:1.5!important;resize:vertical!important}
+.feed-compose textarea.field:focus,.feed-compose .field:focus{border-color:#72b9d8!important;outline:2px solid #72b9d822!important}
+.feed-tools{display:flex!important;align-items:center!important;gap:9px!important}
+.feed-tools .nx-media-pick{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:40px!important;padding:9px 13px!important;border:1px solid #4b7588!important;border-radius:11px!important;background:#21485b!important;color:#e5f5fc!important;font-size:12px!important;font-weight:750!important;cursor:pointer!important}
+.feed-tools>small{font-size:10px!important;color:#9eb6c2!important}
+.feed-tools #feedSend{min-height:42px!important;min-width:125px!important;margin-left:auto!important;border-radius:11px!important;background:#287da3!important;color:#fff!important;font-weight:800!important}
+.nx-reel-music-picker{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important;width:100%!important}
+.nx-reel-music-picker .field{min-width:0!important}
+.nx-reel-music-picker button,.nx-reel-audio-upload{min-height:39px!important;border:1px solid #3d6475!important;border-radius:10px!important;padding:8px 11px!important;background:#1a3b4a!important;color:#d9edf5!important;font-size:11px!important}
+.nx-reel-audio-upload{display:inline-flex!important;align-items:center!important;gap:7px!important;flex-wrap:wrap!important}
+.nx-reel-audio-upload input{max-width:180px!important}
+.nx-upload-preview{margin-top:12px!important;padding:10px!important;border:1px dashed #52788a!important;border-radius:12px!important;background:#122832!important}
+.feed-post{padding:15px!important;margin:14px 0!important;border:1px solid #365565!important;border-radius:17px!important;background:#192f3a!important;box-shadow:0 7px 20px #07131b28!important;overflow:hidden!important}
+.feed-post-head{gap:10px!important;min-width:0!important;padding-bottom:11px!important;border-bottom:1px solid #ffffff12!important}
+.feed-post-head .avatar{width:43px!important;height:43px!important;flex:0 0 43px!important;border:2px solid #426779!important}
+.feed-post-head .meta{min-width:0!important}
+.feed-post-head .meta strong{color:#f0f7fa!important;font-size:14px!important;overflow-wrap:anywhere!important}
+.feed-post-head .meta small{color:#9eb5c0!important;font-size:10px!important}
+.feed-post .feed-follow{flex:0 0 auto!important;border:1px solid #4c788c!important;border-radius:9px!important;background:#21485b!important;color:#e4f3f9!important}
+.feed-post .feed-follow.on{background:#1d5149!important;border-color:#3e8b79!important;color:#e0fff5!important}
+.feed-post-tools{display:flex!important;gap:4px!important}
+.feed-post-tools button{padding:6px 8px!important;font-size:11px!important}
+.feed-post-body{margin:12px 1px!important;color:#e4eef2!important;font-size:14px!important;line-height:1.65!important}
+.feed-post-media{max-height:560px!important;margin:10px 0!important;border:1px solid #365363!important;border-radius:13px!important;background:#0c1c24!important}
+.feed-post-actions{display:flex!important;align-items:center!important;gap:7px!important;flex-wrap:wrap!important;justify-content:flex-start!important;padding-top:10px!important;border-top:1px solid #ffffff12!important}
+.feed-post-actions button{min-height:36px!important;padding:7px 10px!important;border:1px solid #3c5a68!important;border-radius:10px!important;background:#203d4a!important;color:#d8eaf1!important;font-size:11px!important}
+.feed-post-actions .feed-like.on{background:#4b2d3a!important;border-color:#87566a!important;color:#ffdce6!important}
+.feed-post-actions .nx-save-post.on{background:#36533f!important;border-color:#668a70!important}
+.feed-comments{margin-top:12px!important;padding-top:10px!important;border-top:1px solid #ffffff12!important}
+.feed-comment{gap:8px!important}
+.feed-comment-body{border:1px solid #304d5b!important;border-radius:12px!important;background:#203945!important;color:#e2edf1!important}
+.feed-comment-body small{color:#9db5c0!important}
+.feed-comment-form{gap:7px!important}
+.feed-comment-form .field{min-width:0!important;border-radius:10px!important;background:#102630!important}
+.feed-comment-form button{min-width:62px!important;border:1px solid #42687a!important;border-radius:10px!important;background:#244e62!important;color:#f0f8fb!important}
+.feed-wrap>.empty{padding:30px 18px!important;border:1px dashed #466474!important;border-radius:16px!important;background:#172d38!important;color:#c1d2da!important;line-height:1.6!important}
+.feed-wrap>.empty strong{display:block;margin-bottom:7px!important;color:#f0f7fa!important;font-size:17px!important}
+.nx-post-target{outline:2px solid #78c9e8!important;outline-offset:3px!important}
+@media(max-width:600px){
+ .feed-wrap{padding:0!important}
+ .feed-tabs{margin-bottom:10px!important;padding:5px!important}
+ .feed-tabs button{min-height:38px!important;padding:7px 11px!important;font-size:11px!important}
+ .feed-compose{padding:12px!important;border-radius:14px!important}
+ .feed-compose h3{font-size:17px!important}
+ .feed-compose textarea.field{min-height:88px!important;font-size:16px!important}
+ .feed-tools{gap:7px!important}
+ .feed-tools .nx-media-pick{min-height:38px!important;padding:8px 10px!important}
+ .feed-tools #feedSend{width:100%!important;margin:2px 0 0!important}
+ .nx-reel-music-picker{grid-template-columns:minmax(0,1fr)!important}
+ .nx-reel-music-picker button{width:100%!important}
+ .feed-post{padding:11px!important;margin:10px 0!important;border-radius:14px!important}
+ .feed-post-head .avatar{width:38px!important;height:38px!important;flex-basis:38px!important}
+ .feed-post-head .meta strong{font-size:13px!important}
+ .feed-post-tools{flex-direction:column!important}
+ .feed-post-tools button{padding:4px 6px!important;font-size:10px!important}
+ .feed-post-actions{gap:5px!important}
+ .feed-post-actions button{min-height:35px!important;padding:6px 8px!important;font-size:10px!important}
+ .feed-post-media{max-height:68dvh!important;border-radius:10px!important}
+ .feed-comment-form .field{font-size:16px!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
