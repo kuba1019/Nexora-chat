@@ -3327,6 +3327,146 @@ body:after{z-index:0!important;opacity:.22!important;pointer-events:none!importa
 .nx-install-note{grid-column:2/4;color:#668397;font-size:10px}
 @media(max-width:620px){.nx-install-card{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:16px;margin-top:20px}.nx-install-icon{width:46px;height:46px;border-radius:14px;font-size:24px}.nx-install-copy strong{font-size:14px}.nx-install-button{grid-column:1/3;width:100%;min-height:50px}.nx-install-note{grid-column:1/3;text-align:center}}
 </style>
+
+<style id="nx-layout-system-2026">
+/* NEXORA — uporządkowany system układu */
+:root{
+ --nx-surface:#12232d;--nx-surface-2:#172d39;--nx-surface-3:#1c3947;
+ --nx-border:#315363;--nx-accent:#55a9d8;--nx-accent-2:#347fa9;
+ --nx-text:#edf6fb;--nx-muted:#a9bfca;
+}
+html,body{min-width:320px}
+body{background:radial-gradient(ellipse at 75% -15%,#1d4655 0,transparent 42%),#0b1720;color:var(--nx-text)}
+/* Główna rama i nagłówek */
+.app{width:100%;max-width:100%;height:100dvh;min-height:0;overflow:hidden}
+.main{min-width:0;min-height:0;background:transparent}
+.head{
+ position:relative;z-index:15;flex:0 0 auto;min-height:66px;
+ padding:12px clamp(14px,2.4vw,30px);background:rgba(12,27,36,.96);
+ border-bottom:1px solid rgba(105,166,194,.22);box-shadow:0 5px 22px #0002;
+}
+.head h2{font-size:19px;letter-spacing:-.25px}
+.head .sub{color:var(--nx-muted)}
+.head .row{gap:9px}
+.head .tag{border:1px solid #47758a;background:#173442;color:#c7e5f4}
+.head .tag.on{background:#173f39;border-color:#34745e;color:#a8efd0}
+.nx-menu-trigger{border:1px solid #3c6579!important;border-radius:11px!important;background:#183847!important;color:#eaf6fb!important}
+.nx-quick-search{border:1px solid #3b6274!important;border-radius:11px!important;background:#142e3b!important;color:#eaf6fb!important;padding:9px 12px!important}
+#loginBtn{border:1px solid #4b819d!important;background:#24658a!important;color:white!important}
+/* Menu — jedna uporządkowana lista zamiast przypadkowych przycisków */
+.nx-drawer{
+ width:min(340px,88vw);padding:18px 15px calc(18px + env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,#142c38,#0d1d27 75%);
+ border-right:1px solid #34586a;box-shadow:18px 0 55px #0009;
+}
+.nx-drawer-head{padding:4px 3px 16px;margin-bottom:12px;border-bottom:1px solid #ffffff18}
+.nx-drawer-head .logo{background:linear-gradient(135deg,#62b8e4,#276e98);box-shadow:none}
+.nx-drawer-section{padding:15px 10px 7px;color:#83b8d2;font-size:10px;letter-spacing:1.35px}
+.nx-drawer-link{
+ min-height:48px;display:flex;align-items:center;gap:12px;
+ margin:3px 0;padding:9px 11px;border:1px solid transparent;border-radius:12px;
+ background:transparent;color:#dcebf2;transition:background .16s,border-color .16s;
+}
+.nx-drawer-link>b{width:26px;font-size:19px}
+.nx-drawer-link strong{font-size:13px;font-weight:700}
+.nx-drawer-link small{font-size:10.5px;line-height:1.3;color:#9eb5c1}
+.nx-drawer-link:hover{background:#ffffff0b;border-color:#ffffff12}
+.nx-drawer-link.on{background:linear-gradient(100deg,#245b78,#1c465e);border-color:#4b88a8;color:#fff}
+.nx-drawer-link.on small{color:#d0e7f2}
+.nx-drawer-foot{margin-top:12px;border-top:1px solid #ffffff16;color:#809aa8}
+/* Treść — stałe odstępy i wspólna szerokość */
+.content:not(.cm){width:100%;padding:clamp(14px,2.2vw,28px);padding-bottom:32px}
+.content:not(.cm)>:not(.chat){width:100%;max-width:1240px;margin-left:auto;margin-right:auto}
+#nxStoriesBar{width:100%;max-width:1240px;margin:10px auto 14px;padding:10px 12px;gap:14px}
+.nx-xmas-greeting{margin:10px auto 8px}
+.nx-mobile-brand{max-width:1240px;margin:8px auto 10px;border-radius:13px;overflow:hidden}
+.hero,.nx-home-v2,.nx-home-hero{margin-bottom:18px}
+.cards,.nx-grid,.nx-profile-grid{gap:14px}
+.room,.panel,.person,.ph,.feed-post,.feed-compose,.nx-post,.nx-profile-card,.nx-explore,.nx-inbox{
+ border-color:rgba(111,166,190,.25)!important;border-radius:16px!important;
+ box-shadow:0 7px 22px #0002;
+}
+.room{padding:16px;min-height:150px}
+.room:hover{transform:translateY(-1px);box-shadow:0 10px 25px #0004}
+.panel{padding:16px}
+h1,h2,h3,h4{letter-spacing:-.2px}
+.muted,.sub{color:var(--nx-muted)}
+/* Jeden standard przycisków — czytelna hierarchia i równe odstępy */
+button{font-family:inherit}
+.action,.nx-home-v2-primary{
+ min-height:42px;padding:10px 16px;border-radius:11px;
+ background:linear-gradient(110deg,#3287b2,#286b91)!important;
+ border:1px solid #65afd2!important;color:#fff!important;
+ box-shadow:0 4px 12px #0002;font-weight:750;
+}
+.ghost{
+ min-height:40px;padding:9px 13px;border-radius:11px;
+ background:#193746!important;border:1px solid #365d70!important;color:#e2f0f6!important;
+}
+.danger{min-height:40px;border-radius:11px;background:#512d38!important;border:1px solid #8a5362!important;color:#ffe8ed!important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+ outline:2px solid #79c7ed!important;outline-offset:2px
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+.field{background:#0e202a;border-color:#345564;color:#f1f8fb;border-radius:11px}
+.field:focus{border-color:#65b5dd;box-shadow:0 0 0 3px #4ba5d522}
+/* Czat — oddzielone obszary rozmowy, listy i wpisywania */
+.chat{gap:0}
+.chat>.col{padding:14px 16px}
+.chat .ch{min-height:46px;padding:4px 2px 9px;border-bottom:1px solid #ffffff16;box-shadow:none!important}
+.chat .box{background:#0d1b24;border:1px solid #294756;border-radius:14px}
+.chat .members{background:#10232d;border-left:1px solid #315363}
+.chat .compose{align-items:flex-end;gap:7px;padding-top:10px}
+.chat .compose .field{border-radius:13px}
+.chat .compose .ghost{min-width:40px}
+.chat .compose #send{min-width:44px;min-height:44px;border-radius:13px}
+.bubble{border:1px solid #ffffff0b;border-radius:15px}
+.msg.mine .bubble,.mine .bubble{background:#245d7a;border-color:#397b9d}
+.nx-active-trigger{box-shadow:0 5px 16px #0005!important}
+/* Panele i okna */
+.dialog{background:linear-gradient(145deg,#172e3a,#10212b);border:1px solid #3a6173;border-radius:18px}
+.modal{padding:14px}
+.toast{bottom:calc(82px + env(safe-area-inset-bottom));border-radius:13px}
+/* Mniejsze ekrany: jeden pasek nagłówka, bez ścisku */
+@media(max-width:760px){
+ .app{height:100dvh!important;height:100svh!important}
+ .main{height:100%!important;min-height:0!important}
+ .head{min-height:54px;padding:8px 10px!important;gap:6px!important}
+ .head h2{font-size:16px!important}
+ .head .row{gap:5px!important}
+ .nx-menu-trigger{min-height:36px;padding:7px 9px!important}
+ .head .nx-quick-search{min-height:36px!important}
+ .content:not(.cm){padding:11px 10px calc(22px + env(safe-area-inset-bottom))!important}
+ .nx-xmas-greeting{margin:7px auto;padding:6px 13px;font-size:11px}
+ .nx-mobile-brand{margin:7px 10px 9px}
+ #nxStoriesBar{margin:8px 0 10px;padding:8px 9px;border-radius:13px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .room{padding:11px;min-height:132px}
+ .rb{height:48px;margin-bottom:8px}
+ .room h3{font-size:13px}
+ .room p{font-size:11px}
+ .duo{gap:10px}
+ .panel{padding:12px}
+ .chat>.col{padding:5px 8px 0!important}
+ .chat .ch{min-height:44px}
+ .chat .compose{padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important}
+ .chat .compose textarea.field{min-height:42px!important}
+ .chat .box{border-radius:12px}
+ .nx-active-trigger{bottom:calc(74px + env(safe-area-inset-bottom))!important}
+ .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+ .cards{grid-template-columns:minmax(0,1fr)}
+ .room{min-height:0}
+ .head #loginBtn{max-width:78px}
+ .nx-menu-trigger span{display:none}
+}
+@media(min-width:761px){
+ .content:not(.cm){overflow-y:auto}
+ .chat>.col{padding:16px 18px}
+}
+</style>
+
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
