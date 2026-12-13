@@ -54,7 +54,7 @@ new Function(sw);
 let depth = 0;
 for (const char of css) { if (char === '{') depth++; else if (char === '}') depth--; assert.ok(depth >= 0, 'CSS has an unexpected closing brace'); }
 assert.equal(depth, 0, 'CSS braces are unbalanced');
-assert.ok(sw.includes("const NX_CACHE='nexora-shell-v5'"), 'Service worker cache must be versioned to v5 after the cache refresh');
+assert.ok(sw.includes("const NX_CACHE='nexora-shell-v6'"), 'Service worker cache must be versioned to v5 after the cache refresh');
 assert.ok(sw.includes("fetch(request,{cache:'no-cache'})"), 'Static assets must be refreshed from the network when online');
 assert.ok(sw.includes('return await network||cached'), 'Cached static assets must only be used as an offline fallback');
 assert.ok(sw.includes("await cache.put('/',response.clone())"), 'Navigation cache writes must finish before the response is returned');
@@ -94,3 +94,11 @@ assert.equal(lateStyles.length, 0, 'Late CSS must not remain in the body');
 assert.ok(finalFixEnd < headCloseIndex, 'Final visual guard must load inside head before page content');
 
 console.log('NEXORA smoke checks passed: HTML structure, PWA manifest, ' + checked + ' inline scripts, service worker syntax and CSS braces.');
+
+assert.ok(html.includes('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'), 'Supabase JS must use the current v2 release channel');
+assert.ok(!html.includes('supabase-js/2.39.3'), 'Obsolete Supabase CDN fallback must not remain');
+assert.ok(html.includes('/nexora-modern.css?v=20261213'), 'Unified visual system cache version missing');
+assert.ok(activity.includes('https://nexora-czat.pl/'), 'Android app must use the canonical HTTPS domain');
+assert.ok(!activity.includes('nexora-chat-wous.onrender.com'), 'Android app must not use the legacy Render hostname');
+assert.ok(androidManifest.includes('android.permission.INTERNET'), 'Android network permission missing');
+console.log('NEXORA release checks: current Supabase v2 channel, canonical Android URL and v6 app shell.');

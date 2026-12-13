@@ -25,19 +25,19 @@ class MainActivity : Activity() {
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermissionRequest: PermissionRequest? = null
     private var pendingWebPermissionResources: Array<String> = emptyArray()
-    private val site = "https://nexora-chat-wous.onrender.com/"
+    private val site = "https://nexora-czat.pl/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF090914.toInt())
+            setBackgroundColor(0xFF071923.toInt())
         }
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(12, 8, 12, 8)
-            setBackgroundColor(0xFF171326.toInt())
+            setBackgroundColor(0xFF0D2633.toInt())
         }
         val title = TextView(this).apply {
             text = "NEXORA"
@@ -113,7 +113,7 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            setBackgroundColor(0xFF090914.toInt())
+            setBackgroundColor(0xFF071923.toInt())
         }
         root.addView(bar)
         root.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))

@@ -61,7 +61,7 @@ class OverlayService : Service() {
             textSize = 24f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.rgb(135, 67, 190)) }
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.rgb(55, 151, 190)) }
             elevation = 12f
             setOnTouchListener { v, e ->
                 when (e.action) {
