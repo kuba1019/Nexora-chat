@@ -3916,6 +3916,35 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .nx-notif-item>i{font-size:9px!important}
 }
 </style>
+
+<style id="nx-privacy-polish-v6">
+.nx-privacy{width:min(100%,850px)!important;margin:0 auto!important;display:grid!important;gap:13px!important;min-width:0!important}
+.nx-privacy-head{padding:19px 20px!important;border:1px solid #3b6274!important;border-radius:17px!important;background:radial-gradient(ellipse at 90% 0%,#347d9b66,transparent 58%),linear-gradient(135deg,#1b3d4c,#172d38)!important}
+.nx-privacy-head>span{font-size:10px!important;font-weight:850!important;letter-spacing:1.4px!important;color:#91c9df!important}
+.nx-privacy-head h2{margin:6px 0!important;color:#f2f8fb!important;font-size:clamp(20px,3vw,26px)!important}
+.nx-privacy-head p{margin:0!important;color:#b6cbd5!important;font-size:12px!important;line-height:1.5!important}
+.nx-privacy>.panel{min-width:0!important;margin:0!important;padding:17px!important;border:1px solid #365464!important;border-radius:15px!important;background:#192f3a!important;box-shadow:0 6px 17px #07131b25!important}
+.nx-privacy>.panel h3{margin:0 0 13px!important;color:#edf6fa!important;font-size:16px!important}
+.nx-privacy>.panel .muted{color:#b4c7d0!important;line-height:1.5!important}
+.nx-privacy>.panel select.field{display:block!important;width:100%!important;min-height:43px!important;margin-top:6px!important;padding:10px 12px!important;border:1px solid #466677!important;border-radius:10px!important;background:#102630!important;color:#edf6fa!important}
+.nx-privacy>.panel input[type=checkbox]{width:18px!important;height:18px!important;vertical-align:middle!important;accent-color:#58a6c8!important;margin:0 8px 0 0!important}
+.nx-privacy>.panel label{display:block!important;margin-top:10px!important;color:#d4e1e7!important;font-size:13px!important}
+.nx-privacy>.panel label:first-of-type{margin-top:0!important}
+.nx-privacy>#sSave{width:100%!important;min-height:46px!important;margin:0!important;border-radius:12px!important;background:#287da3!important;color:#fff!important;font-weight:850!important}
+.nx-privacy>.panel .row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.nx-privacy>.panel .row button{min-width:0!important;min-height:42px!important;padding:9px 10px!important;border:1px solid #466677!important;border-radius:10px!important;background:#203e4c!important;color:#e5f1f5!important;font-size:12px!important;font-weight:700!important;white-space:normal!important}
+.nx-privacy>.panel .row button.danger{border-color:#855565!important;background:#482d38!important;color:#ffe5eb!important}
+.nx-privacy>.panel ul{padding-left:19px!important}
+.nx-privacy>.panel li{margin:5px 0!important}
+@media(max-width:600px){
+ .nx-privacy{gap:10px!important}
+ .nx-privacy-head{padding:15px!important;border-radius:14px!important}
+ .nx-privacy>.panel{padding:13px!important;border-radius:13px!important}
+ .nx-privacy>.panel .row{grid-template-columns:1fr!important}
+ .nx-privacy>.panel .row button{width:100%!important;min-height:43px!important;text-align:left!important}
+ .nx-privacy>.panel label{font-size:13px!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -5118,7 +5147,7 @@ async function checkDevice(){try{let id=localStorage.getItem('nx_dev');if(!id){i
  if(!data.some(x=>x.device_id===id)){await db.from('login_devices').insert({user_id:me.id,device_id:id,ua:navigator.userAgent.slice(0,200)});if(data.length)await notify(me.id,'login','🔐 Nowe logowanie z nowego urządzenia. Jeśli to nie Ty — zmień hasło i wyloguj się ze wszystkich urządzeń (Prywatność → Ochrona konta).')}}catch(e){}}
 async function renderPrivacy(){if(!needLogin())return;const p=await getProfile(me.id,true)||{};
  const sel=(id,v,o)=>`<select class="field" id="${id}">${o.map(x=>`<option value="${x[0]}" ${v===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select>`;
- html(`<h3 style="margin-top:0">🔐 Prywatność i bezpieczeństwo</h3>
+ html(`<section class="nx-privacy"><header class="nx-privacy-head"><span>USTAWIENIA KONTA</span><h2>🔐 Prywatność i bezpieczeństwo</h2><p>Kontroluj, kto może się z Tobą kontaktować i jakie informacje są widoczne.</p></header>
  <div class="panel"><h3>Zdjęcia i wiadomości</h3><label class="muted">Kto może wysyłać mi zdjęcia</label>${sel('sPh',p.photo_privacy||'friends',[['friends','Tylko znajomi (zalecane)'],['all','Wszyscy'],['nobody','Nikt']])}
  <label class="muted" style="display:block;margin-top:10px">Kto może pisać do mnie prywatnie</label>${sel('sDm',p.dm_privacy||'all',[['all','Wszyscy'],['friends','Tylko znajomi'],['nobody','Nikt']])}
  <label class="muted" style="display:block;margin-top:12px"><input type="checkbox" id="sBl" ${p.blur_photos!==false?'checked':''} style="width:auto"> Rozmywaj otrzymane zdjęcia, dopóki ich nie odsłonię</label></div>
