@@ -3318,6 +3318,15 @@ body:after{z-index:0!important;opacity:.22!important;pointer-events:none!importa
 .nx-room-tools{background:linear-gradient(120deg,#143e4b,#123544)!important;border:1px solid #83bdc455!important}.nx-room-search{background:#0e2e3c!important;border:1px solid #79b4c466!important}.nx-room-search input{color:#edf7fa!important}.nx-room-filters button{background:#143c4b!important;color:#d9edf3!important;border-color:#79b4c455!important}.nx-room-filters button.on{background:#287fb5!important;color:#fff!important;border-color:#8bc9e0!important}
 .portal-room{background:linear-gradient(135deg,#174657,#103542)!important;border:1px solid #83bdc455!important;border-left:4px solid var(--room-accent,#6baed0)!important;box-shadow:0 7px 20px #061b2b55!important}.portal-room:hover{background:linear-gradient(135deg,#205c68,#164858)!important;border-color:#9bcbd4!important}.nx-home-v2-bottom{color:#c0dce5!important}.portal-panel{background:linear-gradient(145deg,#174456,#103541)!important;border:1px solid #83bdc455!important}.portal-panel h3{color:#edf7fa!important}.portal-footer{color:#a9c7d2!important}
 </style>
+<style id="nx-home-install-v1">
+.nx-install-card{position:relative;display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:15px;margin:26px 0 12px;padding:20px 22px;border:1px solid #b8d8e9;border-radius:20px;background:radial-gradient(ellipse at 5% 0%,#d9f0fb 0,transparent 55%),linear-gradient(120deg,#f8fcff,#e7f4fb);box-shadow:0 12px 30px #1e5c7d18;color:#204e6b}
+.nx-install-icon{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#287fb5,#175b89);color:#fff;font-size:28px;font-weight:900;box-shadow:0 7px 17px #287fb544}
+.nx-install-copy{min-width:0;display:grid;gap:5px}.nx-install-copy strong{font-size:16px;color:#183d58}.nx-install-copy span{font-size:12px;line-height:1.5;color:#58788c}
+.nx-install-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 20px;border-radius:14px;background:linear-gradient(115deg,#287fb5,#175b89);color:#fff;font-weight:800;box-shadow:0 7px 18px #286e9d35;transition:transform .18s,filter .18s}
+.nx-install-button:hover{filter:brightness(1.08);transform:translateY(-1px)}.nx-install-button:active{transform:scale(.98)}.nx-install-button span{font-size:22px;line-height:1}
+.nx-install-note{grid-column:2/4;color:#668397;font-size:10px}
+@media(max-width:620px){.nx-install-card{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:16px;margin-top:20px}.nx-install-icon{width:46px;height:46px;border-radius:14px;font-size:24px}.nx-install-copy strong{font-size:14px}.nx-install-button{grid-column:1/3;width:100%;min-height:50px}.nx-install-note{grid-column:1/3;text-align:center}}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -3813,7 +3822,13 @@ async function renderRooms(){
  const mini=(u,i,v)=>`<div class="mini" onclick="openProfile('${u.id||u.user_id}')"><b>${i}</b>${ava(u)}<span>${esc(u.nickname)}</span><em>${v}</em></div>`;
  const nw=nwQ.data||[],on=onQ.data||[];
  const onl=me?`<div class="panel portal-panel" style="margin-top:16px"><h3>🟢 Użytkownicy online (${(on||[]).length})</h3><div class="strip">${(on||[]).map(u=>`<div class="st" onclick="openProfile('${u.id}')">${ava(u)}<span>${esc(u.nickname)}</span></div>`).join('')||'<span class="muted">Nikogo teraz nie ma — bądź pierwszy!</span>'}</div></div>`:'';
- h+=onl+`<div class="duo portal-lower"><div class="panel"><h3>🏆 Najaktywniejsi dzisiaj</h3>${((tp.data||[]).map((u,i)=>mini(u,i+1+'.',u.cnt)).join(''))||'<div class="muted">Jeszcze nikt dziś nie pisał.</div>'}</div><div class="panel"><h3>🆕 Ostatnio dołączyli</h3>${((nw||[]).map(u=>mini(u,'',new Date(u.joined_at).toLocaleDateString('pl-PL'))).join(''))||'<div class="muted">Zaloguj się, aby zobaczyć.</div>'}</div></div><footer class="portal-footer">NEXORA · Czat dla osób pełnoletnich · <a href="#" id="portalRules">Regulamin</a> · <a href="#" id="portalPrivacy">Prywatność</a></footer>`;
+ h+=onl+`<div class="duo portal-lower"><div class="panel"><h3>🏆 Najaktywniejsi dzisiaj</h3>${((tp.data||[]).map((u,i)=>mini(u,i+1+'.',u.cnt)).join(''))||'<div class="muted">Jeszcze nikt dziś nie pisał.</div>'}</div><div class="panel"><h3>🆕 Ostatnio dołączyli</h3>${((nw||[]).map(u=>mini(u,'',new Date(u.joined_at).toLocaleDateString('pl-PL'))).join(''))||'<div class="muted">Zaloguj się, aby zobaczyć.</div>'}</div></div><footer class="portal-footer">NEXORA · Czat dla osób pełnoletnich · <a href="#" id="portalRules">Regulamin</a> · <a href="#" id="portalPrivacy">Prywatność</a></footer>
+ <section class="nx-install-card" aria-label="Instalacja aplikacji NEXORA">
+  <div class="nx-install-icon" aria-hidden="true">N</div>
+  <div class="nx-install-copy"><strong>Miej NEXORĘ zawsze pod ręką</strong><span>Dodaj aplikację do ekranu głównego i otwieraj ją jednym dotknięciem.</span></div>
+  <button type="button" class="nx-install-button" id="homeInstall"><span aria-hidden="true">＋</span> Zainstaluj NEXORĘ</button>
+  <small class="nx-install-note" id="homeInstallNote">Bezpłatna instalacja · bezpośrednio na Twoim urządzeniu</small>
+ </section>`;
  html(h);nxInstallActivePeople();
  $('goMain').onclick=()=>main&&needLogin()&&openRoom(main.id);
  if($('goGuest'))$('goGuest').onclick=()=>$('guestBtn').click();
@@ -5188,14 +5203,15 @@ document.getElementById('callHangupBtn').onclick=callHangup;
 document.getElementById('callMicBtn').onclick=callToggleMic;
 document.getElementById('callCameraBtn').onclick=callToggleCamera;
 </script><script>
-/* NEXORA: instalacja jako aplikacja (PWA), przycisk tylko w Moim profilu */
+/* NEXORA: wspólna instalacja PWA ze strony startowej i profilu */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
 window.__nxStd=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nxDP=e});
-window.addEventListener('appinstalled',()=>{window.__nxStd=true;window.__nxDP=null;const b=document.getElementById('instB');if(b)b.remove()});
-document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#instB');if(!b)return;
-if(window.__nxDP){window.__nxDP.prompt();await window.__nxDP.userChoice;window.__nxDP=null}
-else alert('Android (Chrome): menu ⋮ → Zainstaluj aplikację. iPhone (Safari): Udostępnij → Dodaj do ekranu początkowego.')});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__nxDP=e;document.querySelectorAll('#homeInstall').forEach(b=>b.classList.remove('hidden'))});
+window.addEventListener('appinstalled',()=>{window.__nxStd=true;window.__nxDP=null;document.querySelectorAll('#homeInstall,#instB').forEach(b=>b.remove())});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#instB,#homeInstall');if(!b)return;
+if(window.__nxStd){b.remove();return}
+if(window.__nxDP){const promptEvent=window.__nxDP;window.__nxDP=null;await promptEvent.prompt();const choice=await promptEvent.userChoice;if(choice?.outcome==='accepted'){b.textContent='✓ Instalacja rozpoczęta';b.disabled=true}else if(b.id==='homeInstall'){b.textContent='＋ Zainstaluj NEXORĘ'}}
+else alert('Aby zainstalować NEXORĘ: w Google Chrome otwórz menu ⋮ i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”. Jeśli tej opcji nie ma, otwórz stronę bezpośrednio w Chrome. Na iPhonie: Safari → Udostępnij → Dodaj do ekranu początkowego.')});
 </script>
 
 <script id="nx-menu-controller-v2">
