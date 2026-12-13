@@ -29,3 +29,13 @@ jobs:
           name: NEXORA-Android-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: NEXORA Android
+          body: Automatycznie zbudowana aplikacja NEXORA dla Androida.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
+          make_latest: true
