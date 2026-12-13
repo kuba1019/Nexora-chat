@@ -3876,6 +3876,46 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .feed-comment-form .field{font-size:16px!important}
 }
 </style>
+
+<style id="nx-notifications-polish-v5">
+.nx-notif-heading{border-color:#3a5e70!important;background:radial-gradient(ellipse at 86% 0%,#2d718c88,transparent 58%),linear-gradient(130deg,#193746,#142832)!important}
+.nx-notif-heading h2{color:#f2f8fb!important}
+.nx-notif-heading p{color:#b4cbd5!important}
+.nx-notif-bell{background:#28627b!important;color:#fff!important}
+.nx-notif-toolbar{align-items:center!important;border-color:#365464!important;background:#172e39!important}
+.nx-notif-toolbar>div{min-width:0!important}
+.nx-notif-toolbar>div>strong{color:#f0f7fa!important}
+.nx-notif-toolbar small{color:#aec2cc!important}
+.nx-notif-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;flex-wrap:wrap!important}
+.nx-notif-actions button{min-height:38px!important;border-radius:10px!important}
+.nx-notif-actions .nx-push-enable{background:#287da3!important;color:#fff!important;font-weight:800!important}
+.nx-notif-toolbar .nx-push-state{max-width:440px!important;line-height:1.35!important}
+.nx-notif-tabs{gap:7px!important;flex-wrap:wrap!important}
+.nx-notif-tabs button{border-color:#3c5b6b!important;background:#1a303a!important;color:#b9cbd3!important}
+.nx-notif-tabs button.on{background:#2b617b!important;border-color:#5a9aba!important;color:#f5fbff!important}
+.nx-notif-list{gap:9px!important}
+.nx-notif-item{border-color:#36515e!important;background:#192f39!important;color:#e8f1f5!important;transition:background .15s,border-color .15s!important}
+.nx-notif-item.unread{border-color:#4c88a5!important;background:linear-gradient(100deg,#234b60,#192f39 78%)!important}
+.nx-notif-item.read{opacity:.82!important}
+.nx-notif-icon{background:#244858!important}
+.nx-notif-copy{line-height:1.45!important;overflow-wrap:anywhere!important}
+.nx-notif-copy strong{color:#f5fbfd!important}
+.nx-notif-copy small{color:#a7bec9!important}
+.nx-notif-item>i{background:#2b617b!important;color:#f4fbff!important}
+.nx-notif-empty{border-color:#476777!important;background:#172e39!important;color:#c0d1d9!important}
+@media(max-width:600px){
+ .nx-notif-heading{gap:10px!important;padding:14px!important}
+ .nx-notif-bell{width:46px!important;height:46px!important;flex:0 0 46px!important;font-size:26px!important;border-radius:14px!important}
+ .nx-notif-toolbar{align-items:stretch!important;gap:10px!important}
+ .nx-notif-actions{display:grid!important;grid-template-columns:1fr!important;width:100%!important}
+ .nx-notif-actions button{width:100%!important}
+ .nx-notif-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .nx-notif-categories{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .nx-notif-tabs button{min-width:0!important;padding:9px 7px!important;font-size:11px!important}
+ .nx-notif-item{align-items:flex-start!important;padding:11px!important}
+ .nx-notif-item>i{font-size:9px!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -4923,14 +4963,19 @@ let nxNotifFilter='all',nxNotifCategory='all';
 async function nxSetNotifFilter(v){nxNotifFilter=v;await renderNotifs()}
 async function nxSetNotifCategory(v){nxNotifCategory=v;await renderNotifs()}
 async function nxMarkAllNotifications(){if(!needLogin())return;const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('user_id',me.id).is('read_at',null);if(error)return toast('Nie udało się oznaczyć powiadomień: '+error.message);toast('Wszystkie powiadomienia oznaczone jako przeczytane.');await renderNotifs();badges()}
-async function nxOpenNotification(id,actor){if(!needLogin())return;const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',me.id).is('read_at',null);if(error)console.warn('Oznaczanie powiadomienia:',error.message);badges();if(actor)openProfile(actor);else renderNotifs()}
+async function nxEnablePushFromNotifications(){await enablePush();if(view==='notifications')await renderNotifs()}\nasync function nxOpenNotification(id,actor){if(!needLogin())return;const {error}=await db.from('notifications').update({read_at:new Date().toISOString()}).eq('id',id).eq('user_id',me.id).is('read_at',null);if(error)console.warn('Oznaczanie powiadomienia:',error.message);badges();if(actor)openProfile(actor);else renderNotifs()}
 async function renderNotifs(){if(!needLogin())return;const {data,error}=await db.from('notifications').select('id,actor_id,type,content,created_at,read_at').eq('user_id',me.id).order('created_at',{ascending:false}).limit(80);if(error)return note(error.message);
  const all=data||[],unread=all.filter(n=>!n.read_at),base=nxNotifFilter==='unread'?unread:all;
  const social=['like','comment','follow','friend_request','friend_accepted','match','kiss','story_reaction'],rows=base.filter(n=>nxNotifCategory==='all'||(nxNotifCategory==='social'?social.includes(n.type):nxNotifCategory==='messages'?['private_message','message'].includes(n.type):['login','security'].includes(n.type)));
  await prefetch(rows.map(n=>n.actor_id).filter(Boolean));
  const icons={like:'❤️',comment:'💬',follow:'⭐',friend_request:'👥',friend_accepted:'✅',match:'💘',login:'🔐',kiss:'💋',story_reaction:'🔥',private_message:'✉️'};
  const tabs='<div class="nx-notif-tabs"><button class="'+(nxNotifFilter==='all'?'on':'')+'" onclick="nxSetNotifFilter(\'all\')">Wszystkie <span>'+all.length+'</span></button><button class="'+(nxNotifFilter==='unread'?'on':'')+'" onclick="nxSetNotifFilter(\'unread\')">Nieprzeczytane <span>'+unread.length+'</span></button></div><div class="nx-notif-tabs nx-notif-categories"><button class="'+(nxNotifCategory==='all'?'on':'')+'" onclick="nxSetNotifCategory(\'all\')">Cała aktywność</button><button class="'+(nxNotifCategory==='social'?'on':'')+'" onclick="nxSetNotifCategory(\'social\')">Społeczność</button><button class="'+(nxNotifCategory==='messages'?'on':'')+'" onclick="nxSetNotifCategory(\'messages\')">Wiadomości</button><button class="'+(nxNotifCategory==='security'?'on':'')+'" onclick="nxSetNotifCategory(\'security\')">Bezpieczeństwo</button></div>';
- const actions='<div class="nx-notif-toolbar"><div><strong>Aktywność</strong><small>'+unread.length+' nieprzeczytanych</small></div><button class="ghost" '+(!unread.length?'disabled':'')+' onclick="nxMarkAllNotifications()">✓ Oznacz wszystkie jako przeczytane</button></div>';
+ const pushAvailable=!!(window.isSecureContext&&'serviceWorker'in navigator&&'PushManager'in window&&window.Notification);
+ const pushPermission=pushAvailable?Notification.permission:'unsupported';
+ const pushLabel=pushPermission==='granted'?'Powiadomienia urządzenia są dozwolone.':pushPermission==='denied'?'Powiadomienia są zablokowane w ustawieniach przeglądarki.':pushPermission==='unsupported'?'Ta przeglądarka lub tryb aplikacji nie obsługuje Push.':'Włącz powiadomienia, aby otrzymywać alerty poza otwartą stroną.';
+ const pushAction=pushPermission==='granted'?'✓ Powiadomienia włączone':pushPermission==='denied'?'Zmień uprawnienia w Chrome':'Włącz powiadomienia';
+ const pushButton=pushPermission==='granted'||pushPermission==='denied'?'':'<button class="action nx-push-enable" onclick="nxEnablePushFromNotifications()">🔔 '+pushAction+'</button>';
+ const actions='<div class="nx-notif-toolbar"><div><strong>Aktywność</strong><small>'+unread.length+' nieprzeczytanych</small><small class="nx-push-state">'+esc(pushLabel)+'</small></div><div class="nx-notif-actions">'+pushButton+'<button class="ghost" '+(!unread.length?'disabled':'')+' onclick="nxMarkAllNotifications()">✓ Oznacz wszystkie jako przeczytane</button></div></div>';
  const body=rows.length?rows.map(n=>{const actor=n.actor_id?nick(n.actor_id):'';return '<button class="nx-notif-item '+(n.read_at?'read':'unread')+'" onclick="nxOpenNotification(\''+n.id+'\',\''+(n.actor_id||'')+'\')"><span class="nx-notif-icon">'+(icons[n.type]||'🔔')+'</span><span class="nx-notif-copy">'+(actor?'<strong>'+esc(actor)+'</strong> · ':'')+'<span>'+esc(n.content||'Nowa aktywność')+'</span><small>'+new Date(n.created_at).toLocaleString('pl-PL')+'</small></span>'+(n.read_at?'':'<i>Nowe</i>')+'</button>'}).join(''):'<div class="nx-notif-empty">'+(nxNotifFilter==='unread'?'Nie masz nieprzeczytanych powiadomień.':nxNotifCategory==='all'?'Nie masz jeszcze powiadomień.':'Brak powiadomień w tej kategorii.')+'</div>';
  html('<section class="nx-notifications"><header class="nx-notif-heading"><div><span>NA BIEŻĄCO</span><h2>Powiadomienia</h2><p>Reakcje i aktywność społeczności NEXORA.</p></div><div class="nx-notif-bell">🔔</div></header>'+actions+tabs+'<div class="nx-notif-list">'+body+'</div></section>')}
 async function badges(){if(!me)return;const q=(t,f)=>f(db.from(t).select('id',{count:'exact',head:true}));
