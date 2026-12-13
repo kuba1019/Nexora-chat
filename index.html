@@ -3945,6 +3945,30 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .nx-privacy>.panel label{font-size:13px!important}
 }
 </style>
+
+<style id="nx-auth-polish-v1">
+#authM{padding:16px!important;align-items:center!important;justify-content:center!important}
+#authM .dialog{position:relative!important;width:min(100%,440px)!important;max-width:440px!important;max-height:min(90dvh,760px)!important;overflow-y:auto!important;padding:25px!important;border:1px solid #426477!important;border-radius:22px!important;background:radial-gradient(ellipse at 100% 0%,#347d9b55,transparent 48%),linear-gradient(155deg,#1b3543,#122630)!important;box-shadow:0 24px 75px #020b11a8!important;color:#edf6fa!important;text-align:left!important}
+#authM .close{position:absolute!important;right:13px!important;top:13px!important;width:36px!important;height:36px!important;border-radius:11px!important;background:#294653!important;color:#e8f4f8!important}
+#authM .nx-auth-brand{display:flex!important;align-items:center!important;gap:11px!important;margin-bottom:20px!important}
+#authM .nx-auth-mark{display:grid!important;place-items:center!important;width:45px!important;height:45px!important;border-radius:14px!important;background:linear-gradient(145deg,#65b9d7,#28789c)!important;color:white!important;font-size:25px!important;font-weight:950!important;box-shadow:0 5px 16px #0a17244a!important}
+#authM .nx-auth-brand strong{display:block!important;letter-spacing:2px!important;font-size:16px!important;color:#f4fbff!important}
+#authM .nx-auth-brand small{display:block!important;margin-top:3px!important;font-size:9px!important;letter-spacing:1.2px!important;color:#a8c9d7!important}
+#authM .eb{margin:0 0 7px!important;color:#8fc9df!important;font-size:9px!important;font-weight:850!important;letter-spacing:1.4px!important}
+#authM h2{margin:0 0 7px!important;font-size:25px!important;line-height:1.2!important;color:#f3f9fc!important}
+#authM #aI{margin:0 0 19px!important;color:#b5cbd5!important;font-size:13px!important;line-height:1.5!important}
+#authM label{display:block!important;margin:13px 0 6px!important;color:#d4e4eb!important;font-size:12px!important;font-weight:750!important}
+#authM input.field,#authM select.field{display:block!important;width:100%!important;min-height:47px!important;padding:12px 13px!important;border:1px solid #476879!important;border-radius:11px!important;background:#102630!important;color:#f1f8fb!important;font-size:14px!important;box-sizing:border-box!important;outline:none!important}
+#authM input.field:focus,#authM select.field:focus{border-color:#72bddb!important;box-shadow:0 0 0 3px #4ba2c52b!important}
+#authM #ageL{display:flex!important;align-items:flex-start!important;gap:9px!important;margin:16px 0!important;font-size:11px!important;line-height:1.5!important;font-weight:500!important}
+#authM #ageC{flex:0 0 auto!important;width:18px!important;height:18px!important;margin:1px 0 0!important;accent-color:#58a6c8!important}
+#authM #aSub{display:block!important;width:100%!important;min-height:48px!important;margin-top:17px!important;border:0!important;border-radius:12px!important;background:linear-gradient(110deg,#328caf,#286f96)!important;color:#fff!important;font-size:14px!important;font-weight:850!important}
+#authM #guestBtn{display:block!important;width:100%!important;min-height:45px!important;margin-top:9px!important;border:1px solid #496879!important;border-radius:12px!important;background:#213e4b!important;color:#e3f0f5!important}
+#authM #sw,#authM #fg{color:#8ed0e9!important;text-decoration:none!important;font-size:12px!important;font-weight:700!important}
+#authM .dialog>p:last-child{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:8px!important;margin:18px 0 0!important}
+#authM .nx-auth-register{padding:12px!important;margin:0 0 12px!important;border:1px solid #385969!important;border-radius:12px!important;background:#183541!important}
+@media(max-width:480px){#authM{padding:10px!important}#authM .dialog{padding:20px 17px!important;border-radius:18px!important;max-height:92dvh!important}#authM h2{font-size:22px!important}}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
@@ -3989,8 +4013,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 </aside>
 
 <div class="modal" id="authM"><div class="dialog"><button class="close" id="authX">✕</button>
-<div class="eb">NEXORA • KONTO</div><h2 id="aT">Dołącz do NEXORA</h2><p id="aI"></p>
-<div id="regF" class="hidden"><label>Nick</label><input class="field" id="nick" maxlength="24" placeholder="Twój nick"><label>Płeć (opcjonalnie)</label><select class="field" id="rg"><option value="">Nie podaję</option><option value="m">♂ Mężczyzna</option><option value="k">♀ Kobieta</option></select></div>
+<div class="nx-auth-brand"><span class="nx-auth-mark">N</span><div><strong>NEXORA</strong><small>ŁĄCZY NAS ROZMOWA</small></div></div><div class="eb">TWOJA PRZESTRZEŃ SPOŁECZNOŚCIOWA</div><h2 id="aT">Dołącz do NEXORA</h2><p id="aI"></p>
+<div id="regF" class="nx-auth-register hidden"><label>Nick</label><input class="field" id="nick" maxlength="24" placeholder="Twój nick"><label>Płeć (opcjonalnie)</label><select class="field" id="rg"><option value="">Nie podaję</option><option value="m">♂ Mężczyzna</option><option value="k">♀ Kobieta</option></select></div>
 <label>E-mail</label><input class="field" id="email" type="email" placeholder="adres@email.com">
 <label>Hasło</label><input class="field" id="password" type="password" placeholder="Minimum 8 znaków">
 <label id="ageL" class="hidden" style="display:flex;gap:8px"><input type="checkbox" id="ageC" style="width:auto"> Mam 18 lat i akceptuję regulamin oraz politykę prywatności.</label>
