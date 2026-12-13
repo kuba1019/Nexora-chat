@@ -3545,6 +3545,97 @@ button:disabled{opacity:.55;cursor:not-allowed}
   #nxDrawer{width:360px}
 }
 </style>
+
+<style id="nx-visual-hierarchy-v3">
+/* NEXORA — spójna hierarchia treści, kart i przycisków */
+:root{
+ --nx-card-radius:16px;--nx-card-gap:14px;
+ --nx-ui-border:rgba(132,184,207,.24);
+ --nx-ui-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+.content:not(.cm){scrollbar-gutter:stable;overscroll-behavior:contain}
+.content:not(.cm)>*{max-width:1180px;margin-left:auto;margin-right:auto}
+.content:not(.cm) .portal-hero,
+.content:not(.cm) .nx-home-v2{width:100%;margin-top:8px;margin-bottom:16px}
+.portal-stats,.nx-home-v2-stats{width:100%;max-width:1180px;margin:0 auto 18px!important;gap:10px!important}
+.portal-stats>div,.nx-home-v2-stats>div{min-width:0;padding:13px 15px!important;border-radius:14px!important}
+.nx-featured-event{display:grid;grid-template-columns:minmax(110px, .28fr) minmax(0,1fr);align-items:center;gap:18px;margin:0 auto 22px!important;padding:18px!important}
+.nx-featured-event-art{min-height:145px;border-radius:14px}
+.nx-featured-event-copy{min-width:0}
+.nx-featured-event h2{margin:5px 0 7px!important;font-size:clamp(18px,2.4vw,25px)!important;line-height:1.2}
+.nx-featured-event p{font-size:13px!important;line-height:1.55!important}
+.nx-featured-event-meta{display:flex;flex-wrap:wrap;gap:7px 12px}
+.nx-featured-event-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.nx-featured-event-actions button{min-height:40px;padding:9px 13px!important;border-radius:10px!important}
+.portal-rooms-section{margin:0 auto 20px!important;padding:0!important}
+.portal-section-head{align-items:center!important;margin-bottom:12px!important}
+.portal-section-head h2{font-size:clamp(20px,2.6vw,26px)!important;line-height:1.2}
+.nx-room-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px;border:1px solid var(--nx-ui-border);border-radius:13px;background:rgba(10,30,40,.5)}
+.nx-room-search{flex:1;min-width:140px}
+.nx-room-filters{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.nx-room-filters button{min-height:34px;padding:7px 11px!important;border:1px solid var(--nx-ui-border)!important;border-radius:9px!important;background:rgba(255,255,255,.045)!important;font-size:11px!important}
+.nx-room-filters button.on{background:#236b8c!important;border-color:#65a9c8!important;color:#fff!important}
+.portal-room-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.portal-room{min-height:88px;padding:12px 13px!important;border:1px solid var(--nx-ui-border)!important;border-left:3px solid var(--room-accent)!important;border-radius:14px!important;box-shadow:none!important}
+.portal-room-icon{width:46px!important;height:46px!important;flex-basis:46px!important;border-radius:13px!important;font-size:23px!important}
+.portal-room-copy strong{font-size:14px!important}
+.portal-room-copy small{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+.portal-room-enter{font-size:10px!important}
+.nx-home-v2-benefits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px auto!important}
+.nx-home-v2-benefit{min-width:0;padding:13px!important;border-radius:14px!important}
+.portal-lower{gap:12px!important;margin-top:16px!important}
+.portal-lower>.panel{min-width:0;padding:15px!important;border-radius:14px!important}
+.nx-install-card{margin:22px auto 12px!important;max-width:1180px!important}
+.content:not(.cm) button:not(.nx-menu-trigger):not(.nav):not(.nx-drawer-link){
+ transition:background-color .15s,border-color .15s,transform .15s;
+}
+.content:not(.cm) button:focus-visible,.head button:focus-visible,.nx-drawer button:focus-visible{
+ outline:2px solid #83c9e8!important;outline-offset:2px!important;
+}
+@media(max-width:760px){
+ .content:not(.cm)>*{max-width:none}
+ .content:not(.cm) .portal-hero,.content:not(.cm) .nx-home-v2{margin:4px 0 13px!important}
+ .portal-stats,.nx-home-v2-stats{margin-bottom:13px!important;gap:7px!important}
+ .portal-stats>div,.nx-home-v2-stats>div{padding:10px!important}
+ .nx-featured-event{grid-template-columns:1fr;gap:10px;padding:13px!important;margin-bottom:16px!important}
+ .nx-featured-event-art{display:none!important}
+ .nx-featured-event-ribbon{top:9px!important;right:9px!important;font-size:8px!important}
+ .nx-featured-event-copy{padding-right:0!important}
+ .nx-featured-event-meta{font-size:10px!important}
+ .nx-featured-event-actions{display:grid;grid-template-columns:1fr 1fr}
+ .nx-featured-event-actions button{min-width:0;font-size:11px!important;padding:9px 7px!important}
+ .portal-section-head{align-items:flex-start!important}
+ .portal-section-head h2{font-size:20px!important}
+ .portal-section-head p{font-size:11px!important;line-height:1.4}
+ .portal-room-total{font-size:10px;padding:6px 8px}
+ .nx-room-tools{display:grid;grid-template-columns:1fr;gap:8px;padding:9px;margin-bottom:10px}
+ .nx-room-search{width:100%}
+ .nx-room-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .nx-room-filters button{padding:7px 4px!important;font-size:10px!important;white-space:normal;line-height:1.2}
+ .portal-room-grid{grid-template-columns:1fr!important;gap:8px!important}
+ .portal-room{min-height:76px;padding:10px!important;gap:10px}
+ .portal-room-icon{width:42px!important;height:42px!important;flex-basis:42px!important;font-size:21px!important}
+ .portal-room-copy{gap:3px}
+ .portal-room-copy strong{font-size:13px!important}
+ .portal-room-copy small{font-size:10px!important}
+ .portal-room-online{font-size:9px!important}
+ .portal-room-enter{display:none!important}
+ .nx-home-v2-benefits{grid-template-columns:1fr;gap:8px;margin:13px 0!important}
+ .nx-home-v2-benefit{display:flex;align-items:center;gap:11px;padding:11px!important}
+ .nx-home-v2-benefit>span{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center}
+ .nx-home-v2-benefit small{font-size:10px!important}
+ .portal-lower{grid-template-columns:1fr!important;gap:9px!important}
+ .portal-lower>.panel{padding:12px!important}
+ .nx-install-card{margin:17px 0 8px!important}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .portal-room-grid{grid-template-columns:1fr!important}
+ .nx-featured-event{grid-template-columns:130px minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ .content:not(.cm) button{transition:none!important}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
