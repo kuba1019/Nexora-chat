@@ -3687,6 +3687,69 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .chat .compose #send{flex-basis:40px!important;width:40px!important;min-width:40px!important;max-width:40px!important}
 }
 </style>
+
+<style id="nx-inbox-polish-v2">
+/* Skrzynka prywatna — czytelna hierarchia i wygodne sterowanie */
+.nx-inbox{width:min(900px,100%);margin:0 auto;padding:clamp(8px,2vw,20px);color:#edf5f8}
+.nx-inbox-head{align-items:center;margin:4px 0 16px;padding:18px 19px;border:1px solid #426276;border-radius:18px;background:linear-gradient(125deg,#18394a,#1c303d 70%,#213e4a);box-shadow:0 10px 28px #06131c38}
+.nx-inbox-head .eb{font-size:10px;font-weight:850;letter-spacing:1.2px;color:#8dcbe8}
+.nx-inbox-head h2{font-size:clamp(22px,3vw,28px);line-height:1.2;color:#f5fbff;margin:5px 0}
+.nx-inbox-head p{font-size:13px;color:#bdd0db}
+.nx-inbox-head .action{white-space:nowrap;min-height:42px;padding:9px 14px;border-radius:12px}
+.nx-inbox .gtoggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 12px;border:1px solid #344f60;border-radius:13px;background:#172b36;color:#dceaf1;font-size:13px}
+.nx-inbox-search{width:100%!important;min-height:46px!important;margin:0 0 12px!important;padding:11px 14px!important;border-radius:13px!important;background:#142833!important;border:1px solid #3b5c6e!important;color:#f3f8fa!important}
+.nx-inbox-search::placeholder{color:#91a9b7}
+.nx-inbox-tabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;border:0;margin:0 0 10px;padding:4px;background:#142630;border:1px solid #304a58;border-radius:13px}
+.nx-inbox-tabs::-webkit-scrollbar{display:none}
+.nx-inbox-tabs button{flex:1 0 auto;min-height:39px;padding:8px 13px;border:0!important;border-radius:9px;background:transparent!important;color:#a9bfcb!important;font-size:12px;white-space:nowrap}
+.nx-inbox-tabs button.on{background:#2b5870!important;color:#f4fbff!important;box-shadow:0 2px 8px #07131c55}
+.nx-inbox-list{display:grid;gap:7px}
+.nx-inbox-row{position:relative;min-height:76px;padding:11px 12px;background:linear-gradient(115deg,#182c37,#1a2933)!important;border:1px solid #2e4653!important;border-radius:14px;transition:border-color .15s,background .15s,transform .15s}
+.nx-inbox-row:hover{background:#203947!important;border-color:#5b91ad!important;transform:translateY(-1px)}
+.nx-inbox-row.nx-inbox-unread{background:linear-gradient(115deg,#1d3948,#1b303c)!important;border-color:#477b96!important}
+.nx-inbox-avatar,.nx-inbox-avatar img,.nx-inbox-avatar .av{width:48px;height:48px}
+.nx-inbox-name{gap:6px}
+.nx-inbox-name strong{color:#f2f7fa;font-size:14px}
+.nx-inbox-name time{color:#8fa7b4;font-size:10px}
+.nx-inbox-preview{font-size:12px;color:#a9bdc8}
+.nx-inbox-preview .b{color:#e4f3fa;font-weight:750}
+.nx-inbox-preview .tk{color:#9db2be}
+.nx-inbox-preview .tk.r{color:#6fc2ed}
+.nx-inbox-preview .inbu{flex:0 0 auto;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center;border-radius:20px;background:#3186b2;color:#fff;font-size:10px;font-weight:850}
+.nx-inbox-row .nx-inbox-delete{flex:0 0 34px;width:34px;height:36px;padding:4px;border-radius:9px;color:#a9c0cc}
+.nx-inbox-row .nx-inbox-delete:hover{background:#ffffff12;color:#fff}
+.nx-inbox .empty{margin-top:12px;padding:28px 16px;border:1px dashed #476477;border-radius:15px;background:#142630;color:#a9bdc8;text-align:center}
+.nx-inbox .empty strong{display:block;color:#eaf4f8;margin-bottom:6px}
+.nx-dm-head-avatar{flex:0 0 36px;width:36px;height:36px;overflow:hidden;border-radius:50%}
+.nx-dm-head-avatar img,.nx-dm-head-avatar .av{width:36px;height:36px;object-fit:cover;border-radius:50%}
+.nx-dm-head-status{flex:0 0 auto;max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#9eb6c3}
+.nx-dm-head-status[data-state="online"]{color:#70d5a0}
+.nx-dm-head-status[data-state="away"]{color:#e8c77a}
+@media(max-width:600px){
+ .nx-inbox{padding:7px 3px}
+ .nx-inbox-head{padding:13px 12px;margin-bottom:12px;border-radius:14px}
+ .nx-inbox-head .action{min-height:38px;padding:7px 10px;font-size:12px}
+ .nx-inbox-head p{font-size:11px}
+ .nx-inbox-tabs button{padding:8px 10px;font-size:11px}
+ .nx-inbox-row{min-height:69px;padding:9px 7px;gap:8px;border-radius:12px}
+ .nx-inbox-avatar,.nx-inbox-avatar img,.nx-inbox-avatar .av{width:42px;height:42px}
+ .nx-inbox-name{flex-wrap:wrap;row-gap:2px}
+ .nx-inbox-name strong{font-size:13px;max-width:55%}
+ .nx-inbox-name time{font-size:9px}
+ .nx-inbox-preview{font-size:11px}
+ .nx-inbox-row .nx-inbox-delete{flex-basis:30px;width:30px;height:34px;font-size:17px}
+ .nx-dm-head-avatar{flex-basis:31px;width:31px;height:31px}
+ .nx-dm-head-avatar img,.nx-dm-head-avatar .av{width:31px;height:31px}
+ .nx-dm-head-status{font-size:9px;max-width:82px}
+}
+@media(max-width:370px){
+ .nx-inbox-head{align-items:flex-start}
+ .nx-inbox-head .action{font-size:11px;padding:6px 8px}
+ .nx-inbox-row{gap:6px}
+ .nx-inbox-row .nx-inbox-delete{flex-basis:27px;width:27px;min-width:27px}
+ .nx-inbox-name time{display:none}
+}
+</style>
 </head>
 <body>
 <noscript><h1>NEXORA — darmowy czat 18+ bez rejestracji</h1><p>Główny czat, pokoje tematyczne, prywatne wiadomości ze zdjęciami, losowe rozmowy i dopasowanie. Wejdź jako gość. Serwis tylko dla osób pełnoletnich. Włącz JavaScript, aby korzystać z czatu.</p></noscript>
